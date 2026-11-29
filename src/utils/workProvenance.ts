@@ -111,6 +111,66 @@ function linkSeverity(rec: LinkRecord): Severity {
   return 'warn';
 }
 
+/** Collapse trailing slash so `/foo/` and `/foo` compare equal. Root stays `/`. */
+function normalizePath(path: string): string {
+  if (path.length > 1 && path.endsWith('/')) return path.slice(0, -1);
+  return path;
+}
+
+/**
+ * Sites the entry claims as its public presence — the things a Source repo's
+ * GitHub homepage should point back at.
+ *
+ * Internal paths (`/intentional-fragility/`) count; github.com does not
+ * (the Source link itself would otherwise "backlink" to the repo).
+ */
+export function siteBacklinkTargets(evidence: { href?: string }[]): {
+  hosts: Set<string>;
+  paths: Set<string>;
+} {
+  const hosts = new Set<string>();
+  const paths = new Set<string>();
+  for (const ev of evidence) {
+    const href = ev.href;
+    if (!href) continue;
+    if (!isExternal(href)) {
+      paths.add(normalizePath(href));
+      continue;
+    }
+    let host: string;
+    let pathname: string;
+    try {
+      ({ host, pathname } = new URL(href));
+    } catch {
+      continue;
+    }
+    if (host === 'github.com' || host === 'www.github.com') continue;
+    hosts.add(host);
+    paths.add(normalizePath(pathname));
+  }
+  return { hosts, paths };
+}
+
+/** True when `homepage` lands on a host or path this entry links as a site. */
+export function homepagePointsAtSite(
+  homepage: string | null | undefined,
+  targets: { hosts: Set<string>; paths: Set<string> },
+): boolean {
+  if (!homepage) return false;
+  if (!isExternal(homepage)) {
+    return targets.paths.has(normalizePath(homepage));
+  }
+  let host: string;
+  let pathname: string;
+  try {
+    ({ host, pathname } = new URL(homepage));
+  } catch {
+    return false;
+  }
+  if (targets.hosts.has(host)) return true;
+  return targets.paths.has(normalizePath(pathname));
+}
+
 /** Rules that need the attestation record. */
 export function attestationFindings(
   slug: string,
@@ -119,9 +179,8 @@ export function attestationFindings(
 ): Finding[] {
   const out: Finding[] = [];
   const evidence = (entry.evidence ?? []).filter((ev) => ev.href);
-  const hosts = new Set(
-    evidence.filter((ev) => isExternal(ev.href!)).map((ev) => new URL(ev.href!).host),
-  );
+  const sites = siteBacklinkTargets(evidence);
+  const hasSite = sites.hosts.size > 0 || sites.paths.size > 0;
 
   for (const ev of evidence) {
     const rec = links[ev.href!];
@@ -163,8 +222,7 @@ export function attestationFindings(
       });
     }
     const home = rec.repo.homepage;
-    const backlinked = home && isExternal(home) && hosts.has(new URL(home).host);
-    if (!backlinked && hosts.size > 1) {
+    if (hasSite && !homepagePointsAtSite(home, sites)) {
       out.push({
         entry: slug,
         severity: 'warn',

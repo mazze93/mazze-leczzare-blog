@@ -75,6 +75,39 @@ describe('attestationFindings', () => {
     expect(f.map((x) => x.rule)).toEqual(['no-backlink']);
   });
 
+  // Intentional Fragility: product site is an internal path; Source is the
+  // only external host. The old check required hosts.size > 1 and allowed
+  // github.com itself, so a missing or repo-self homepage stayed silent.
+  const withInternalSiteAndSource = (): EntryLike => ({
+    tier: 'published',
+    evidence: [
+      { label: 'Spine', title: 'spine', href: '/intentional-fragility/' },
+      { label: 'Source', title: 'repo', href: REPO, external: true },
+    ],
+  });
+
+  it('flags when the only product site is an internal path and homepage is unset', () => {
+    const f = attestationFindings('intentional-fragility', withInternalSiteAndSource(), {
+      [REPO]: repoRecord({ homepage: null }),
+    });
+    expect(f.map((x) => x.rule)).toEqual(['no-backlink']);
+  });
+
+  it('does not treat a homepage that points at the Source repo as a backlink', () => {
+    const f = attestationFindings('intentional-fragility', withInternalSiteAndSource(), {
+      [REPO]: repoRecord({ homepage: REPO }),
+    });
+    expect(f.map((x) => x.rule)).toEqual(['no-backlink']);
+  });
+
+  it('accepts a homepage whose path matches an internal site link', () => {
+    expect(
+      attestationFindings('intentional-fragility', withInternalSiteAndSource(), {
+        [REPO]: repoRecord({ homepage: 'https://mazzeleczzare.com/intentional-fragility/' }),
+      }),
+    ).toEqual([]);
+  });
+
   it('flags an idx version behind the latest release (the Stratum v0.4.0 case)', () => {
     const entry = { ...withSiteAndSource('live'), idx: '01 · v0.4.0' };
     const stale = attestationFindings('x', entry, { [REPO]: repoRecord({ latestRelease: { tag: 'v0.5.0', publishedAt: '' } }) });
