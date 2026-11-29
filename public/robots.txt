@@ -15,3 +15,6 @@ Disallow: /admin/
 Disallow: /login/
 
 Sitemap: https://mazzeleczzare.com/sitemap-index.xml
+
+# Agents looking for a curated map (not a full crawl list) should start at
+# https://mazzeleczzare.com/llms.txt — see also /agelace/llms.txt for that product.

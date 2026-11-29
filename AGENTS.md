@@ -55,7 +55,9 @@ npm run test       # vitest run — unit tests for src/**/*.test.ts
 | `/admin`           | `src/pages/admin/index.astro`       |
 | `/writing/`        | `src/pages/writing/index.astro` (publication catalogue) |
 | `/intentional-fragility/` | `public/intentional-fragility/index.html` (standalone spine page) |
-| `/agelace/`, `/agelace/guide/` | `public/agelace/index.html`, `public/agelace/guide/index.html` (standalone landing + install guide) |
+| `/agelace/`, `/agelace/guide/` | `public/agelace/index.html`, `public/agelace/guide/index.html` (standalone landing + install guide); Markdown alternates at `index.md` / `guide/index.md`; `llms.txt` |
+| `/llms.txt` | `public/llms.txt` (site-wide agent map) |
+| `/PATENTS.md` | `public/PATENTS.md` (patent reservation — copyright licenses grant no patents) |
 | `/theatre-of-dependencies/` | `public/theatre-of-dependencies/index.html` (standalone instrument landing) |
 | `/writing/what-i-can-stand-by/` | `public/writing/what-i-can-stand-by/index.html` (standalone) |
 | `/artifacts/tessera-claude-anchor.html` | `public/artifacts/tessera-claude-anchor.html` (standalone) |
