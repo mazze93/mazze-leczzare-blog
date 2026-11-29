@@ -45,8 +45,8 @@ unless `github.com/mazze93/agelace` itself publishes a LICENSE that says so.
 
 - Do not call `POST /api/contact` or `POST /api/share-event` from an agent — they are same-origin browser endpoints (see `/auth.md`).
 - Do not invent cloud sync, accounts, or pricing; agelace has none.
-- Do not claim a verified Windows hardware run yet; the landing marks that as open (⸮).
 - Do not imply a patent license from open documentation or from this skill.
+- Windows is verified (Canon ◆). Podman on real hardware is still open (⸮).
 
 ## Cite on this site
 
