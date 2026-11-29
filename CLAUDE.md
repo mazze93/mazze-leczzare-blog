@@ -158,7 +158,7 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 | `/work/research-program-operations` | `src/pages/work/research-program-operations.astro` | Résumé page for the research-operations record; carries the one approved published email (see Key Constraints) |
 | `/security`       | `src/pages/security.astro`          | Security disclosure policy               |
 | `/roadmap`        | `src/pages/roadmap.astro`           | Designed status page — phases generated from one in-file list; linked from Footer |
-| `/login`          | `src/pages/login.astro`             | Admin login page                         |
+| `/login`          | `src/pages/login.astro`             | Admin login page. Live, it sits behind Cloudflare Access (intended; see `functions/api/login.ts`) |
 | `/admin`          | `src/pages/admin/index.astro`       | Admin dashboard (JWT auth-gated)         |
 | `/rss.xml`        | `src/pages/rss.xml.js`              | RSS feed endpoint                        |
 | `/feed.json`      | `src/pages/feed.json.ts`            | Scholarly feed: full text of every post that passes `isArchivable()` (`src/utils/scholarlyFeed.ts`, pure + tested), author = ORCID iD. Rogue Scholar registers a DOI per item; a DOI cannot be withdrawn |
@@ -442,6 +442,18 @@ Env vars: `ADMIN_PASSWORD`, `JWT_SECRET`. Signs a 24h HS256 JWT
 with a random `jti` and sets it as `__Host-auth_token` (HttpOnly, Secure, SameSite=Strict).
 Uses constant-time comparison for password check. Route-level rate limiting should be enforced in the Cloudflare dashboard.
 
+**`/login/` is behind Cloudflare Access, on purpose** (mazze, 2026-11-29). The live page
+302s to `daedalus-labs.cloudflareaccess.com` unless the request carries an Access/WARP
+session. `/admin/` redirects to `/login`, so the admin area is behind it too. The rest
+of the site stays public. The password form is the second lock, not the only one. Don't
+remove the Access rule, and don't count its redirect as a broken page. Consequences:
+- An agent can't fetch live `/login/` or run `scripts/ops/login_check.py` against
+  production. Verify login changes against `npm run preview` (CI runs that check) plus
+  the Cloudflare Pages check run. The production run is mazze's, from a WARP-enrolled
+  machine.
+- This is a scoped rule, not the "Protect all Workers" fleet lockout. If `/` or
+  `/about/` ever redirect to Access too, that is the lockout.
+
 ### `functions/api/ingest.ts`
 
 Env vars: `INGEST_SECRET`, `GITHUB_INGEST_TOKEN`. Authenticated machine
@@ -554,6 +566,9 @@ serves `Accept: text/markdown` content-negotiation for any HTML page.
 | `verify-work-evidence.mjs` | Attests every `/work` evidence link: opens each one, looks up each GitHub source (public, license, homepage, latest release), resolves site paths against `dist/` (run `npm run build` first), applies `src/utils/workProvenance.ts`, writes `src/data/work-attestation.json` (`--check` reports without writing). Exits 1 on error findings. Optional `GITHUB_TOKEN` (API rate limit only). Run weekly by `verify-work-evidence.yml` |
 | `witness-checkmate.mjs` | Records checkmate's ledger head into `src/data/checkmate-witness.json` via the private CI gateway (needs `CHECKMATE_LEDGER_URL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; `--check` reports without writing); warns if the chain shrank. Run weekly by `witness-checkmate.yml` |
 | `extend-portrait.py`     | Regenerates `src/assets/images/about/mazze-portrait-wide.jpg` (the /about 2:1 hero) from `public/mazze-headshot.jpg` by extending the photo's own backdrop — run it if the headshot changes |
+| `login_check.py` | Asserts `/login/` never sends the password in a URL, on every way of arriving (full load, second ClientRouter swap, Back, JS off) — the form once fell back to a native GET. Needs `npm run preview`; runs in `ci.yml` |
+| `logout_check.py` | Clicks `/admin/` Sign out after a full load, a second ClientRouter swap and Back, and checks it POSTs `/api/logout` then leaves; a failed logout must stay put and say so. `/api/logout` is stubbed in the browser. Needs `npm run preview`; runs in `ci.yml` |
+| `fixflow.py` | One fix, start to PR: `start <branch>` (worktree off origin/main), `prove <branch> CHECK… --expect REGEX…` (builds and previews the branch and a baseline, both stamped, rebuilt only when source changes; passes only if each check passes on the branch and fails on the base **with the expected symptom** — a crash, a tool failure or a different failure is never proof), `ship <branch> --message FILE` (check + docs:check, trailer order enforced, commit, push without force, writes a PR body with the proof table), `done <branch>` (once its changes are on origin/main: stops the preview and pins the commits with an `archive/<branch>` tag pushed to origin; never deletes the worktree or branch). Never merges, never deletes. Semver in `__version__`; contract, tests and changelog in `scripts/ops/FIXFLOW.md`. Contract test: `fixflow_selftest.sh` replays #247 |
 
 `scripts/bootstrap-dev-toolbelt.sh` — one-time developer environment bootstrap (separate from ops).
 
@@ -565,7 +580,7 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `npm audit --audit-level=high` |
+| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `scripts/ops/logout_check.py` + `npm audit --audit-level=high` |
 | `codeql.yml` | push / PR / schedule | CodeQL static analysis |
 | `dependency-review.yml` | PR | Flags new vulnerable dependencies |
 | `docs-integrity.yml` | push / PR | Runs `npm run docs:check` |
@@ -604,7 +619,8 @@ Two tools close most of that gap:
   `wrangler` is pinned exactly in `devDependencies` — bump it deliberately.
 
 **Still only visible live:** Cloudflare's own edge rewrites (Rocket Loader,
-Cloudflare Fonts) and dashboard WAF rate limits. Check the live URL for those.
+Cloudflare Fonts), dashboard WAF rate limits and the Access rule on `/login/` (see
+`functions/api/login.ts`). Check the live URL for those.
 
 **Open finding from the first run (2026-11-18):** Trusted Types reports
 `ContactForm.tsx` assigning a raw string to `HTMLScriptElement.src` for the
