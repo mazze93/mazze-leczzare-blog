@@ -158,7 +158,7 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 | `/work/research-program-operations` | `src/pages/work/research-program-operations.astro` | Résumé page for the research-operations record; carries the one approved published email (see Key Constraints) |
 | `/security`       | `src/pages/security.astro`          | Security disclosure policy               |
 | `/roadmap`        | `src/pages/roadmap.astro`           | Designed status page — phases generated from one in-file list; linked from Footer |
-| `/login`          | `src/pages/login.astro`             | Admin login page                         |
+| `/login`          | `src/pages/login.astro`             | Admin login page. Live, it sits behind Cloudflare Access (intended; see `functions/api/login.ts`) |
 | `/admin`          | `src/pages/admin/index.astro`       | Admin dashboard (JWT auth-gated)         |
 | `/rss.xml`        | `src/pages/rss.xml.js`              | RSS feed endpoint                        |
 | `/feed.json`      | `src/pages/feed.json.ts`            | Scholarly feed: full text of every post that passes `isArchivable()` (`src/utils/scholarlyFeed.ts`, pure + tested), author = ORCID iD. Rogue Scholar registers a DOI per item; a DOI cannot be withdrawn |
@@ -442,6 +442,18 @@ Env vars: `ADMIN_PASSWORD`, `JWT_SECRET`. Signs a 24h HS256 JWT
 with a random `jti` and sets it as `__Host-auth_token` (HttpOnly, Secure, SameSite=Strict).
 Uses constant-time comparison for password check. Route-level rate limiting should be enforced in the Cloudflare dashboard.
 
+**`/login/` is behind Cloudflare Access, on purpose** (mazze, 2026-11-29). The live page
+302s to `daedalus-labs.cloudflareaccess.com` unless the request carries an Access/WARP
+session. `/admin/` redirects to `/login`, so the admin area is behind it too. The rest
+of the site stays public. The password form is the second lock, not the only one. Don't
+remove the Access rule, and don't count its redirect as a broken page. Consequences:
+- An agent can't fetch live `/login/` or run `scripts/ops/login_check.py` against
+  production. Verify login changes against `npm run preview` (CI runs that check) plus
+  the Cloudflare Pages check run. The production run is mazze's, from a WARP-enrolled
+  machine.
+- This is a scoped rule, not the "Protect all Workers" fleet lockout. If `/` or
+  `/about/` ever redirect to Access too, that is the lockout.
+
 ### `functions/api/ingest.ts`
 
 Env vars: `INGEST_SECRET`, `GITHUB_INGEST_TOKEN`. Authenticated machine
@@ -605,7 +617,8 @@ Two tools close most of that gap:
   `wrangler` is pinned exactly in `devDependencies` — bump it deliberately.
 
 **Still only visible live:** Cloudflare's own edge rewrites (Rocket Loader,
-Cloudflare Fonts) and dashboard WAF rate limits. Check the live URL for those.
+Cloudflare Fonts), dashboard WAF rate limits and the Access rule on `/login/` (see
+`functions/api/login.ts`). Check the live URL for those.
 
 **Open finding from the first run (2026-11-18):** Trusted Types reports
 `ContactForm.tsx` assigning a raw string to `HTMLScriptElement.src` for the
