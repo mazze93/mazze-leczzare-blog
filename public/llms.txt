@@ -1,0 +1,44 @@
+# Mazze LeCzzare
+
+> Security engineer, content strategist, and founder of Secure Pride. Essays and infrastructure for systems with real human stakes. Static site on Cloudflare Pages; agents may read freely.
+
+Base URL: https://mazzeleczzare.com/
+
+This site prefers Markdown for agents. Any HTML page can also be requested with `Accept: text/markdown` (see `/auth.md`). Prefer the curated links below over scraping the whole sitemap.
+
+## Instruments
+
+Running systems with their own surfaces.
+
+- [agelace](agelace/llms.txt): Local-first workshop for a story world — pages, boards, Pattern, font forge. Landing, install guide, sandbox.
+- [Theatre of Dependencies](theatre-of-dependencies/): Slime-mold upgrade ritual over a dependency graph.
+- [Stratum](https://stratum.mazzeleczzare.com/): Epistemic decision ledger (external live app).
+- [Stele](https://stele.mazzeleczzare.com/): Directive compiler and session integrity (external live app).
+
+## Writing and work
+
+- [Writing catalogue](writing/): Every published form — essays, papers, standalones, artifacts, instruments.
+- [Work](work/): Portfolio with evidence tiers; links are machine-attested.
+- [Blog / RSS](rss.xml): Essay feed.
+- [Scholarly JSON Feed](feed.json): Full-text feed for DOI registration (Rogue Scholar).
+
+## Spine and research
+
+- [Intentional Fragility](intentional-fragility/): Standing design argument — systems that signal their own decay.
+- [About](about/): Researcher page, methods, publications.
+- [Hire](hire/): Fixed-scope repository hardening offer.
+
+## Agent discovery
+
+Credential-free. No agent registration.
+
+- [auth.md](auth.md): What agents may and may not call.
+- [Agent skills index](.well-known/agent-skills/index.json): agentskills.io discovery card.
+- [MCP server card](.well-known/mcp/server-card.json)
+- [A2A agent card](.well-known/agent-card.json)
+- [API catalog](.well-known/api-catalog): RFC 9727 linkset.
+
+## Licence and patents
+
+- [Content licence](https://github.com/mazze93/mazze-leczzare-blog/blob/main/LICENSE-CONTENT.md): MIT (site code copyright) · CC BY 4.0 (essays by default).
+- [Patents](PATENTS.md): **No patent license is granted by publication.** Copyright licenses above do not include patents.

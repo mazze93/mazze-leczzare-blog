@@ -1,0 +1,31 @@
+# agelace
+
+> A local-first workshop for a story world: pages set like a book, boards, a living Pattern of what names what, and a Forge that casts real fonts. Free, private, one folder on your own computer. Built in public by Mazze LeCzzare.
+
+Base URL: https://mazzeleczzare.com/agelace/
+
+Prefer the Markdown pages linked here. The HTML landing and guide also answer `Accept: text/markdown`.
+
+## Start here
+
+- [Landing (Markdown)](index.md): Product overview, four rooms, sandbox, install path, build-in-public ledger.
+- [Install guide (Markdown)](guide/index.md): Step-by-step Docker Desktop → running world, with troubleshooting.
+- [HTML landing](./): Same content as a lamplit folio (screenshots, lamp toggle).
+- [HTML install guide](guide/): Illustrated plates for every step.
+
+## Try and install
+
+- [Sandbox](https://agelace-demo.pages.dev/): Same build as the install, runs in the browser via a service worker. Nothing leaves the origin.
+- [GitHub releases](https://github.com/mazze93/agelace/releases): Download the beta zip (`agelace-*.zip`, not Source code).
+- [Source](https://github.com/mazze93/agelace): Repository, commits cited on the landing ledger.
+
+## On this site
+
+- [Writing catalogue entry](/writing/): Instruments section.
+- [Work entry](/work/): Evidence-tiered portfolio row (Site, Guide, Live, Source).
+- [Site llms.txt](/llms.txt): Curated map of the whole spine.
+
+## Licence and patents
+
+- [Patents notice](/PATENTS.md): Publication does not grant patent rights. MIT/CC BY on the spine are copyright licenses only.
+- Landing and guide materials on this path: © Mazze LeCzzare, all rights reserved (OFL fonts excepted).
