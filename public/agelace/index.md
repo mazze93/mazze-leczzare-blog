@@ -44,8 +44,7 @@ The container image is amd64 + arm64, non-root, read-only, no shell; SBOM and pr
 
 ## Status of this beta
 
-- ◆ Tested on macOS and on amd64 under emulation.
-- ⸮ Not yet run on a real Windows PC.
+- ◆ Tested on macOS, on a real Windows PC, and on amd64 under emulation.
 - ⸮ Podman on real hardware still open.
 - ◇ Phase 6 (tutorial modules) proposed.
 
