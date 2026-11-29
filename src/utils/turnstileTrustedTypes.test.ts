@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   TURNSTILE_SCRIPT_SRC,
   TURNSTILE_TT_POLICY_NAME,
@@ -48,5 +48,43 @@ describe('turnstile Trusted Types policy', () => {
 
   it('returns null where Trusted Types is unsupported', () => {
     expect(createTurnstileScriptUrlPolicy(undefined)).toBeNull();
+  });
+});
+
+// turnstileScriptUrl() is what ContactForm calls. Its policy cache is module
+// state, so each test loads a fresh copy of the module.
+describe('turnstileScriptUrl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  async function freshModule() {
+    vi.resetModules();
+    return import('./turnstileTrustedTypes');
+  }
+
+  it('creates the policy once per page and reuses it', async () => {
+    const { factory, names } = fakeFactory();
+    vi.stubGlobal('trustedTypes', factory);
+    const m = await freshModule();
+
+    const first = m.turnstileScriptUrl();
+    const second = m.turnstileScriptUrl();
+
+    // A second createPolicy() with the same name throws under a
+    // `trusted-types` allowlist without 'allow-duplicates'.
+    expect(names).toEqual([TURNSTILE_TT_POLICY_NAME]);
+    expect(typeof first).toBe('object');
+    expect(String(first)).toBe(TURNSTILE_SCRIPT_SRC);
+    expect(String(second)).toBe(TURNSTILE_SCRIPT_SRC);
+  });
+
+  it('falls back to the plain URL string where Trusted Types is unsupported', async () => {
+    vi.stubGlobal('trustedTypes', undefined);
+    const m = await freshModule();
+
+    expect(m.turnstileScriptUrl()).toBe(TURNSTILE_SCRIPT_SRC);
+    expect(m.turnstileScriptUrl()).toBe(TURNSTILE_SCRIPT_SRC);
   });
 });
