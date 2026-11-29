@@ -1,0 +1,37 @@
+{
+  "section": "instruments",
+  "order": 8,
+  "idx": "08 · beta",
+  "tier": "live",
+  "title": "agelace",
+  "subtitle": "a workshop for a story world",
+  "body": [
+    "A local-first workshop for a story world: pages set like a book, boards to lay a plot on, a living Pattern of what names what, and a Forge that casts real fonts. The whole world is one folder on your own computer — no account, no cloud that owns the archive.",
+    "Built in public as a gift that became a beta. The landing on this site is the record: every claim cites the commit that made it true, and wears the same Canon / Proposed / Question marks the app gives a story element. A browser sandbox runs the same build you would install."
+  ],
+  "evidence": [
+    {
+      "label": "Site",
+      "title": "mazzeleczzare.com/agelace",
+      "href": "/agelace/"
+    },
+    {
+      "label": "Guide",
+      "title": "Illustrated install guide",
+      "href": "/agelace/guide/"
+    },
+    {
+      "label": "Live",
+      "title": "agelace-demo.pages.dev",
+      "href": "https://agelace-demo.pages.dev/",
+      "external": true
+    },
+    {
+      "label": "Source",
+      "title": "github.com/mazze93/agelace",
+      "href": "https://github.com/mazze93/agelace",
+      "external": true
+    }
+  ],
+  "note": "Docker Desktop zip · signed distroless image · sandbox on its own Pages project · MIT. GitHub homepage not yet set to this site — set it before the next evidence attestation run."
+}

@@ -55,6 +55,8 @@ npm run test       # vitest run — unit tests for src/**/*.test.ts
 | `/admin`           | `src/pages/admin/index.astro`       |
 | `/writing/`        | `src/pages/writing/index.astro` (publication catalogue) |
 | `/intentional-fragility/` | `public/intentional-fragility/index.html` (standalone spine page) |
+| `/agelace/`, `/agelace/guide/` | `public/agelace/index.html`, `public/agelace/guide/index.html` (standalone landing + install guide) |
+| `/theatre-of-dependencies/` | `public/theatre-of-dependencies/index.html` (standalone instrument landing) |
 | `/writing/what-i-can-stand-by/` | `public/writing/what-i-can-stand-by/index.html` (standalone) |
 | `/artifacts/tessera-claude-anchor.html` | `public/artifacts/tessera-claude-anchor.html` (standalone) |
 | `/rss.xml`         | `src/pages/rss.xml.js`              |
