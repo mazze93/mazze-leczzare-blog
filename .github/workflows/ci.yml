@@ -79,5 +79,15 @@ jobs:
           }
           "$RUNNER_TEMP/pw/bin/python" scripts/ops/login_check.py http://127.0.0.1:4321
 
+      # The same missed wiring left /admin/'s Sign out dead after a second
+      # in-tab visit. Clicks it on every way of arriving (logout is stubbed).
+      - name: Admin Sign out works on every arrival
+        run: |
+          curl -sf -o /dev/null http://127.0.0.1:4321/ || {
+            npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
+            for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          }
+          "$RUNNER_TEMP/pw/bin/python" scripts/ops/logout_check.py http://127.0.0.1:4321
+
       - name: Security audit
         run: npm audit --audit-level=high

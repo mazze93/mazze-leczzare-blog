@@ -567,6 +567,7 @@ serves `Accept: text/markdown` content-negotiation for any HTML page.
 | `witness-checkmate.mjs` | Records checkmate's ledger head into `src/data/checkmate-witness.json` via the private CI gateway (needs `CHECKMATE_LEDGER_URL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; `--check` reports without writing); warns if the chain shrank. Run weekly by `witness-checkmate.yml` |
 | `extend-portrait.py`     | Regenerates `src/assets/images/about/mazze-portrait-wide.jpg` (the /about 2:1 hero) from `public/mazze-headshot.jpg` by extending the photo's own backdrop — run it if the headshot changes |
 | `login_check.py` | Asserts `/login/` never sends the password in a URL, on every way of arriving (full load, second ClientRouter swap, Back, JS off) — the form once fell back to a native GET. Needs `npm run preview`; runs in `ci.yml` |
+| `logout_check.py` | Clicks `/admin/` Sign out after a full load, a second ClientRouter swap and Back, and checks it POSTs `/api/logout` then leaves; a failed logout must stay put and say so. `/api/logout` is stubbed in the browser. Needs `npm run preview`; runs in `ci.yml` |
 
 `scripts/bootstrap-dev-toolbelt.sh` — one-time developer environment bootstrap (separate from ops).
 
@@ -578,7 +579,7 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `npm audit --audit-level=high` |
+| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `scripts/ops/logout_check.py` + `npm audit --audit-level=high` |
 | `codeql.yml` | push / PR / schedule | CodeQL static analysis |
 | `dependency-review.yml` | PR | Flags new vulnerable dependencies |
 | `docs-integrity.yml` | push / PR | Runs `npm run docs:check` |
