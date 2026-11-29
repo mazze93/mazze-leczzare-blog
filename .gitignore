@@ -224,3 +224,7 @@ docs/social/*/build/
 # drifted on every local build; untracked 2026-11-25.
 __pycache__/
 *.pyc
+
+# Cursor editor state (per-machine; e.g. .cursor/settings.json toggling plugins).
+# Kept out so it never shows as stranded work in a clone (jj muster, 2026-11-29).
+.cursor/
