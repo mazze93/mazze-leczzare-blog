@@ -12,10 +12,36 @@
 <meta property="og:url" content="https://mazzeleczzare.com/agelace/guide/">
 <meta property="og:image" content="https://mazzeleczzare.com/agelace/img/home.webp">
 <link rel="canonical" href="https://mazzeleczzare.com/agelace/guide/">
+<link rel="alternate" type="text/markdown" href="./index.md" title="Markdown">
+<link rel="describedby" href="../llms.txt" type="text/markdown" title="agelace llms.txt">
+<meta name="ai-purpose" content="install documentation">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 8 92 50 50 92 8 50Z' fill='none' stroke='%23ac361b' stroke-width='7'/%3E%3C/svg%3E">
 <link rel="preload" href="../fonts/im-fell-english-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../agelace.css">
 <script src="../agelace.js" defer data-cfasync="false"></script>
+<script type="application/ld+json" data-cfasync="false">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "Install agelace",
+  "description": "Install agelace with Docker Desktop: download the zip, unzip, double-click start-agelace. No terminal required.",
+  "url": "https://mazzeleczzare.com/agelace/guide/",
+  "totalTime": "PT15M",
+  "tool": [{ "@type": "HowToTool", "name": "Docker Desktop" }],
+  "step": [
+    { "@type": "HowToStep", "name": "Get Docker Desktop", "url": "https://www.docker.com/products/docker-desktop/" },
+    { "@type": "HowToStep", "name": "Install Docker Desktop and wait for Engine running" },
+    { "@type": "HowToStep", "name": "Download the agelace zip from GitHub Releases", "url": "https://github.com/mazze93/agelace/releases" },
+    { "@type": "HowToStep", "name": "Unzip and double-click start-agelace" },
+    { "@type": "HowToStep", "name": "Open http://localhost:8080 when the browser does not open itself" }
+  ],
+  "isPartOf": {
+    "@type": "SoftwareApplication",
+    "name": "agelace",
+    "url": "https://mazzeleczzare.com/agelace/"
+  }
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the steps</a>
@@ -378,7 +404,10 @@
 <footer class="colophon">
   <div class="inner">
     <div><h2><span>Colophon</span></h2><p>Set in IM Fell English and Alegreya (SIL Open Font License), like agelace itself.</p></div>
-    <div><p>Back to <a href="../">agelace</a>, to <a href="/">the spine</a>, or the catalogues at <a href="/writing/">Writing</a> and <a href="/work/">Work</a>. The same steps, in plain text, are in <code>READ-ME-FIRST.txt</code> inside the download.</p></div>
+    <div>
+      <p>Back to <a href="../">agelace</a>, to <a href="/">the spine</a>, or the catalogues at <a href="/writing/">Writing</a> and <a href="/work/">Work</a>. The same steps, in plain text, are in <code>READ-ME-FIRST.txt</code> inside the download.</p>
+      <p>© Mazze LeCzzare; all rights reserved except third-party OFL fonts. <a href="/PATENTS.md">Patents reserved — no patent license by publication</a>.</p>
+    </div>
   </div>
 </footer>
 </body>
