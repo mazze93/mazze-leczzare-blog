@@ -7,9 +7,10 @@ export const SITE_AUTHOR = "Mazze LeCzzare";
 // post's citation metadata so DOI registrars (Rogue Scholar) attach every
 // archived essay to the right ORCID record.
 export const SITE_AUTHOR_ORCID = "https://orcid.org/0009-0005-9661-4780";
-// Default licence for essay text. Code in this repository stays MIT (LICENSE);
-// essay text is CC BY 4.0 unless a post sets `license: "all-rights-reserved"`.
-// Images are not covered unless a post says so. See LICENSE-CONTENT.md.
+// Default licence for essay text. Code in this repository stays MIT (LICENSE)
+// for copyright only; patents are reserved (PATENTS.md). Essay text is CC BY
+// 4.0 unless a post sets `license: "all-rights-reserved"`. Images are not
+// covered unless a post says so. See LICENSE-CONTENT.md.
 export const CONTENT_LICENSE = {
   id: "cc-by-4.0",
   name: "CC BY 4.0",

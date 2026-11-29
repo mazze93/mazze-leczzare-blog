@@ -33,5 +33,5 @@
       "external": true
     }
   ],
-  "note": "Docker Desktop zip · signed distroless image · sandbox on its own Pages project · MIT. GitHub homepage not yet set to this site — set it before the next evidence attestation run."
+  "note": "Docker Desktop zip · signed distroless image · sandbox on its own Pages project. Source copyright terms follow the agelace repository when a LICENSE is present; patents reserved — see /PATENTS.md on this site. Landing materials on mazzeleczzare.com are all rights reserved except third-party OFL fonts."
 }

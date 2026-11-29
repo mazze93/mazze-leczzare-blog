@@ -102,4 +102,7 @@ Post appears at `/blog/your-slug/` and surfaces on the homepage if in the 6 most
 
 ## License
 
-Code is [MIT](LICENSE). Prose and images © Mazze LeCzzare, all rights reserved.
+- **Code** (site software): [MIT](LICENSE) — copyright only.
+- **Essay text** (`src/content/blog/`): [CC BY 4.0](LICENSE-CONTENT.md) by default.
+- **Patents:** reserved — no patent license is granted by publication. See [PATENTS.md](PATENTS.md).
+- **Standalone pages, papers, images, and other non-essay content:** © Mazze LeCzzare; all rights reserved unless a file says otherwise.
