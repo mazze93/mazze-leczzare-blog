@@ -4,7 +4,7 @@
     fixflow.py start  <branch> [--from REF]       worktree off origin/main (or REF)
     fixflow.py prove  <branch> [--base REF] CHECK...  main fails, branch passes
     fixflow.py ship   <branch> --message FILE      gates, commit, push, PR body
-    fixflow.py done   <branch>                     stop preview, remove worktree
+    fixflow.py done   <branch>                     stop preview, archive (never delete)
     fixflow.py status <branch>
 
 Every step reads state before acting, so re-running one is a no-op, not a
@@ -12,9 +12,11 @@ repeat. A CHECK is any script called as `CHECK <base_url>` that exits 0 or 1
 (scripts/ops/login_check.py, logout_check.py). Checks always run from the
 branch worktree, so a new check can prove a bug on a base that predates it.
 
-Never merges, never force-pushes, never deletes a remote branch: the PR and
-the merge are separate, explicit steps. `done` deletes only what is already on
-origin/main, and undoing it is `git worktree add`.
+Never merges, never force-pushes, never deletes anything: the PR and the
+merge are separate, explicit steps. `done` checks the branch is on
+origin/main, stops its preview and pins its commits with a local
+`archive/<branch>` tag; removing the worktree and branch is left to mazze.
+Version history: scripts/ops/FIXFLOW.md.
 
 Builds are stamped: dist/fixflow-stamp.txt holds a hash of the source state the
 build came from (HEAD tree + uncommitted changes), and is served by the
@@ -33,8 +35,12 @@ import urllib.request
 import zlib
 from pathlib import Path
 
+__version__ = "1.1.0"  # semver; history in scripts/ops/FIXFLOW.md
+
 PLAYWRIGHT = "playwright==1.65.2"
 WT_ROOT = Path.home() / "Projects/tools/worktrees"
+REGISTERED_CLONE = Path.home() / "Projects/blog/mazze-leczzare-blog"
+ORIGIN_SLUG = "mazze93/mazze-leczzare-blog"
 REPO_NAME = "mazze-leczzare-blog"
 REF_PORT = 4398
 TRAILER = ("Signed-off-by: Mazze LeCzzare Frazer <mazze@mazzeleczzare.com>",
@@ -60,10 +66,31 @@ def git(*args: str, cwd: Path, check: bool = True) -> str:
     return sh(["git", *args], cwd=cwd, check=check, quiet=True).stdout.strip()
 
 
+def resolve_repo(start: Path) -> Path | None:
+    """The blog's main clone, as seen from `start`, or None if `start` isn't in it.
+
+    Identified by its origin remote, not by location: ~/Projects is itself a
+    git repo (the workspace container), so "the repo this file sits in" was
+    wrong for any copy of the script outside the blog (the 1.0.0 bug).
+    """
+    if not start.is_dir():
+        return None
+    p = sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+           cwd=start, check=False, quiet=True)
+    if p.returncode:
+        return None
+    common = Path(p.stdout.strip())
+    root = common.parent if common.name == ".git" else common
+    url = sh(["git", "remote", "get-url", "origin"], cwd=root, check=False, quiet=True).stdout
+    return root if url.strip().removesuffix(".git").endswith(ORIGIN_SLUG) else None
+
+
 def main_repo() -> Path:
-    here = Path(__file__).resolve().parent
-    common = Path(git("rev-parse", "--path-format=absolute", "--git-common-dir", cwd=here))
-    return common.parent
+    for start in (Path(__file__).resolve().parent, REGISTERED_CLONE):
+        if (repo := resolve_repo(start)) is not None:
+            return repo
+    raise Stop(f"can't find a clone whose origin is {ORIGIN_SLUG} "
+               f"(looked beside this script and at {REGISTERED_CLONE})")
 
 
 def wt_path(branch: str) -> Path:
@@ -125,12 +152,22 @@ def served_stamp(port: int) -> str | None:
 
 
 def listeners(port: int) -> list[tuple[int, str]]:
-    """(pid, cwd) of each process listening on port."""
-    pids = sh(["lsof", "-ti", f"tcp:{port}", "-sTCP:LISTEN"], check=False, quiet=True).stdout.split()
+    """(pid, cwd) of each process listening on port.
+
+    Fails loud: lsof exits 1 with no output when nothing listens, and that is
+    the only failure read as "port free". Any other failure stops the run, so
+    a broken lsof can't pass for an idle port.
+    """
+    p = sh(["lsof", "-ti", f"tcp:{port}", "-sTCP:LISTEN"], check=False, quiet=True)
+    if p.returncode not in (0, 1) or (p.returncode == 1 and (p.stdout + p.stderr).strip()):
+        raise Stop(f"lsof failed on port {port} ({p.returncode}): {(p.stdout + p.stderr).strip()}")
     out = []
-    for pid in pids:
-        cwd = sh(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], check=False, quiet=True).stdout
-        out.append((int(pid), next((l[1:] for l in cwd.splitlines() if l.startswith("n")), "?")))
+    for pid in p.stdout.split():
+        cwd = sh(["lsof", "-a", "-p", pid, "-d", "cwd", "-Fn"], quiet=True).stdout
+        where = next((l[1:] for l in cwd.splitlines() if l.startswith("n")), None)
+        if where is None:
+            raise Stop(f"can't read the working directory of pid {pid} on port {port}")
+        out.append((int(pid), where))
     return out
 
 
@@ -329,11 +366,40 @@ def cmd_done(a: argparse.Namespace) -> int:
                     cwd=wt, check=False, quiet=True).returncode:
         raise Stop("the branch's changes aren't on origin/main (unmerged, or main moved on "
                    "those files since); remove by hand if you mean it")
+    # Archive, never delete (mazze, 2026-11-29: "do not delete the work").
+    # A squash merge leaves the branch's own commits nowhere but here, and
+    # GitHub auto-deletes merged branches, so pin them with a tag and push it:
+    # a tag only on this Mac dies with the Mac (the repo already keeps its
+    # archive/* tags on origin). The worktree and branch stay; removing them
+    # is mazze's call, printed below.
     stop_preview(port_for(a.branch), wt)
-    sh(["git", "worktree", "remove", str(wt)], cwd=repo)
-    sh(["git", "branch", "-D", a.branch], cwd=repo)
-    print(f"✓ removed {wt}; origin/{a.branch} kept")
+    tag, head = f"archive/{a.branch}", git("rev-parse", "HEAD", cwd=wt)
+    existing = git("rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}", cwd=repo, check=False)
+    if existing and existing != head:
+        raise Stop(f"tag {tag} already pins {existing[:7]}, not HEAD {head[:7]}; inspect it")
+    if not existing:
+        sh(["git", "tag", "-a", tag, head, "-m",
+            f"fixflow done: {a.branch} merged to origin/main; archived, not deleted"], cwd=repo)
+    push_tag(repo, tag)
+    print(f"✓ archived {a.branch} @ {head[:7]} as tag {tag} (on origin); worktree and branch kept\n"
+          f"  To remove them yourself:\n"
+          f"    git -C {repo} worktree remove {wt}\n"
+          f"    git -C {repo} branch -d {a.branch}   # -d, not -D: the tag keeps the commits")
     return 0
+
+
+def push_tag(repo: Path, tag: str) -> None:
+    """Push one tag by name (never --tags) and confirm origin has the same object."""
+    local = git("rev-parse", f"refs/tags/{tag}", cwd=repo)
+    remote = git("ls-remote", "origin", f"refs/tags/{tag}", cwd=repo).split()
+    if remote and remote[0] == local:
+        return
+    if remote:
+        raise Stop(f"origin's {tag} is {remote[0][:7]}, local is {local[:7]}; not overwriting it")
+    sh(["git", "push", "-q", "origin", f"refs/tags/{tag}"], cwd=repo)
+    remote = git("ls-remote", "origin", f"refs/tags/{tag}", cwd=repo).split()
+    if not remote or remote[0] != local:
+        raise Stop(f"pushed {tag} but origin doesn't show it")
 
 
 def cmd_status(a: argparse.Namespace) -> int:
@@ -375,8 +441,33 @@ def selftest_classify() -> int:
     return 1 if bad else 0
 
 
+def selftest_repo() -> int:
+    """1.0.0 regression: a copy outside the blog resolved ~/Projects as the repo."""
+    here = Path(__file__).resolve().parent
+    cases = [
+        ("this script's own worktree", here, "blog"),
+        ("~/Projects (a different git repo)", Path.home() / "Projects", None),
+        ("~/Projects/tools/worktrees (inside that repo)", WT_ROOT, None),
+        ("home (not a repo)", Path.home(), None),
+        ("registered clone", REGISTERED_CLONE, "blog"),
+    ]
+    bad = 0
+    for name, start, want in cases:
+        got = resolve_repo(start)
+        ok = (got is None) if want is None else (got is not None and resolve_repo(got) == got)
+        bad += not ok
+        print(f"{'✓' if ok else '×'} {name}: {got or 'rejected'}")
+    try:
+        print(f"✓ main_repo() → {main_repo()}")
+    except Stop as e:
+        print(f"× main_repo(): {e}")
+        bad += 1
+    return 1 if bad else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("--version", action="version", version=f"fixflow {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start"); s.add_argument("branch"); s.add_argument("--from", dest="from_ref", default="origin/main")
     s = sub.add_parser("prove"); s.add_argument("branch"); s.add_argument("checks", nargs="+")
@@ -384,12 +475,15 @@ def main() -> int:
     s.add_argument("--expect", action="append", default=[], metavar="REGEX",
                    help="per check, in order: the failure the bug must produce on the base")
     sub.add_parser("selftest-classify")
+    sub.add_parser("selftest-repo")
     s = sub.add_parser("ship"); s.add_argument("branch"); s.add_argument("--message", required=True)
     for name in ("done", "status"):
         sub.add_parser(name).add_argument("branch")
     a = ap.parse_args()
     if a.cmd == "selftest-classify":
         return selftest_classify()
+    if a.cmd == "selftest-repo":
+        return selftest_repo()
     if not re.fullmatch(r"[\w./-]+", a.branch) or ".." in a.branch:
         print(f"× bad branch name: {a.branch}")
         return 2
