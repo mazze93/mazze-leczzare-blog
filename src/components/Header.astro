@@ -15,6 +15,30 @@ export interface Props {
   minimal?: boolean;
 }
 const { minimal = false } = Astro.props;
+
+/* Current section. The nav had `[aria-current]` styles but nothing ever set
+   the attribute (only Hire did), so no page said where you were. Exact path
+   → "page"; anywhere beneath a section → "true" (WAI-ARIA: current item in a
+   set). /blog/ belongs to Writing — the catalogue's posts live there. */
+const path = Astro.url.pathname;
+const sections: Record<string, string[]> = {
+  work: ['/work/'],
+  writing: ['/writing/', '/blog/'],
+  book: ['/gay-wandering/'],
+  store: ['/store/'],
+  about: ['/about/'],
+  studio: ['/studio/', '/signal/', '/tesserae/', '/project/'],
+};
+const currentFor = (href: string): 'page' | 'true' | undefined => {
+  if (path === href) return 'page';
+  return path.startsWith(href) ? 'true' : undefined;
+};
+const sectionCurrent = (key: string): 'page' | 'true' | undefined => {
+  const prefixes = sections[key];
+  if (path === prefixes[0]) return 'page';
+  return prefixes.some((prefix) => path.startsWith(prefix)) ? 'true' : undefined;
+};
+const studioActive = sectionCurrent('studio') !== undefined;
 ---
 
 <header role="banner">
@@ -25,11 +49,11 @@ const { minimal = false } = Astro.props;
     </div>
     {!minimal && (
       <div class="nav-links">
-        <a href="/work/">Work</a>
-        <a href="/writing/">Writing</a>
-        <a href="/gay-wandering/">Book</a>
-        <a href="/store/">Store</a>
-        <a href="/about/">About</a>
+        <a href="/work/" aria-current={sectionCurrent('work')}>Work</a>
+        <a href="/writing/" aria-current={sectionCurrent('writing')}>Writing</a>
+        <a href="/gay-wandering/" aria-current={sectionCurrent('book')}>Book</a>
+        <a href="/store/" aria-current={sectionCurrent('store')}>Store</a>
+        <a href="/about/" aria-current={sectionCurrent('about')}>About</a>
         <div class="nav-group">
           <button
             type="button"
@@ -37,6 +61,7 @@ const { minimal = false } = Astro.props;
             id="studio-toggle"
             aria-expanded="false"
             aria-controls="studio-menu"
+            data-current={studioActive ? '' : undefined}
           >
             Studio
             <svg class="nav-chevron" viewBox="0 0 10 6" aria-hidden="true" focusable="false">
@@ -44,9 +69,9 @@ const { minimal = false } = Astro.props;
             </svg>
           </button>
           <ul class="nav-menu" id="studio-menu" aria-labelledby="studio-toggle" hidden>
-            <li><a href="/studio/">The bench</a></li>
-            <li><a href="/signal/">Signal</a></li>
-            <li><a href="/tesserae/">Tesserae</a></li>
+            <li><a href="/studio/" aria-current={currentFor('/studio/')}>The bench</a></li>
+            <li><a href="/signal/" aria-current={currentFor('/signal/')}>Signal</a></li>
+            <li><a href="/tesserae/" aria-current={currentFor('/tesserae/')}>Tesserae</a></li>
           </ul>
         </div>
         <span class="nav-rule" aria-hidden="true"></span>
@@ -125,6 +150,10 @@ nav {
 }
 
 .nav-product {
+  /* relative: contains the absolutely-positioned .sr-only label. Without it
+     the label's containing block is <header>, outside the phone scroll strip,
+     so it escaped the strip and widened the page (scrollWidth 437 at 390). */
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -166,9 +195,19 @@ nav {
   transition: color var(--transition-fast);
 }
 
-.nav-links a:hover,
-.nav-links a[aria-current="page"] {
+.nav-links a:hover {
   color: var(--teal);
+}
+
+/* Where you are: teal ink plus the gold seam beneath, so the cue is not
+   colour alone (WCAG 1.4.1). Covers both "page" and "true" (in-section). */
+.nav-links a[aria-current],
+.nav-disclosure[data-current] {
+  color: var(--teal);
+  text-decoration: underline;
+  text-decoration-color: var(--gold-seam);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
 }
 
 /* Studio is a parent, not a peer. Signal and Tesserae are both thin fragment
@@ -367,7 +406,39 @@ nav {
   /* Two-row wrapping comes from the rule above (wrap, don't
      overflow-x: auto, so the absolutely-positioned Studio menu isn't clipped);
      here only the phone-size tightening remains. */
-  .nav-links { margin-left: -0.5em; row-gap: 0; order: 2; }
+  /* One scrolling strip instead of two wrapped rows: the sticky header was
+     three rows (121px at 390px) and ate an eighth of the screen on every
+     scroll. Safe for the Studio menu because .nav-group goes static below,
+     so the menu's containing block is <header>, outside this scroller, and
+     overflow here cannot clip it. */
+  .nav-links {
+    margin-left: -0.5em;
+    order: 2;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    /* Room for the last link to scroll clear of the edge fade below. */
+    padding-right: 2.5em;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links > * { flex-shrink: 0; }
+  /* Edge fade over the links strip, so cut-off links read as "more this
+     way", not as missing. Drawn on <nav>, not as a mask on .nav-links: a
+     mask would also erase the Studio menu, which paints outside the strip.
+     z-index 1 sits above the links and below .nav-menu
+     (calc(var(--z-header) + 1)), inside the header's stacking context. */
+  nav:has(.nav-links)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 2.5em;
+    height: 2.4em;
+    background: linear-gradient(to right, transparent, var(--bg));
+    pointer-events: none;
+    z-index: 1;
+  }
   /* Theme toggle rides on the brand row instead of taking a row of its own. */
   .nav-util { order: 1; }
   .nav-links a { padding: 0.3em 0.5em; }
