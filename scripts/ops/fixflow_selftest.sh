@@ -24,7 +24,9 @@ step() {  # step <name> <expected exit: 0|1> <cmd...>
   echo
 }
 step "start"                         0 ff start "$B" --from "$FIX"
+step "version"                       0 ff --version
 step "classifier: non-bug failures aren't proof" 0 ff selftest-classify
+step "repo resolution (1.0.0 bug)"  0 ff selftest-repo
 step "prove without --expect refused" 1 ff prove "$B" --base "$PRE" "$CHECK"
 step "prove: pre-fix fails, fix passes" 0 ff prove "$B" --base "$PRE" "$CHECK" --expect "$EXPECT"
 step "prove again (no rebuild)"      0 ff prove "$B" --base "$PRE" "$CHECK" --expect "$EXPECT"
