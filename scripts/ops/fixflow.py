@@ -367,9 +367,11 @@ def cmd_done(a: argparse.Namespace) -> int:
         raise Stop("the branch's changes aren't on origin/main (unmerged, or main moved on "
                    "those files since); remove by hand if you mean it")
     # Archive, never delete (mazze, 2026-11-29: "do not delete the work").
-    # A squash merge leaves the branch's own commits nowhere but here, so pin
-    # them with a local tag before anything else could drop them. The worktree
-    # and branch stay; removing them is mazze's call, printed below.
+    # A squash merge leaves the branch's own commits nowhere but here, and
+    # GitHub auto-deletes merged branches, so pin them with a tag and push it:
+    # a tag only on this Mac dies with the Mac (the repo already keeps its
+    # archive/* tags on origin). The worktree and branch stay; removing them
+    # is mazze's call, printed below.
     stop_preview(port_for(a.branch), wt)
     tag, head = f"archive/{a.branch}", git("rev-parse", "HEAD", cwd=wt)
     existing = git("rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}", cwd=repo, check=False)
@@ -378,11 +380,26 @@ def cmd_done(a: argparse.Namespace) -> int:
     if not existing:
         sh(["git", "tag", "-a", tag, head, "-m",
             f"fixflow done: {a.branch} merged to origin/main; archived, not deleted"], cwd=repo)
-    print(f"✓ archived {a.branch} @ {head[:7]} as tag {tag} (local); worktree and branch kept\n"
+    push_tag(repo, tag)
+    print(f"✓ archived {a.branch} @ {head[:7]} as tag {tag} (on origin); worktree and branch kept\n"
           f"  To remove them yourself:\n"
           f"    git -C {repo} worktree remove {wt}\n"
           f"    git -C {repo} branch -d {a.branch}   # -d, not -D: the tag keeps the commits")
     return 0
+
+
+def push_tag(repo: Path, tag: str) -> None:
+    """Push one tag by name (never --tags) and confirm origin has the same object."""
+    local = git("rev-parse", f"refs/tags/{tag}", cwd=repo)
+    remote = git("ls-remote", "origin", f"refs/tags/{tag}", cwd=repo).split()
+    if remote and remote[0] == local:
+        return
+    if remote:
+        raise Stop(f"origin's {tag} is {remote[0][:7]}, local is {local[:7]}; not overwriting it")
+    sh(["git", "push", "-q", "origin", f"refs/tags/{tag}"], cwd=repo)
+    remote = git("ls-remote", "origin", f"refs/tags/{tag}", cwd=repo).split()
+    if not remote or remote[0] != local:
+        raise Stop(f"pushed {tag} but origin doesn't show it")
 
 
 def cmd_status(a: argparse.Namespace) -> int:

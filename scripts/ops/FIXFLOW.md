@@ -28,8 +28,9 @@ python3 scripts/ops/fixflow.py status fix/thing
   counts only if it serves the right stamp.
 - **Fixflow never deletes anything.** It never merges and never force-pushes. `done`
   checks that the branch's changes are on `origin/main`, stops the branch's preview, and
-  pins its commits with a local annotated tag, `archive/<branch>`. A squash merge leaves
-  those commits nowhere else. Removing the worktree and branch is mazze's call: `done`
+  pins its commits with an annotated tag, `archive/<branch>`, pushed to origin by name.
+  A squash merge, plus GitHub auto-deleting merged branches, leaves those commits nowhere
+  else. A tag that exists only on this Mac would die with it. Removing the worktree and branch is mazze's call: `done`
   prints the commands, using `branch -d`, never `-D`.
 - **It finds the repo by its remote**, `mazze93/mazze-leczzare-blog`. It looks beside
   the script first, then at `~/Projects/blog/mazze-leczzare-blog`. It never goes by the
@@ -52,8 +53,9 @@ Semver, in `__version__`:
 - **Minor**: new behaviour, or a step's effects changing in a compatible way.
 - **Patch**: a fix that changes no contract.
 
-Each release is a local tag, `fixflow-vX.Y.Z`, on the commit that ships it. Old versions
-stay in git history and are never overwritten in place.
+Each release is an annotated tag, `fixflow-vX.Y.Z`, on the merge commit that ships it,
+and is pushed to origin by name (never `--tags`). Old versions stay in git history and
+are never overwritten in place.
 
 ## Changelog
 
@@ -72,6 +74,9 @@ stay in git history and are never overwritten in place.
 - **Changed: fail loud.** `listeners()` treated any `lsof` error as "port free". Now only
   its no-match exit (1, no output) means free. Any other failure, or an unreadable
   process working directory, stops the run. (mazze, 2026-11-29: "prefer failing loud".)
+- **Changed: archive tags are pushed.** `done` pushes `archive/<branch>` by name and checks
+  that origin has the same object. If origin already has a different one, it stops rather
+  than overwrite it. (A side-agent note: local-only tags die with the laptop.)
 - Added `--version` and this document.
 
 ### 1.0.0 (2026-11-29, #248, `6a1a275`)
