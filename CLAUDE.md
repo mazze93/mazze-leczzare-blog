@@ -554,6 +554,7 @@ serves `Accept: text/markdown` content-negotiation for any HTML page.
 | `verify-work-evidence.mjs` | Attests every `/work` evidence link: opens each one, looks up each GitHub source (public, license, homepage, latest release), resolves site paths against `dist/` (run `npm run build` first), applies `src/utils/workProvenance.ts`, writes `src/data/work-attestation.json` (`--check` reports without writing). Exits 1 on error findings. Optional `GITHUB_TOKEN` (API rate limit only). Run weekly by `verify-work-evidence.yml` |
 | `witness-checkmate.mjs` | Records checkmate's ledger head into `src/data/checkmate-witness.json` via the private CI gateway (needs `CHECKMATE_LEDGER_URL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; `--check` reports without writing); warns if the chain shrank. Run weekly by `witness-checkmate.yml` |
 | `extend-portrait.py`     | Regenerates `src/assets/images/about/mazze-portrait-wide.jpg` (the /about 2:1 hero) from `public/mazze-headshot.jpg` by extending the photo's own backdrop — run it if the headshot changes |
+| `login_check.py` | Asserts `/login/` never sends the password in a URL, on every way of arriving (full load, second ClientRouter swap, Back, JS off) — the form once fell back to a native GET. Needs `npm run preview`; runs in `ci.yml` |
 
 `scripts/bootstrap-dev-toolbelt.sh` — one-time developer environment bootstrap (separate from ops).
 
@@ -565,7 +566,7 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `npm audit --audit-level=high` |
+| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `npm audit --audit-level=high` |
 | `codeql.yml` | push / PR / schedule | CodeQL static analysis |
 | `dependency-review.yml` | PR | Flags new vulnerable dependencies |
 | `docs-integrity.yml` | push / PR | Runs `npm run docs:check` |
