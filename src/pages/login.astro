@@ -24,7 +24,12 @@ import { SITE_TITLE } from '../consts';
           <p class="lede">Access restricted to authorized users.</p>
         </div>
         <div class="login-card">
-          <form id="login-form" class="login-form" novalidate>
+          <!-- method/action are the fallback, not the main path: if the script
+               below hasn't wired this form (JS off, or a ClientRouter swap it
+               missed), a native submit must POST, never GET. A GET put the
+               password in the URL, history and request logs (2026-11-29).
+               data-astro-reload keeps ClientRouter from intercepting it. -->
+          <form id="login-form" class="login-form" method="post" action="/api/login" data-astro-reload novalidate>
             <div class="field-group">
               <label for="password">Password</label>
               <input
@@ -49,49 +54,59 @@ import { SITE_TITLE } from '../consts';
 </html>
 
 <script>
-  const form = document.getElementById('login-form') as HTMLFormElement;
-  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
-  const statusEl = document.getElementById('form-status') as HTMLParagraphElement;
+  // ClientRouter runs this module once per tab, so wiring at the top level
+  // covered only the first arrival: after Back to /login/ the form had no
+  // submit handler. Wire on every astro:page-load; the guard stops a double.
+  function wire(): void {
+    const form = document.getElementById('login-form') as HTMLFormElement | null;
+    if (!form || form.dataset.wired !== undefined) return;
+    form.dataset.wired = '';
+    const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+    const statusEl = document.getElementById('form-status') as HTMLParagraphElement;
 
-  function showStatus(msg: string, type: 'success' | 'error') {
-    statusEl.textContent = msg;
-    statusEl.className = `form-status ${type}`;
-    statusEl.hidden = false;
-  }
+    function showStatus(msg: string, type: 'success' | 'error') {
+      statusEl.textContent = msg;
+      statusEl.className = `form-status ${type}`;
+      statusEl.hidden = false;
+    }
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Signing in…';
-    statusEl.hidden = true;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in…';
+      statusEl.hidden = true;
 
-    const password = (document.getElementById('password') as HTMLInputElement).value;
+      const password = (document.getElementById('password') as HTMLInputElement).value;
 
-    try {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
-      });
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
 
-      if (res.ok) {
-        const params = new URLSearchParams(window.location.search);
-        const raw = params.get('redirect') ?? '';
-        // Restrict to same-origin paths: must start with '/' but not '//'
-        // to prevent open-redirect attacks via crafted redirect params.
-        const redirect = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/admin';
-        window.location.href = redirect;
-      } else {
-        showStatus('Invalid password. Please try again.', 'error');
+        if (res.ok) {
+          const params = new URLSearchParams(window.location.search);
+          const raw = params.get('redirect') ?? '';
+          // Restrict to same-origin paths: must start with '/' but not '//'
+          // to prevent open-redirect attacks via crafted redirect params.
+          const redirect = raw.startsWith('/') && !raw.startsWith('//') ? raw : '/admin';
+          window.location.href = redirect;
+        } else {
+          showStatus('Invalid password. Please try again.', 'error');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Sign in';
+        }
+      } catch {
+        showStatus('Network error. Please try again.', 'error');
         submitBtn.disabled = false;
         submitBtn.textContent = 'Sign in';
       }
-    } catch {
-      showStatus('Network error. Please try again.', 'error');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Sign in';
-    }
-  });
+    });
+  }
+
+  document.addEventListener('astro:page-load', wire);
+  wire();
 </script>
 
 <style>
