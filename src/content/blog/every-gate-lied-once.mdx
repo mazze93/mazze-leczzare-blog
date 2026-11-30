@@ -190,7 +190,7 @@ This answer only covers what was run. The harness measures fit, speed, recall an
 
 ## Rerun it
 
-Everything above is published at [/bench/local-models/](/bench/local-models/SHA256SUMS) as copies of scripts from a private dotfiles repo. They're verbatim except `link-dotfiles.txt`, which has three machine-specific lines redacted and marked in place. `SHA256SUMS` proves these files are the ones the numbers came from. It doesn't prove the numbers are right. Checking that takes a machine like this one, an evening, and the chain below. Expect your numbers to differ from mine.
+Everything above is published at [/bench/local-models/](/bench/local-models/SHA256SUMS) as copies of scripts from a private dotfiles repo. They're verbatim except `link-dotfiles.txt`, which has three machine-specific lines redacted and marked in place. `SHA256SUMS` pins the files. The full run records its harness's sha256, and it matches the one published here. The two smoke runs that first found the cut used earlier versions of the harness, which aren't published. None of that proves the numbers are right. Checking that takes a machine like this one, an evening, and the chain below. Expect your numbers to differ from mine.
 
 ```zsh
 eval "$(check-agent-shell --probe)"           # what the agent's shell actually resolves
