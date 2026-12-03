@@ -74,7 +74,7 @@ Runs on every request. Three responsibilities:
 
 1. **JWT auth** — protects all `/admin/*` routes. Reads `__Host-auth_token` cookie, verifies HS256 JWT against `JWT_SECRET`. Fails closed on missing or short secret.
 2. **Markdown-for-Agents** — when a request includes `Accept: text/markdown`, converts the HTML response to Markdown via `HTMLRewriter` and returns `Content-Type: text/markdown`.
-3. **Security headers** — sets CSP and `X-Frame-Options` on every response. `/artifacts/*` gets a relaxed `ARTIFACT_CSP`; everything else gets `DEFAULT_CSP`, which allows inline script only by the SHA-256 hashes in `functions/utils/csp-hashes.generated.ts` (plus a per-response nonce for Cloudflare-injected scripts). While `SCRIPT_LOCK_ENFORCED` is false, production enforces `LEGACY_DEFAULT_CSP` and sends `DEFAULT_CSP` as report-only; open a page with `#csp-debug` to see violations.
+3. **Security headers** — sets CSP and `X-Frame-Options` on every response. `/artifacts/*` gets a relaxed `ARTIFACT_CSP`; everything else gets `DEFAULT_CSP`, which allows inline script only by the SHA-256 hashes in `functions/utils/csp-hashes.generated.ts` (plus a per-response nonce for Cloudflare-injected scripts). `SCRIPT_LOCK_ENFORCED` is true, so production enforces `DEFAULT_CSP` (no `'unsafe-inline'`); setting it to false is the rollback, which re-enforces `LEGACY_DEFAULT_CSP` and sends `DEFAULT_CSP` as report-only. Open a page with `#csp-debug` to see violations.
 
 ## Content Collection Schema
 

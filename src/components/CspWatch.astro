@@ -5,9 +5,10 @@
  *
  * Why it exists: Rocket Loader and Cloudflare's JavaScript Detections only run
  * at the edge, so the script lock (functions/utils/csp.ts) can only be proved
- * on the live site. Violations of the report-only policy fire the
- * `securitypolicyviolation` event without blocking anything; this collects
- * them so a browser, a person or an agent with only screenshots can read them.
+ * on the live site. Violations fire the `securitypolicyviolation` event (from
+ * the enforced policy, and from the report-only one while the lock is staged);
+ * this collects them so a browser, a person or an agent with only screenshots
+ * can read them.
  *
  * Turn on:  open any page with #csp-debug    (kept for this tab only)
  * Turn off: open any page with #csp-debug-off
