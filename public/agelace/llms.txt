@@ -25,6 +25,13 @@ Prefer the Markdown pages linked here. The HTML landing and guide also answer `A
 - [Work entry](/work/): Evidence-tiered portfolio row (Site, Guide, Live, Source).
 - [Site llms.txt](/llms.txt): Curated map of the whole spine.
 
+## Packaging
+
+- Core workshop: free, or at most a one-time fee — local-first, no account.
+- Paid SKUs: **world templates** (theme / story / engine packs dropped into `world/`).
+- Planned IP shelves: Go South for Cunning; Engines of Heaven / Merchants of War / Theatre of Lights; Perdurabo occult line.
+- Decision record (in the app repo): https://github.com/mazze93/agelace/blob/main/docs/product/PACKAGING.md
+
 ## Licence and patents
 
 - [Patents notice](/PATENTS.md): Publication does not grant patent rights. MIT/CC BY on the spine are copyright licenses only.
