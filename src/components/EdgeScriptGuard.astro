@@ -1,0 +1,32 @@
+---
+// EdgeScriptGuard — keeps Cloudflare's per-response bot script out of soft
+// navigations.
+//
+// Cloudflare's JS Detections injects an inline `window.__CF$cv$params = …`
+// script into every HTML response and stamps it with the nonce from that
+// response's CSP header (functions/utils/csp.ts adds one for this reason).
+// On a hard load the nonce matches and the script runs. On a soft navigation
+// <ClientRouter /> fetches the next page and would run that page's copy, whose
+// nonce belongs to a different response than the one the document's policy
+// came from, so the script lock blocks it (seen live with #csp-debug,
+// 2026-12-03). The detection already ran when the visitor landed, so the copy
+// in the incoming page is dropped before the swap instead of being blocked.
+//
+// Side effects: removes matching <script> elements from the incoming document
+// only; the current page is untouched.
+---
+
+<script>
+  const MARKER = "window.__CF$cv$params";
+
+  /** Drop Cloudflare's per-response detection script from an incoming page. */
+  function stripEdgeScripts(doc: Document): void {
+    for (const script of doc.querySelectorAll("script:not([src])")) {
+      if (script.textContent?.includes(MARKER)) script.remove();
+    }
+  }
+
+  document.addEventListener("astro:before-swap", (event) => {
+    stripEdgeScripts(event.newDocument);
+  });
+</script>

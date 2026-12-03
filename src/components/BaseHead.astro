@@ -4,6 +4,7 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import CspWatch from './CspWatch.astro';
+import EdgeScriptGuard from './EdgeScriptGuard.astro';
 import displayFontUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
 import {
   SITE_AUTHOR,
@@ -105,6 +106,8 @@ const personSchema = {
      router honours prefers-reduced-motion itself (falls back to instant
      navigation); no extra handling needed here. -->
 <ClientRouter />
+<!-- Drops Cloudflare's per-response bot script from soft navigations (see the component). -->
+<EdgeScriptGuard />
 
 <!-- Theme color (default: dark; updated immediately by inline script below) -->
 <meta name="theme-color" content="#0b0e15" />
