@@ -28,10 +28,16 @@
 //   true  — the locked policy is enforced and the report-only header goes.
 // Rocket Loader and JS Detections exist only at Cloudflare's edge, so no local
 // run can prove the lock; the report-only step is that proof.
+//
+// Switched to true on 2026-12-03, after the report-only policy ran in
+// production with no inline-script violations on hard loads and on ClientRouter
+// soft navigations (checked with #csp-debug on home, a post, About, Contact and
+// /social/). Rollback: set this back to false, which re-enforces
+// LEGACY_DEFAULT_CSP without touching anything else.
 
 import { SCRIPT_HASHES } from "./csp-hashes.generated";
 
-export const SCRIPT_LOCK_ENFORCED = false;
+export const SCRIPT_LOCK_ENFORCED = true;
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 
@@ -61,7 +67,7 @@ const ARTIFACT_TAIL =
 /** The locked site policy, without the per-response nonce (see withNonce). */
 export const DEFAULT_CSP = policy(["'self'", ...SCRIPT_HASHES, TURNSTILE].join(" "), DEFAULT_TAIL);
 
-/** The pre-lock site policy. Enforced only while SCRIPT_LOCK_ENFORCED is false. */
+/** The pre-lock site policy. Enforced only while SCRIPT_LOCK_ENFORCED is false; kept as the rollback. */
 export const LEGACY_DEFAULT_CSP = policy(`'self' 'unsafe-inline' ${TURNSTILE}`, DEFAULT_TAIL);
 
 /**
