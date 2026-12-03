@@ -31,7 +31,8 @@ npm run dev        # Dev server → 127.0.0.1:4321, with production headers + re
 npm run dev:edge   # Build, then Pages Functions + middleware + _headers locally → 127.0.0.1:8788
 npm run build      # Static build → dist/
 npm run preview    # Preview built site locally
-npm run check      # Build + TypeScript check (repo-standard validation)
+npm run check      # Build + TypeScript check + CSP hash check (repo-standard validation)
+npm run csp:hashes # After a build: rewrite the script-lock allowlist when an inline script changed
 npm run docs:check # Validate docs/instruction consistency
 npm run test       # Unit tests (vitest)
 ```

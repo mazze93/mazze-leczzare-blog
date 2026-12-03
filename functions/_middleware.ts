@@ -1,4 +1,4 @@
-import { ARTIFACT_CSP, DEFAULT_CSP } from "./utils/csp";
+import { makeNonce, securityHeadersFor } from "./utils/csp";
 
 interface KVNamespace {
   get(key: string): Promise<string | null>;
@@ -200,10 +200,14 @@ async function htmlToMarkdown(html: string): Promise<string> {
 // ── Security headers ─────────────────────────────────────────────────────────
 // The policy itself lives in ./utils/csp.ts, shared with the dev server.
 
-function withSecurityHeaders(response: Response, isArtifact: boolean): Response {
+/** Sets CSP (and, during the script-lock rollout, its report-only twin) and X-Frame-Options. */
+function setSecurityHeaders(headers: Headers, pathname: string): void {
+  for (const [name, value] of securityHeadersFor(pathname, makeNonce())) headers.set(name, value);
+}
+
+function withSecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
-  headers.set("Content-Security-Policy", isArtifact ? ARTIFACT_CSP : DEFAULT_CSP);
-  headers.set("X-Frame-Options", isArtifact ? "SAMEORIGIN" : "DENY");
+  setSecurityHeaders(headers, pathname);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -220,7 +224,6 @@ export async function onRequest(context: {
 }): Promise<Response> {
   const { request, next, env } = context;
   const url = new URL(request.url);
-  const isArtifact = url.pathname.startsWith("/artifacts/");
 
   // Protect /admin routes (redirect — CSP not needed on redirects)
   if (url.pathname.startsWith("/admin")) {
@@ -250,7 +253,7 @@ export async function onRequest(context: {
       }
     }
 
-    return withSecurityHeaders(await next(), false);
+    return withSecurityHeaders(await next(), url.pathname);
   }
 
   // Markdown for Agents: serve text/markdown when the client prefers it
@@ -268,17 +271,16 @@ export async function onRequest(context: {
       headers.set("Content-Type", "text/markdown; charset=utf-8");
       headers.set("Vary", "Accept");
       headers.set("x-markdown-tokens", String(tokenCount));
-      headers.set("Content-Security-Policy", isArtifact ? ARTIFACT_CSP : DEFAULT_CSP);
-      headers.set("X-Frame-Options", isArtifact ? "SAMEORIGIN" : "DENY");
+      setSecurityHeaders(headers, url.pathname);
 
       return new Response(markdown, { status: response.status, headers });
     }
 
     return withSecurityHeaders(
       new Response(response.body, { status: response.status, headers: new Headers(response.headers) }),
-      isArtifact
+      url.pathname
     );
   }
 
-  return withSecurityHeaders(await next(), isArtifact);
+  return withSecurityHeaders(await next(), url.pathname);
 }

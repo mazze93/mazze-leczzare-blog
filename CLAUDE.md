@@ -30,7 +30,8 @@ npm run dev        # Astro dev server (127.0.0.1:4321) — production headers, r
 npm run dev:edge   # astro build, then the Pages runtime locally (127.0.0.1:8788) — see Local edge parity
 npm run build      # Static build → dist/
 npm run preview    # Preview dist/ locally
-npm run check      # astro build && tsc (repo-standard validation)
+npm run check      # astro build && tsc && CSP hash check (repo-standard validation)
+npm run csp:hashes # after a build: rewrite the script-lock allowlist when an inline script changed
 npm run test       # vitest run — unit tests for src/**/*.test.ts
 npm run test:watch # vitest watch mode
 npm run docs:check # Validate doc command references and deployment terminology
@@ -105,6 +106,7 @@ functions/
     ingest.ts         # Cloudflare Pages Function — authenticated content ingest (commits to main)
   utils/
     csp.ts             # The site CSP — single source for the middleware (enforced) and astro dev (report-only)
+    csp-hashes.generated.ts # Script lock allowlist: SHA-256 of every inline <script> outside /artifacts/ (npm run csp:hashes; committed, checked by npm run check)
     webBotAuth.ts      # RFC 9421 Ed25519 request signing (Web Bot Auth) for this site's outbound requests
 
 public/
