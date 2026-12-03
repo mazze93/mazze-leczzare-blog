@@ -42,7 +42,10 @@ const OUT = join(ROOT, "functions", "utils", "csp-hashes.generated.ts");
 // ── HTML scanning (pure) ─────────────────────────────────────────────────────
 
 // Attributes may hold quoted ">" characters, so match quoted runs explicitly.
-const SCRIPT_RE = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script\s*>/gi;
+// The end tag follows the HTML tokenizer: "</script" ends the element when the
+// next character is whitespace, "/" or ">", and anything up to ">" is ignored
+// (so "</script\t\n bar>" closes it too).
+const SCRIPT_RE = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/script(?=[\s/>])[^>]*>/gi;
 const HANDLER_RE = /<[a-z][a-z0-9-]*\b(?:[^>"']|"[^"]*"|'[^']*')*?\s(on[a-z]+)\s*=/gi;
 const JS_URL_RE = /\b(?:href|src|action|formaction)\s*=\s*["']?\s*javascript:/gi;
 // Types the browser never executes as script, so CSP never evaluates them.
