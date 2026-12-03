@@ -3,6 +3,8 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import CspWatch from './CspWatch.astro';
+import EdgeScriptGuard from './EdgeScriptGuard.astro';
 import displayFontUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
 import {
   SITE_AUTHOR,
@@ -92,6 +94,9 @@ const personSchema = {
 <link rel="mask-icon" href="/favicon.svg" color="#5CCFCF" />
 <meta name="generator" content={Astro.generator} />
 
+<!-- First script BaseHead emits: shows CSP violations when a page is opened with #csp-debug. -->
+<CspWatch />
+
 <!-- Site-wide View Transitions. A hard navigation between static pages was
      the "no transitions clicking through the pages" mazze flagged — this
      gives every link a same-document swap (default crossfade) instead of a
@@ -101,6 +106,8 @@ const personSchema = {
      router honours prefers-reduced-motion itself (falls back to instant
      navigation); no extra handling needed here. -->
 <ClientRouter />
+<!-- Drops Cloudflare's per-response bot script from soft navigations (see the component). -->
+<EdgeScriptGuard />
 
 <!-- Theme color (default: dark; updated immediately by inline script below) -->
 <meta name="theme-color" content="#0b0e15" />

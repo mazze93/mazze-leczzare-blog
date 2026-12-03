@@ -1,82 +1,155 @@
 ---
-import { SITE_EMAIL, SITE_GITHUB_URL } from '../consts';
+import { SITE_TITLE, SITE_GITHUB_URL } from '../consts';
 import { HARDENING_SPRINT } from '../data/services';
+
+/* ------------------------------------------------------------------
+ * Footer link map — one list, grouped by what a visitor came to do.
+ *
+ * Was: a single "Navigation" column of 14 stacked links plus a "Links"
+ * column, 759px tall on desktop and 1,173px on a 390px phone, with
+ * /social/ listed twice ("Carousels" and "Social"). Now four short
+ * groups: side by side on wide screens, inline rows on phones.
+ * "Home" is the wordmark. Every internal surface the old footer
+ * reached is still reached once; nothing nested in the header's
+ * Studio menu loses its one-click path from any page.
+ * ------------------------------------------------------------------ */
+interface FooterLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface FooterGroup {
+  label: string;
+  links: FooterLink[];
+}
+
+const groups: FooterGroup[] = [
+  {
+    label: 'Read',
+    links: [
+      { label: 'Writing', href: '/writing/' },
+      { label: 'Book', href: '/gay-wandering/' },
+      { label: 'Signal', href: '/signal/' },
+      { label: 'Tesserae', href: '/tesserae/' },
+      { label: 'Carousels', href: '/social/' },
+    ],
+  },
+  {
+    label: 'Work',
+    links: [
+      { label: 'Work', href: '/work/' },
+      { label: 'Hire me', href: HARDENING_SPRINT.path },
+      { label: 'Studio', href: '/studio/' },
+      { label: 'Store', href: '/store/' },
+      { label: 'Roadmap', href: '/roadmap/' },
+    ],
+  },
+  {
+    label: 'Instruments',
+    links: [
+      { label: 'Stratum', href: 'https://stratum.mazzeleczzare.com/', external: true },
+      { label: 'Stele', href: 'https://stele.mazzeleczzare.com/', external: true },
+      { label: 'agelace', href: '/agelace/' },
+      { label: 'Theatre', href: '/theatre-of-dependencies/' },
+      { label: 'Design system', href: '/cipher-gothic/' },
+    ],
+  },
+  {
+    label: 'Site',
+    links: [
+      { label: 'About', href: '/about/' },
+      { label: 'Contact', href: '/contact/' },
+      { label: 'Security', href: '/security/' },
+      { label: 'Support', href: '/support/' },
+      { label: 'GitHub', href: SITE_GITHUB_URL, external: true },
+    ],
+  },
+];
+
 const year = new Date().getFullYear();
 ---
 
 <footer role="contentinfo">
-  <div class="footer-inner">
-    <div class="footer-col footer-brand">
-      <span class="footer-wordmark">Mazze LeCzzare</span>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="/" class="footer-wordmark" aria-label={`${SITE_TITLE} — home`}>{SITE_TITLE}</a>
       <p class="footer-desc">Essays, experiments, and field notes from the edge of science, design, story, and security.</p>
     </div>
-    <div class="footer-col footer-statement">
-      <p class="statement-text">There is a particular tension in work that lives simultaneously inside locked doors and open poems — the knowledge that infrastructure is a kind of literature, that security protocols are a form of care.</p>
-    </div>
-    <div class="footer-col footer-nav">
-      <span class="col-label">Navigation</span>
-      <nav aria-label="Footer navigation">
-        <a href="/">Home</a>
-        <a href="/writing/">Writing</a>
-        <a href="/gay-wandering/">Book</a>
-        <a href="/studio/">Studio</a>
-        <a href="/signal/">Signal</a>
-        <a href="/tesserae/">Tesserae</a>
-        <a href="/social/">Carousels</a>
-        <a href="/about/">About</a>
-        <a href="/work/">Work</a>
-        <a href={HARDENING_SPRINT.path}>Hire me</a>
-        <a href="/store/">Store</a>
-        <a href="/security/">Security</a>
-        <a href="/support/">Support</a>
-        <a href="/roadmap/">Roadmap</a>
-      </nav>
-    </div>
-    <div class="footer-col footer-links">
-      <span class="col-label">Links</span>
-      <nav aria-label="External links">
-        <a href={SITE_GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="/contact/">Contact</a>
-        <a href="/agelace/">agelace</a>
-        <a href="/theatre-of-dependencies/">Theatre</a>
-        <a href="/social/">Social</a>
-        <a href="/cipher-gothic/">Design System</a>
-      </nav>
-    </div>
+    <p class="statement-text">There is a particular tension in work that lives simultaneously inside locked doors and open poems — the knowledge that infrastructure is a kind of literature, that security protocols are a form of care.</p>
   </div>
+
+  <nav class="footer-nav" aria-label="Footer">
+    {groups.map((group) => {
+      const headingId = `footer-group-${group.label.toLowerCase()}`;
+      return (
+        <section class="footer-group" aria-labelledby={headingId}>
+          <h2 class="col-label" id={headingId}>{group.label}</h2>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                {link.external ? (
+                  <a href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}<span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <a href={link.href}>{link.label}</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </nav>
+
   <div class="footer-bottom">
-    <span class="footer-meta">&copy; {year} Mazze LeCzzare</span>
-    <span class="footer-sep">·</span>
+    <span class="footer-meta">&copy; {year} {SITE_TITLE}</span>
+    <span class="footer-sep" aria-hidden="true">·</span>
     <span class="footer-meta">mazzeleczzare.com</span>
-    <span class="footer-sep">·</span>
+    <span class="footer-sep" aria-hidden="true">·</span>
     <span class="footer-meta">Built with Astro</span>
   </div>
 </footer>
 
 <style>
+/* ── Frame ─────────────────────────────────────────────────────── */
 footer {
   border-top: 1px solid var(--rule);
-  padding: 3em 1.5em 2em;
+  padding: 2.5em 1.5em 1.75em;
   background: var(--surface);
 }
 
-.footer-inner {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr 1fr;
-  gap: 2.5em;
+.footer-top,
+.footer-nav,
+.footer-bottom {
   max-width: 960px;
-  margin: 0 auto 2.5em;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── Brand + statement: one band, two columns ─────────────────── */
+.footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2.5em;
+  align-items: start;
+  margin-bottom: 2em;
 }
 
 .footer-wordmark {
-  display: block;
+  display: inline-block;
   font-family: var(--font-display);
   font-size: 1.1em;
   font-weight: 500;
   color: var(--text);
-  margin-bottom: 0.75em;
+  text-decoration: none;
   letter-spacing: 0.02em;
+  margin-bottom: 0.6em;
+  transition: color var(--transition-fast);
 }
+
+.footer-wordmark:hover { color: var(--teal); }
 
 .footer-desc {
   font-family: var(--font-mono);
@@ -87,65 +160,82 @@ footer {
 }
 
 .statement-text {
-  /* was var(--font-serif, …) — no such token exists, so this always fell
-     through to Georgia. The site's serif is --font-display. */
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-style: italic;
   color: var(--text-dim);
-  line-height: 1.75;
+  line-height: 1.7;
   margin: 0;
+  max-width: 46ch;
+}
+
+/* ── Link groups: four short columns, side by side ────────────── */
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5em 2.5em;
+  padding-top: 1.75em;
+  border-top: 1px solid var(--rule);
+  margin-bottom: 1.75em;
 }
 
 .col-label {
   display: block;
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-dim);
-  margin-bottom: 1em;
+  margin: 0 0 0.5em;
 }
 
-.footer-nav nav,
-.footer-links nav {
+.footer-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4em;
 }
 
-.footer-nav a,
-.footer-links a {
+.footer-group a {
+  display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.78em;
+  font-size: 0.78rem;
   color: var(--text-dim);
   text-decoration: none;
+  /* 4px + line-height keeps each target ≥ 24px tall (WCAG 2.5.8). */
+  padding: 4px 0;
+  line-height: 1.4;
   transition: color var(--transition-fast);
-  /* Flex items become block boxes automatically; the padding brings the tap
-     target up toward the WCAG 24x24px minimum (bare text at this size falls
-     well short of it). */
-  padding: 6px 0;
 }
 
-.footer-nav a:hover,
-.footer-links a:hover {
-  color: var(--teal);
-}
+.footer-group a:hover { color: var(--teal); }
 
-.footer-nav a:focus-visible,
-.footer-links a:focus-visible {
+.footer-wordmark:focus-visible,
+.footer-group a:focus-visible {
   outline: 2px solid var(--teal);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Bottom line ──────────────────────────────────────────────── */
 .footer-bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.75em;
-  max-width: 960px;
-  margin: 0 auto;
-  padding-top: 1.5em;
+  gap: 0.25em 0.75em;
+  padding-top: 1.25em;
   border-top: 1px solid var(--rule);
 }
 
@@ -161,31 +251,26 @@ footer {
   font-size: 0.8125rem;
 }
 
-@media (max-width: 860px) {
-  .footer-inner {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-  }
-  .footer-brand { grid-column: 1; }
-  .footer-statement { grid-column: 2; }
-  .footer-nav { grid-column: 1; }
-  .footer-links { grid-column: 2; }
+/* ── Tablet: two columns of groups ────────────────────────────── */
+@media (max-width: 760px) {
+  .footer-top { grid-template-columns: 1fr; gap: 1em; }
+  .footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 640px) {
-  .footer-inner {
+/* ── Phone: each group is one label + an inline, wrapping row ─── */
+@media (max-width: 520px) {
+  footer { padding: 2em 1em 1.5em; }
+  .footer-nav {
     grid-template-columns: 1fr;
-    gap: 2em;
+    gap: 1em;
   }
-  .footer-brand,
-  .footer-statement,
-  .footer-nav,
-  .footer-links { grid-column: 1; }
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25em;
+  .footer-group ul {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 1.1em;
   }
+  .footer-group a { padding: 6px 0; }
   .footer-sep { display: none; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 </style>

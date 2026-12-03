@@ -1,0 +1,89 @@
+---
+/**
+ * CspWatch — shows, on the page itself, every Content-Security-Policy
+ * violation this tab has seen. Off unless asked for.
+ *
+ * Why it exists: Rocket Loader and Cloudflare's JavaScript Detections only run
+ * at the edge, so the script lock (functions/utils/csp.ts) can only be proved
+ * on the live site. Violations fire the `securitypolicyviolation` event (from
+ * the enforced policy, and from the report-only one while the lock is staged);
+ * this collects them so a browser, a person or an agent with only screenshots
+ * can read them.
+ *
+ * Turn on:  open any page with #csp-debug    (kept for this tab only)
+ * Turn off: open any page with #csp-debug-off
+ *
+ * Nothing leaves the browser. The list lives in sessionStorage and is rendered
+ * with textContent. It must run before every other script on the page, so it
+ * is is:inline (no bundling, no defer), data-cfasync="false" (Rocket Loader
+ * leaves it alone) and first in BaseHead. Its hash is in the script lock like
+ * any other inline script.
+ *
+ * Accessibility: the panel is role="log" with aria-live="polite", sits above
+ * page content (z-index documented below) and is dismissed with its button.
+ */
+---
+
+<script is:inline data-cfasync="false">
+  (() => {
+    const KEY = "csp-debug";
+    const LOG = "csp-debug-log";
+    if (location.hash === "#csp-debug-off") {
+      sessionStorage.removeItem(KEY);
+      sessionStorage.removeItem(LOG);
+      return;
+    }
+    if (location.hash === "#csp-debug") sessionStorage.setItem(KEY, "1");
+    if (sessionStorage.getItem(KEY) !== "1") return;
+
+    const read = () => JSON.parse(sessionStorage.getItem(LOG) || "[]");
+    const render = () => {
+      if (!document.body) return;
+      document.getElementById("csp-watch")?.remove();
+      const log = read();
+      const panel = document.createElement("section");
+      panel.id = "csp-watch";
+      panel.setAttribute("role", "log");
+      panel.setAttribute("aria-live", "polite");
+      panel.setAttribute("aria-label", "Content Security Policy violations");
+      // z-index 2147483647: above every site layer, including SeamCursor.
+      panel.style.cssText =
+        "position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:min(96vw,720px);max-height:45vh;overflow:auto;" +
+        "background:#0b0e15;color:#f2efe6;border:2px solid #5ccfcf;padding:10px 12px;font:12px/1.45 ui-monospace,monospace";
+      const head = document.createElement("p");
+      head.style.margin = "0 0 6px";
+      head.textContent = `CSP watch: ${log.length} violation(s) this tab · ${location.pathname}`;
+      panel.append(head);
+      const list = document.createElement("ol");
+      list.style.cssText = "margin:0;padding-left:18px";
+      for (const v of log) {
+        const item = document.createElement("li");
+        item.textContent = `[${v.disposition}] ${v.directive} blocked ${v.blocked || "inline"} on ${v.page}${v.sample ? ` · "${v.sample}"` : ""}`;
+        list.append(item);
+      }
+      panel.append(list);
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Hide";
+      close.style.cssText = "margin-top:6px;font:inherit;color:inherit;background:none;border:1px solid currentColor;padding:2px 8px";
+      close.addEventListener("click", () => panel.remove());
+      panel.append(close);
+      document.body.append(panel);
+    };
+
+    document.addEventListener("securitypolicyviolation", (e) => {
+      const log = read();
+      log.push({
+        disposition: e.disposition,
+        directive: e.effectiveDirective,
+        blocked: e.blockedURI,
+        sample: (e.sample || "").slice(0, 60),
+        page: location.pathname,
+      });
+      sessionStorage.setItem(LOG, JSON.stringify(log.slice(-200)));
+      render();
+    });
+    document.addEventListener("DOMContentLoaded", render);
+    document.addEventListener("astro:page-load", render);
+  })();
+</script>

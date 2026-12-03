@@ -1,6 +1,14 @@
 {
-  "checkedAt": "2026-11-19T07:58:48.499Z",
+  "checkedAt": "2026-12-01T04:37:31.940Z",
   "links": {
+    "/agelace/": {
+      "status": 200,
+      "ok": true
+    },
+    "/agelace/guide/": {
+      "status": 200,
+      "ok": true
+    },
     "/blog/architecture-of-forgetting/": {
       "status": 200,
       "ok": true
@@ -41,21 +49,25 @@
       "status": 200,
       "ok": true
     },
+    "/work/research-program-operations/": {
+      "status": 200,
+      "ok": true
+    },
     "https://80.lv/articles/networking-at-gdc-2023-tips-for-artists-game-developers-and-industry-leaders": {
       "status": 200,
       "ok": true
     },
-    "https://contextsynapse.mazzeleczzare.com/": {
+    "https://agelace-demo.pages.dev/": {
       "status": 200,
       "ok": true
     },
-    "https://doi.org/10.1038/s41598-022-05972-8": {
-      "status": 200,
-      "ok": true
+    "https://contextsynapse.mazzeleczzare.com/": {
+      "status": 403,
+      "ok": false
     },
     "https://fieldnotes.mazzeleczzare.com/": {
-      "status": 200,
-      "ok": true
+      "status": 403,
+      "ok": false
     },
     "https://github.com/Secure-Pride": {
       "status": 200,
@@ -72,6 +84,16 @@
     "https://github.com/advisories/GHSA-h67p-54hq-rp68": {
       "status": 200,
       "ok": true
+    },
+    "https://github.com/mazze93/agelace": {
+      "status": 200,
+      "ok": true,
+      "repo": {
+        "public": true,
+        "license": null,
+        "homepage": "https://mazzeleczzare.com/agelace/",
+        "latestRelease": null
+      }
     },
     "https://github.com/mazze93/context-synapse": {
       "status": 200,
@@ -145,33 +167,86 @@
       "ok": true
     },
     "https://research.mazzeleczzare.com/": {
-      "status": 200,
-      "ok": true
+      "status": 403,
+      "ok": false
     },
     "https://research.mazzeleczzare.com/method.html": {
-      "status": 200,
-      "ok": true
+      "status": 403,
+      "ok": false
     },
     "https://research.mazzeleczzare.com/studies/identity-dissolution": {
-      "status": 200,
-      "ok": true
+      "status": 403,
+      "ok": false
     },
     "https://research.mazzeleczzare.com/studies/persona-integrity": {
-      "status": 200,
-      "ok": true
+      "status": 403,
+      "ok": false
     },
     "https://securepride.org/": {
       "status": 200,
       "ok": true
     },
-    "https://stele.mazzeleczzare.com/": {
+    "https://security.snyk.io/vuln/SNYK-JS-JSYAML-17900092": {
       "status": 200,
       "ok": true
     },
+    "https://stele.mazzeleczzare.com/": {
+      "status": 403,
+      "ok": false
+    },
     "https://stratum.mazzeleczzare.com/": {
-      "status": 200,
-      "ok": true
+      "status": 403,
+      "ok": false
     }
   },
-  "findings": []
+  "findings": [
+    {
+      "entry": "context-synapse",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Live https://contextsynapse.mazzeleczzare.com/ → 403"
+    },
+    {
+      "entry": "field-notes",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Live https://fieldnotes.mazzeleczzare.com/ → 403"
+    },
+    {
+      "entry": "research",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Live https://research.mazzeleczzare.com/ → 403"
+    },
+    {
+      "entry": "research",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Study https://research.mazzeleczzare.com/studies/identity-dissolution → 403"
+    },
+    {
+      "entry": "research",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Study https://research.mazzeleczzare.com/studies/persona-integrity → 403"
+    },
+    {
+      "entry": "research",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Standards https://research.mazzeleczzare.com/method.html → 403"
+    },
+    {
+      "entry": "stele",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Live https://stele.mazzeleczzare.com/ → 403"
+    },
+    {
+      "entry": "stratum",
+      "severity": "warn",
+      "rule": "link-unreachable",
+      "message": "Live https://stratum.mazzeleczzare.com/ → 403"
+    }
+  ]
 }

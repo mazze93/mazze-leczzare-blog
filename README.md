@@ -11,6 +11,36 @@ Security engineering, technical writing, and essays from Mazze LeCzzare — foun
 
 [![mazzeleczzare.com homepage — From Erasure to Signal](docs/site-home.png)](https://mazzeleczzare.com)
 
+## agelace on this site
+
+The local-first story-world workshop ships its own landing folio, illustrated install guide, and press shots under `public/agelace/` — lamp-and-archive design, same Canon / Proposed / Question marks as the app.
+
+<p align="center">
+  <a href="https://mazzeleczzare.com/agelace/">
+    <img alt="agelace entry page — a leaf of the world set like a book" src="public/agelace/img/entry.webp" width="48%">
+  </a>
+  &nbsp;
+  <a href="https://mazzeleczzare.com/agelace/">
+    <img alt="agelace board — cards, threads, and seals on an endless table" src="public/agelace/img/board.webp" width="48%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://mazzeleczzare.com/agelace/">
+    <img alt="The Pattern — every page as a seal in a living web" src="public/agelace/img/pattern.webp" width="48%">
+  </a>
+  &nbsp;
+  <a href="https://mazzeleczzare.com/agelace/">
+    <img alt="The Forge type case — every face shown in itself" src="public/agelace/img/forge-case.webp" width="48%">
+  </a>
+</p>
+
+- **Site** → [/agelace/](https://mazzeleczzare.com/agelace/) · **Guide** → [/agelace/guide/](https://mazzeleczzare.com/agelace/guide/) · **Sandbox** → [agelace-demo.pages.dev](https://agelace-demo.pages.dev/)
+- **Source** → [github.com/mazze93/agelace](https://github.com/mazze93/agelace) (README redesigned around the same design system)
+- **Packaging** → free (or one-time) core; paid **world templates** that restyle the UI and seed boards/fonts/IP lines — decision record in the agelace repo at `docs/product/PACKAGING.md`
+
+Also linked from the footer, `/work`, `/writing`, `llms.txt`, and the agent skill at `public/.well-known/agent-skills/agelace/`.
+
 ## Stack
 
 | Layer | Technology |
@@ -31,7 +61,8 @@ npm run dev        # Dev server → 127.0.0.1:4321, with production headers + re
 npm run dev:edge   # Build, then Pages Functions + middleware + _headers locally → 127.0.0.1:8788
 npm run build      # Static build → dist/
 npm run preview    # Preview built site locally
-npm run check      # Build + TypeScript check (repo-standard validation)
+npm run check      # Build + TypeScript check + CSP hash check (repo-standard validation)
+npm run csp:hashes # After a build: rewrite the script-lock allowlist when an inline script changed
 npm run docs:check # Validate docs/instruction consistency
 npm run test       # Unit tests (vitest)
 ```

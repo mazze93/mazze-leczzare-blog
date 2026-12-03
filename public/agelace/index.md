@@ -47,6 +47,7 @@ The container image is amd64 + arm64, non-root, read-only, no shell; SBOM and pr
 - ◆ Tested on macOS, on a real Windows PC, and on amd64 under emulation.
 - ⸮ Podman on real hardware still open.
 - ◇ Phase 6 (tutorial modules) proposed.
+- ◇ **Packaging:** core stays free (or one-time); paid SKUs are world templates that restyle the UI and seed boards/fonts/IP lines. Decision record: [agelace `docs/product/PACKAGING.md`](https://github.com/mazze93/agelace/blob/main/docs/product/PACKAGING.md).
 
 ## Build-in-public ledger (high signals)
 
