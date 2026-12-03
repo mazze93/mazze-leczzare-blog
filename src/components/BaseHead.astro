@@ -3,6 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import CspWatch from './CspWatch.astro';
 import displayFontUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
 import {
   SITE_AUTHOR,
@@ -91,6 +92,9 @@ const personSchema = {
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="mask-icon" href="/favicon.svg" color="#5CCFCF" />
 <meta name="generator" content={Astro.generator} />
+
+<!-- First script BaseHead emits: shows CSP violations when a page is opened with #csp-debug. -->
+<CspWatch />
 
 <!-- Site-wide View Transitions. A hard navigation between static pages was
      the "no transitions clicking through the pages" mazze flagged — this
