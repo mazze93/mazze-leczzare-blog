@@ -1,0 +1,83 @@
+---
+// PaceChart.astro — sheet S-401, drawing 1: bricks per week by building, with the running total.
+// Bins come from src/utils/cathedral/pace.ts (Monday-aligned, empty weeks kept).
+// Stacked bars on the left axis; the running total is the gold line on the right axis;
+// release dates are level marks along the top. Static SVG, no script.
+import { BUILDINGS, dayNumber } from "../../utils/cathedral/bricks";
+import type { Week } from "../../utils/cathedral/pace";
+import type { Keystone } from "../../utils/cathedral/types";
+
+interface Props {
+  weeks: Week[];
+  keystones: Keystone[];
+  total: number;
+}
+
+const { weeks, keystones, total } = Astro.props;
+const W = 1000, H = 330, L = 44, R = 50, T = 44, B = 44;
+const maxWeek = Math.max(1, ...weeks.map((w) => w.total));
+const yMax = Math.ceil(maxWeek / 5) * 5;
+const cMax = Math.max(50, Math.ceil(total / 50) * 50);
+const bw = (W - L - R) / Math.max(1, weeks.length);
+const X = (i: number) => L + i * bw;
+const Y = (v: number) => H - B - (v / yMax) * (H - B - T);
+const YC = (v: number) => H - B - (v / cMax) * (H - B - T);
+const first = weeks.length ? dayNumber(weeks[0].start) : 0;
+const xOfDay = (d: number) => L + ((d - first) / 7) * bw;
+const last = weeks.at(-1);
+
+const gridLines = Array.from({ length: yMax / 5 + 1 }, (_, k) => k * 5);
+const totalTicks = Array.from({ length: cMax / 50 + 1 }, (_, k) => k * 50);
+const bars = weeks.flatMap((w, i) => {
+  let acc = 0;
+  return BUILDINGS.flatMap(({ repo }) => {
+    const n = w.counts[repo];
+    if (!n) return [];
+    const rect = { x: X(i) + 1.5, y: Y(acc + n), h: Y(acc) - Y(acc + n), repo };
+    acc += n;
+    return [rect];
+  });
+});
+const line = weeks.map((w, i) => `${(X(i) + bw / 2).toFixed(1)},${YC(w.running).toFixed(1)}`).join(" ");
+const months = Array.from({ length: 30 }, (_, m) => Date.UTC(2026, m, 1) / 864e5).filter(
+  (d) => weeks.length && d >= first && d <= dayNumber(last!.start) + 6,
+);
+---
+
+<svg class="cx-pace" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Bricks laid per week by building, stacked, with the running total reaching ${total} and ${keystones.length} release dates marked.`}>
+  {gridLines.map((v) => (
+    <>
+      <line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} class="cx-ln-soft" stroke-width="0.6" />
+      <text x={L - 8} y={Y(v) + 3.5} text-anchor="end" class="cx-svg-small">{v}</text>
+    </>
+  ))}
+  {totalTicks.map((v) => <text x={W - R + 8} y={YC(v) + 3.5} class="cx-svg-small cx-svg-gold">{v}</text>)}
+  {bars.map((b) => <rect x={b.x} y={b.y} width={Math.max(1, bw - 3)} height={b.h} style={`fill: var(--cx-${b.repo})`} />)}
+  <polyline points={line} class="cx-pace-total" />
+  {last && <circle cx={X(weeks.length - 1) + bw / 2} cy={YC(last.running)} r="4.5" class="cx-pace-dot" />}
+  {months.map((d) => (
+    <>
+      <line x1={xOfDay(d)} x2={xOfDay(d)} y1={H - B} y2={H - B + 5} class="cx-ln-soft" />
+      <text x={xOfDay(d) + 3} y={H - B + 18} class="cx-svg-small">{new Date(d * 864e5).toLocaleString("en", { month: "short", timeZone: "UTC" })}</text>
+    </>
+  ))}
+  {keystones.map((k, i) => {
+    const x = xOfDay(dayNumber(k.date)) + 0.5;
+    const y = T - 10 - (i % 2) * 14;
+    return (
+      <g class="cx-pace-release">
+        <line x1={x} x2={x} y1={y + 3} y2={H - B} class="cx-ln-soft cx-hidden" stroke-width="0.8" />
+        <path d={`M${x} ${y + 3} l5 -7 h-10 Z`} />
+        <text x={x + 7} y={y + 1} class="cx-svg-small cx-svg-gold">{`${k.repo} ${k.tag}`}</text>
+      </g>
+    );
+  })}
+  {BUILDINGS.map((b, i) => (
+    <>
+      <rect x={L + i * 96} y={H - 13} width="10" height="8" style={`fill: var(--cx-${b.repo})`} />
+      <text x={L + i * 96 + 15} y={H - 5} class="cx-svg-small">{b.name}</text>
+    </>
+  ))}
+  <line x1={L + 300} x2={L + 322} y1={H - 9} y2={H - 9} class="cx-pace-total" />
+  <text x={L + 328} y={H - 5} class="cx-svg-small">Running total, right axis</text>
+</svg>
