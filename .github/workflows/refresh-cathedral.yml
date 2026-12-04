@@ -1,0 +1,95 @@
+name: Refresh the cathedral
+
+# Keeps /cathedral/ current with the work it draws. Reads public GitHub data
+# for stele, stratum and temenos (scripts/cathedral/build.mjs) and, when a
+# brick, an open PR or a release changed, commits src/data/cathedral/bricks.json
+# to main. That push is what deploys the redrawn page through Cloudflare Pages.
+#
+# When it runs:
+#   · every six hours, at :17 past (off the hour, when Actions is least busy);
+#   · on demand from the Actions tab (workflow_dispatch);
+#   · when another repository sends a `cathedral-refresh` repository_dispatch,
+#     so a merge in stele, stratum or temenos can redraw the page in minutes.
+#     The sender needs a token that can write to this repository; nothing here
+#     depends on one existing, and the schedule covers the gap without it.
+#
+# A run with nothing new leaves the tree clean and commits nothing: build.mjs
+# only rewrites the snapshot when snapshotChanged() says so (lib.mjs, tested).
+# A quiet week still gets one commit, so the pace chart records it.
+#
+# The default GITHUB_TOKEN reads the three public repos (1,000 requests an hour,
+# far more than a run uses) and pushes the commit. No other secret is needed.
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [cathedral-refresh]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-cathedral
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Redraw from GitHub and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Pinned to full commit SHAs, as in ci.yml: a tag can be repointed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Read the three repositories
+        id: read
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/cathedral/build.mjs
+          if git diff --quiet -- src/data/cathedral/bricks.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The page parses this file at build time. Prove the whole site still
+      # builds and the cathedral's tests pass before anything reaches main.
+      - name: Validate the snapshot
+        if: steps.read.outputs.changed == 'true'
+        run: |
+          npm ci --ignore-scripts
+          node --test scripts/cathedral/lib.test.mjs
+          npx vitest run src/utils/cathedral/cathedral.test.ts
+          npm run check
+
+      - name: Commit and deploy
+        if: steps.read.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/cathedral/bricks.json
+          bricks=$(node -p "require('./src/data/cathedral/bricks.json').bricks.length")
+          wet=$(node -p "require('./src/data/cathedral/bricks.json').wet.length")
+          git commit -q -F - <<EOF
+          chore(cathedral): redraw at ${bricks} bricks, ${wet} still wet
+
+          Refreshed by .github/workflows/refresh-cathedral.yml (${{ github.event_name }}).
+
+          Signed-off-by: Mazze LeCzzare Frazer <mazze@mazzeleczzare.com>
+          EOF
+          # main may have moved while this ran. Rebase once onto it and retry;
+          # a second failure is a real conflict and should fail loudly.
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

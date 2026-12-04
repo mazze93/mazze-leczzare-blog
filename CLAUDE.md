@@ -579,7 +579,9 @@ serves `Accept: text/markdown` content-negotiation for any HTML page.
 `scripts/cathedral/` — refreshes the data behind `/cathedral/`. `build.mjs` reads public
 GitHub data for stele, stratum and temenos (merged PRs, Temenos commits, releases, open
 PRs) into the committed snapshot `src/data/cathedral/bricks.json`; `--offline`
-re-classifies the snapshot without the network. Classification is pure in `lib.mjs`,
+re-classifies the snapshot without the network. A live run rewrites the file only when
+`snapshotChanged()` says something moved, and `refresh-cathedral.yml` runs it every six
+hours and commits the result to `main`, so the page follows the work without a hand. Classification is pure in `lib.mjs`,
 tested by `node --test scripts/cathedral/lib.test.mjs` (pass the file: Node 22 reads a
 bare directory argument as a file and fails). `src/data/cathedral/structure.json` holds
 the tracks, edges and copy transcribed from `stratum:docs/architecture/tracks-map.md` —
@@ -605,6 +607,7 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 | `docs-integrity.yml` | push / PR | Runs `npm run docs:check` |
 | `lighthouse.yml` | push / PR | Lighthouse CI performance/accessibility audit |
 | `verify-work-evidence.yml` | Mondays 14:00 UTC + manual | Builds, runs `verify-work-evidence.mjs`, commits `src/data/work-attestation.json` to `main` (which deploys); fails after committing if any error finding remains |
+| `refresh-cathedral.yml` | Every 6 h (:17) + manual + `repository_dispatch` `cathedral-refresh` | Runs `scripts/cathedral/build.mjs`; only when a brick, open PR or release changed (or a new week began), validates (`lib.test.mjs`, `cathedral.test.ts`, `npm run check`) and commits `src/data/cathedral/bricks.json` to `main` (which deploys). A run with nothing new commits nothing |
 | `witness-checkmate.yml` | Mondays 13:00 UTC + manual | Reads checkmate's ledger head through the private gateway, commits `src/data/checkmate-witness.json` to `main` (which deploys) |
 
 ## Local edge parity

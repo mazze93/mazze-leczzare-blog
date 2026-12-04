@@ -8,12 +8,15 @@
 // reads bricks.json and structure.json at build time, so `npm run build` after
 // this script is what reaches the site. Reads only public GitHub data;
 // GITHUB_TOKEN is optional and only raises the rate limit.
-// Side effect: writes src/data/cathedral/bricks.json (kinds refreshed even when --offline).
+// Side effect: writes src/data/cathedral/bricks.json, but only when something
+// changed (see snapshotChanged in lib.mjs), so a scheduled run with nothing new
+// leaves the tree clean and .github/workflows/refresh-cathedral.yml commits nothing.
+// --offline always rewrites (it exists to apply a classification change).
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { classifyKind, bricksFromPulls, bricksFromCommits, wetFromPulls, keystonesFromReleases, sortBricks } from "./lib.mjs";
+import { classifyKind, bricksFromPulls, bricksFromCommits, wetFromPulls, keystonesFromReleases, sortBricks, snapshotChanged } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -71,13 +74,35 @@ async function fetchSnapshot() {
 }
 
 /* ---------- main ---------- */
+/** The committed snapshot, or null on a first run. */
+async function readSnapshot() {
+  try {
+    return JSON.parse(await readFile(SNAPSHOT, "utf8"));
+  } catch (err) {
+    if (err.code === "ENOENT") return null;
+    throw err; // a corrupt snapshot is a failure, never a silent refetch
+  }
+}
+
+/** Re-classify in place so a rule change in lib.mjs reaches the page without a refetch. */
+function reclassify(snapshot) {
+  for (const list of [snapshot.bricks, snapshot.wet]) for (const b of list) b.kind = classifyKind(b.title);
+  return snapshot;
+}
+
 async function main() {
   const offline = process.argv.slice(2).includes("--offline");
-  const snapshot = offline ? JSON.parse(await readFile(SNAPSHOT, "utf8")) : await fetchSnapshot();
-  // Re-classify on every run so a rule change in lib.mjs reaches the page without a refetch.
-  for (const list of [snapshot.bricks, snapshot.wet]) for (const b of list) b.kind = classifyKind(b.title);
-  await writeFile(SNAPSHOT, JSON.stringify(snapshot, null, 1) + "\n");
-  console.log(`cathedral: ${snapshot.bricks.length} bricks, ${snapshot.wet.length} open, ${snapshot.keystones.length} keystones, as of ${snapshot.asOf}`);
+  const prev = await readSnapshot();
+  if (offline && !prev) throw new Error(`--offline needs ${SNAPSHOT}`);
+  const next = reclassify(offline ? structuredClone(prev) : await fetchSnapshot());
+  const summary = `${next.bricks.length} bricks, ${next.wet.length} open, ${next.keystones.length} keystones`;
+
+  if (!offline && !snapshotChanged(prev && reclassify(prev), next)) {
+    console.log(`cathedral: unchanged since ${prev.asOf} (${summary}); snapshot left as is`);
+    return;
+  }
+  await writeFile(SNAPSHOT, JSON.stringify(next, null, 1) + "\n");
+  console.log(`cathedral: ${summary}, as of ${next.asOf}`);
 }
 
 main().catch((err) => { console.error(err.message); process.exit(1); });
