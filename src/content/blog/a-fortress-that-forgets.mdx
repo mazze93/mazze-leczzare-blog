@@ -17,11 +17,11 @@ archive: false
 import PullQuote from "../../components/PullQuote.astro";
 import SectionBreak from "../../components/SectionBreak.astro";
 
-{/* v1.2.0 · 2026-12-03 correction pass: claims checked against the live headers and the repo at dfe9e09; June text kept, struck through, beside each correction. v1.1.0 · voice-spec conformance pass — deploy slug stays clean; version tracked here, not in the frontmatter schema */}
+{/* v1.3.0 · 2026-12-03 corrections rewritten in the author's voice at his request; the v1.2.0 wording is in git history (PR 252). v1.2.0 · 2026-12-03 correction pass: claims checked against the live headers and the repo at dfe9e09; June text kept, struck through, beside each correction. v1.1.0 · voice-spec conformance pass — deploy slug stays clean; version tracked here, not in the frontmatter schema */}
 
 <p class="byline">Mazze LeCzzare&nbsp;·&nbsp;with Claude</p>
 
-**Correction, 3 December 2026.** Parts of this essay described the house as I designed it, and some of that design never shipped. Other parts have changed since June. Each claim that no longer holds is struck through, or its code block marked as the June design, and a dated correction follows it. The June version is in the site's git history.
+**Correction, 3 December 2026.** I wrote parts of this as though the house were finished when it was still a drawing. Some of those walls never went up, and others moved after June. Where a claim no longer holds I have struck it through, or marked its code block as the June plan, and set a dated note beside it saying where the wall stands now. The drawing stays in view. The June text is in the site's history, and the distance between the two is the record.
 
 The first thing I ever owned outright cost ten dollars and stood in no place that I could stand.
 
@@ -61,7 +61,7 @@ On Cloudflare Pages the edge will serve whatever you let it serve, and it will s
   Cross-Origin-Resource-Policy: same-origin
 ```
 
-**Correction, 3 December 2026.** The block above is the June design. Since July the Content-Security-Policy and X-Frame-Options come from the site's middleware (`functions/_middleware.ts`, with the policy strings in `functions/utils/csp.ts`), and `public/_headers` sets the rest. This is what the essay's own page served on 3 December 2026:
+**Correction, 3 December 2026.** That block is the June plan. In July the lock moved: the Content-Security-Policy and X-Frame-Options now come from the site's middleware (`functions/_middleware.ts`, with the policy strings in `functions/utils/csp.ts`), and `public/_headers` holds the rest. This is the door as this page served it on 3 December 2026:
 
 ```text
 # live response headers, https://mazzeleczzare.com/blog/a-fortress-that-forgets/
@@ -79,7 +79,7 @@ Cross-Origin-Resource-Policy: same-origin
 
 One honest seam, because a security post that hides its own tradeoffs is just marketing: ~~`script-src` is `'self'` with no `'unsafe-inline'` — that is the lock that counts, and I do not loosen it.~~ `style-src` carries `'unsafe-inline'` because Astro injects scoped `<style>` tags and view-transition styles inline, and the alternative is per-build style hashing I have chosen not to maintain yet. Inline *style* is a low-yield vector; inline *script* is the one that ends you. I am naming the exception rather than pretending it isn't there. That is the difference, again, between an exposure you choose and one you hide.
 
-**Correction, 3 December 2026.** I loosened it before this essay went up. `script-src` has allowed `'unsafe-inline'` since 9 April 2026, when it was added so the inline script that applies your light or dark theme before the first paint would run. Since September it has also allowed Cloudflare's Turnstile, which guards the contact form. The style exception reads as written.
+**Correction, 3 December 2026.** I loosened it before this essay went up, and then wrote that I don't. Since 9 April 2026 `script-src` has allowed `'unsafe-inline'`, so the small script that sets your light or dark theme can run before the first paint. Since September it has also let in Cloudflare's Turnstile, which stands at the contact form. That is two guests admitted through the one lock that counts. The style exception reads as written.
 
 Notice what the Content-Security-Policy can be, though: `'self'` for fonts, for styles, ~~for everything~~. It can be that tight only because there is no one else at the door. The essay this site is named after loads its Cormorant and its Martian Mono straight off Google's font CDN — which means Google is standing at my threshold, watching every visitor cross, a guest I did not invite and cannot see. So I pulled the fonts down into my own walls:
 
@@ -104,7 +104,7 @@ src/
 /* ...one block per cut you use; ship no weight you don't render. */
 ```
 
-**Correction, 3 December 2026.** The fonts ship from `@fontsource` packages that the build bundles into the site, so there is no hand-kept `src/fonts/` folder, and the main mono face is DM Mono. `font-src` is `'self'` on every page except `/artifacts/*`, which also allows Google Fonts. Scripts are the exception to `'self'`, as the corrections above show.
+**Correction, 3 December 2026.** The fonts are inside my walls, but they did not arrive this way. They come from `@fontsource` packages that the build bundles into the site, so there is no hand-kept `src/fonts/` folder, and the main mono face is DM Mono. `font-src` is `'self'` on every page except `/artifacts/*`, where Google Fonts is still let in. Scripts are the other exception to `'self'`, as the notes above say.
 
 One less origin in the CSP. One less dependency that hadn't earned the floor. One less thing in the world that remembers a stranger for the crime of reading.
 
@@ -160,7 +160,7 @@ jobs:
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"   # don't leak the leak report
 ```
 
-**Correction, 3 December 2026.** `guard.yml` was never added, and there is no gitleaks step. The rule on `main` blocks deletion and force-push and requires a linear history. It requires neither signed commits nor passing checks, and two scheduled workflows and the site's ingest endpoint commit to `main` directly. CI runs `npm ci` and `npm audit --audit-level=high` on every push and pull request, CodeQL runs on `main` and its pull requests, and dependency review runs on pull requests.
+**Correction, 3 December 2026.** The suspenders were never sewn on. `guard.yml` was never added, and there is no gitleaks step. The rule on `main` blocks deletion and force-push and requires a linear history. It does not require signed commits or passing checks, and two scheduled workflows and the site's ingest endpoint commit to `main` directly. What CI does run: `npm ci` and `npm audit --audit-level=high` on every push and pull request, CodeQL on `main` and its pull requests, and dependency review on pull requests.
 
 And secrets do not live in the repo. Not in `wrangler.toml`, not in `.env`, not anywhere `git` can see. `wrangler.toml` holds bindings and public build vars — the boring, non-tender facts a stranger could read off the front of the building without learning anything about who lives there:
 
@@ -176,7 +176,7 @@ pages_build_output_dir = "./dist"
 SITE_URL = "https://mazzeleczzare.com"
 ```
 
-**Correction, 3 December 2026.** The real `wrangler.toml` differs from this sketch. Its comments name the secrets the functions need, and it holds none of their values. It also declares two KV namespaces, one for revoked admin sessions and one for quote-share counts.
+**Correction, 3 December 2026.** The real `wrangler.toml` is not this sketch, though it keeps the sketch's promise. Its comments name the secrets the functions need, and it holds none of their values. It also declares two KV namespaces: one for revoked admin sessions, one for quote-share counts. The second is a ledger, and it comes up again below.
 
 The last gap is the one nobody mentions: on Pages, every pull request gets a **public** preview URL. Which means your half-built, unvetted, mid-thought code is sitting out in the open where anyone who guesses the URL can use it against you. Unfinished work left out in the snow. So preview deployments go behind Cloudflare Access — Zero Trust, in the dashboard: an Access application scoped to `*.<project>.pages.dev`, policy `allow` for exactly one identity, mine. Production stays open to the world because that is the point of a home you are proud of. The scaffolding behind it stays behind the threshold until it has earned the front.
 
@@ -192,7 +192,7 @@ A home built by someone who was erased can offer the one mercy erasure spent twe
 
 There is no analytics that fingerprints. ~~There is no `localStorage`, no `sessionStorage`, nothing that survives your tab to wait for you to come back — when you leave, you leave whole, with no part of you left behind in the walls.~~ The Permissions-Policy above already denied the building its own senses: no camera, no microphone, no geolocation, ~~no motion sensors, `interest-cohort=()` to refuse the cohort entirely~~. A house with no eyes cannot testify.
 
-**Correction, 3 December 2026.** Two things are kept in your browser, and neither names you. `localStorage` holds your light or dark theme choice until you clear it. `sessionStorage` holds a marker, for the life of the tab, that stops a shared-quote visit from being counted twice. The live Permissions-Policy denies camera, microphone, geolocation, payment and USB, and no longer lists the motion sensors or `interest-cohort`. Cloudflare's edge also adds its Pages Analytics beacon to every page, and the site's Content-Security-Policy does not allow that beacon's origin.
+**Correction, 3 December 2026.** The house keeps two things in your browser, and neither carries your name. `localStorage` holds your light or dark choice until you clear it. `sessionStorage` holds a marker for the life of the tab, so a visit through a shared quote is counted once. The building also denies itself fewer senses than I listed: the live Permissions-Policy refuses camera, microphone, geolocation, payment and USB, and no longer names the motion sensors or `interest-cohort`. And there is one eye I did not install. Cloudflare's edge adds its Pages Analytics beacon to every page, from an origin the site's own Content-Security-Policy does not allow.
 
 And on the rare occasion the edge has to write anything down at all, it writes down nothing that points back to a person:
 
@@ -212,7 +212,7 @@ export function mask(value: string, salt = process.env.LOG_SALT ?? ""): string {
 // There is no second function. There is no unmask(). That absence is the feature.
 ```
 
-**Correction, 3 December 2026.** `mask.ts` was never written. Here is what the edge records today. The quote-share buttons log the event, the page, the quote and the time, and keep a running count for each, with no visitor identifier. The contact form forwards the name, email and message you type to the site's contact webhook, and passes your IP address to Cloudflare's Turnstile to check the challenge. Those counts and messages are what accumulates here.
+**Correction, 3 December 2026.** `mask.ts` was never written. There is no second function because there was never a first. Here is what the house writes down today. The quote-share buttons log the event, the page, the quote and the time, and keep a running count for each, with nothing that identifies the visitor. The contact form carries the name, email and message you type to the site's contact webhook, and hands your IP address to Cloudflare's Turnstile to check the challenge. Those counts and those messages are what this house remembers.
 
 No `unmask`. No reversal. ~~No retention schedule, because there is nothing accumulating that a schedule would govern.~~ The right to be forgotten is not a request the visitor has to file — it is the resting state of the house. You were already forgotten before you finished reading this sentence.
 
@@ -232,12 +232,12 @@ For when you take this from draft to live:
 4. **Gate the previews.** Cloudflare Zero Trust → Access application over `*.<project>.pages.dev`, single-identity allow policy. Open a preview URL in a private window and confirm you're stopped at the Access screen.
 5. **Verify the forgetting.** Load the live site, then check Application storage: zero `localStorage`/`sessionStorage` keys, no fingerprinting beacons in Network. The visit should leave no trace in the browser once the tab closes.
 
-**Correction, 3 December 2026.** Steps 1, 3 and 5 no longer describe this site. The fonts come from `@fontsource`, there is no `guard` workflow or signed-commit rule, and step 5 finds the two storage keys named above.
+**Correction, 3 December 2026.** Steps 1, 3 and 5 describe the June plan, not this site. The fonts come from `@fontsource`, there is no `guard` workflow or signed-commit rule, and step 5 finds the two storage keys named above.
 
 **Audit — scoped (PRIVACY · SECURITY · partial ACCESSIBILITY):**
 - ~~`script-src 'self'` holds;~~ `style-src 'unsafe-inline'` is a *named, bounded* exception (Astro scoped/inline styles) — documented above, not hidden. Revisit with hashed styles if you want a perfect score.
-  - **Correction, 3 December 2026.** `script-src` allows `'unsafe-inline'` and Cloudflare's Turnstile. See the first two corrections.
+  - **Correction, 3 December 2026.** `script-src` allows `'unsafe-inline'` and Cloudflare's Turnstile. The first two notes say why.
 - `Cross-Origin-Embedder-Policy` is intentionally omitted: it can break loads unless every subresource sends CORP, and the strict same-origin posture already covers the threat it addresses. Flagging the choice, not the oversight.
 - `font-display: swap` keeps self-hosted fonts from causing CLS — design fidelity and Core Web Vitals both intact.
 - ~~No PII collected, none retained, masking irreversible. Privacy checklist passes without a deletion endpoint because there is nothing to delete.~~
-  - **Correction, 3 December 2026.** The contact form collects a name, email and message, and the share buttons keep counts. See the corrections above.
+  - **Correction, 3 December 2026.** The contact form collects a name, email and message, and the share buttons keep counts. The house remembers that much.
