@@ -1,0 +1,59 @@
+name: Live check
+
+# Smoke-checks https://mazzeleczzare.com right after Cloudflare Pages finishes a
+# production deploy. CI tests the build; this tests what visitors are served,
+# which is where the Rocket Loader rewrite (#202/#203), the frame-src miss and
+# the Access lockout risk all live (CLAUDE.md, "Still only visible live").
+# The rules are in scripts/ops/live-check-lib.mjs, tested by `npm run test:ops`.
+#
+# When it runs:
+#   · Cloudflare Pages reports a successful deploy of main (its check run
+#     completes). Workflows run on check_run only from the default branch, so
+#     this starts working once it is merged;
+#   · on demand from the Actions tab, optionally against a preview URL.
+#
+# Read-only: GET and HEAD requests, no secrets, no write permissions.
+
+on:
+  check_run:
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site to check (default: production)"
+        required: false
+        default: "https://mazzeleczzare.com"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Production answers as built
+    # Only Cloudflare's own check, only a success, only main. Every other
+    # check_run (CodeQL, Lighthouse, bots) skips here at no cost.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+       github.event.check_run.conclusion == 'success' &&
+       github.event.check_run.check_suite.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to full commit SHAs, as in ci.yml: a tag can be repointed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+
+      # The URL reaches the script through env, never inline in the command,
+      # so a dispatch input cannot inject shell.
+      - name: Check the live site
+        env:
+          SITE_URL: ${{ inputs.url || 'https://mazzeleczzare.com' }}
+        run: node scripts/ops/live-check.mjs "$SITE_URL"

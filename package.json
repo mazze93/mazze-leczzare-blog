@@ -32,6 +32,9 @@
     "test:watch": "vitest",
     "docs:check": "bash scripts/ops/verify-docs-integrity.sh && bash scripts/ops/check-docs-drift.sh",
     "test:editorial": "node --test scripts/editorial/engine.test.mjs",
+    "test:ops": "node --test scripts/cathedral/lib.test.mjs scripts/ops/links-lib.test.mjs scripts/ops/live-check-lib.test.mjs",
+    "links:check": "node scripts/ops/check-links.mjs",
+    "live:check": "node scripts/ops/live-check.mjs",
     "editorial:pdf": "node scripts/editorial/compile-report.mjs"
   },
   "type": "module",

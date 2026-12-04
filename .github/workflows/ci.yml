@@ -46,8 +46,19 @@ jobs:
       - name: Editorial Desk regression tests
         run: npm run test:editorial
 
+      # Generator and ops scripts under scripts/ have node:test suites that
+      # vitest's src/** discovery never sees. The cathedral's documented test
+      # command was broken for a day and nothing noticed (2026-12-04).
+      - name: Script tests (cathedral, link check, live check)
+        run: npm run test:ops
+
       - name: Type-check + build
         run: npm run check
+
+      # Every href/src/srcset in dist/ must reach a file or a _redirects rule.
+      # Pages move (the cathedral did); a dead internal link fails here, not live.
+      - name: Internal links resolve
+        run: npm run links:check
 
       # Behavioural check of every on-site carousel against the build above.
       # It existed and nothing ran it, and its full-load-only scenarios missed
@@ -61,7 +72,7 @@ jobs:
           "$PY" -m pip install --quiet playwright==1.65.2
           "$PY" -m playwright install --with-deps chromium
           npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
-          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
           status=0
           for deck in docs/social/*/slides.json; do
             slug=$(basename "$(dirname "$deck")")
@@ -75,7 +86,7 @@ jobs:
         run: |
           curl -sf -o /dev/null http://127.0.0.1:4321/ || {
             npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
-            for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+            for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
           }
           "$RUNNER_TEMP/pw/bin/python" scripts/ops/login_check.py http://127.0.0.1:4321
 
@@ -85,7 +96,7 @@ jobs:
         run: |
           curl -sf -o /dev/null http://127.0.0.1:4321/ || {
             npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
-            for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+            for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
           }
           "$RUNNER_TEMP/pw/bin/python" scripts/ops/logout_check.py http://127.0.0.1:4321
 
