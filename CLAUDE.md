@@ -179,7 +179,7 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 | `/store`          | `src/pages/store.astro`             | Brief landing for `store.mazzeleczzare.com` (Claude Code plugins/skills); links out |
 | `/nodes-manifest.json` | `src/pages/nodes-manifest.json.ts` | Constellation node manifest (build-time JSON) |
 | `/witness/checkmate.json` | `src/pages/witness/checkmate.json.ts` | checkmate's head as last witnessed here, in checkmate's ledger.json shape (build-time JSON) |
-| `/artifacts/*`    | `public/artifacts/*.html`           | Self-contained HTML artifacts (tessera-claude-anchor, tessera-cognitive-topology, tessera-class-closure, tree-of-knowledge, publication-surface, the-break-is-the-record, a-picture-of-what-it-expected, theatre-of-dependencies) — static files, no build step. **Only path granted `ARTIFACT_CSP`** — the one place CDN fonts are permitted |
+| `/artifacts/*`    | `public/artifacts/*.html`           | Self-contained HTML artifacts (tessera-claude-anchor, tessera-cognitive-topology, tessera-class-closure, tree-of-knowledge, publication-surface, the-break-is-the-record, a-picture-of-what-it-expected, theatre-of-dependencies, cathedral) — static files, no build step. `cathedral.html` is **generated** by `scripts/cathedral/build.mjs` (regenerate, don't hand-edit; `/cathedral/` redirects to it). **Only path granted `ARTIFACT_CSP`** — the one place CDN fonts are permitted |
 | `/essays/the-breakthrough-artifact.html` | `public/essays/…`  | Standalone artifact, linked from `/writing/`. Fonts self-hosted from `/fonts/*` |
 | `/intentional-fragility/` | `public/intentional-fragility/index.html` | Standalone page; ships its own `fonts/` subdirectory (relative `./fonts/` URLs) |
 | `/writing/what-i-can-stand-by/` | `public/writing/what-i-can-stand-by/index.html` | Standalone page; ships its own `fonts/` subdirectory |
@@ -574,6 +574,15 @@ serves `Accept: text/markdown` content-negotiation for any HTML page.
 | `fixflow.py` | One fix, start to PR: `start <branch>` (worktree off origin/main), `prove <branch> CHECK… --expect REGEX…` (builds and previews the branch and a baseline, both stamped, rebuilt only when source changes; passes only if each check passes on the branch and fails on the base **with the expected symptom** — a crash, a tool failure or a different failure is never proof), `ship <branch> --message FILE` (check + docs:check, trailer order enforced, commit, push without force, writes a PR body with the proof table), `done <branch>` (once its changes are on origin/main: stops the preview and pins the commits with an `archive/<branch>` tag pushed to origin; never deletes the worktree or branch). Never merges, never deletes. Semver in `__version__`; contract, tests and changelog in `scripts/ops/FIXFLOW.md`. Contract test: `fixflow_selftest.sh` replays #247 |
 
 `scripts/bootstrap-dev-toolbelt.sh` — one-time developer environment bootstrap (separate from ops).
+
+`scripts/cathedral/` — generator for `/artifacts/cathedral.html`, the drawing set for
+the cognitive architecture (linked from `/cognitive-topology/#cathedral`). `build.mjs`
+reads public GitHub data for stele, stratum and temenos (merged PRs, Temenos commits,
+releases, open PRs) into the committed snapshot `bricks.json`, then fills
+`template.html` with it and `structure.json` (tracks, edges and copy transcribed from
+`stratum:docs/architecture/tracks-map.md` — edit claims there, each cites a file).
+`--offline` rebuilds from the snapshot; `--preview FILE` writes a Google-Fonts copy for
+viewing off-site. Pure logic in `lib.mjs`, tested by `node --test scripts/cathedral/`.
 
 `scripts/burst-summary.sh` (read-only, no network) and `scripts/stratum-link.sh`
 (one explicit live Stratum call) correlate git history with this repo's Stratum

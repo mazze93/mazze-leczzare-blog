@@ -65,6 +65,7 @@ export default defineConfig({
         "https://mazzeleczzare.com/essays/the-breakthrough-artifact.html",
         "https://mazzeleczzare.com/artifacts/tessera-claude-anchor.html",
         "https://mazzeleczzare.com/artifacts/tree-of-knowledge.html",
+        "https://mazzeleczzare.com/artifacts/cathedral.html",
         "https://mazzeleczzare.com/artifacts/publication-surface-v1.2.2.html",
         // Added 2026-09-03: on disk since 2026-08-05, added to /writing/ by hand
         // that same session, but never added here — this file's own comment says

@@ -19,6 +19,7 @@ Running systems with their own surfaces.
 
 - [Writing catalogue](writing/): Every published form — essays, papers, standalones, artifacts, instruments.
 - [Work](work/): Portfolio with evidence tiers; links are machine-attested.
+- [The Cathedral](artifacts/cathedral.html): Drawing set for the cognitive architecture — every merged change in Stratum, Stele and Temenos as a brick, plus the site plan of how the parts relate. Generated from GitHub.
 - [Blog / RSS](rss.xml): Essay feed.
 - [Scholarly JSON Feed](feed.json): Full-text feed for DOI registration (Rogue Scholar).
 
