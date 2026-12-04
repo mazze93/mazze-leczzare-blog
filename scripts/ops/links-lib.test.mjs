@@ -1,7 +1,7 @@
 // node --test scripts/ops/links-lib.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { candidates, extractRefs, findBroken, pagePathOf, parseRedirects, resolveRef } from "./links-lib.mjs";
+import { candidates, extractRefs, withoutBlocks, findBroken, pagePathOf, parseRedirects, resolveRef } from "./links-lib.mjs";
 
 test("collects href, src and every srcset candidate, but not script bodies or comments", () => {
   const html = `<a href="/a/">a</a><img src='b.png' srcset="c.png 1x, /d.png 2x">
@@ -42,4 +42,12 @@ test("reports a missing target once per page, and nothing that resolves", () => 
   const pages = [{ file: "index.html", html: `<a href="/work/"></a><a href="/gone/"></a><a href="/gone/#x"></a><a href="/old/"></a><link href="/fonts/a.woff2">` }];
   const broken = findBroken(pages, (f) => files.has(f), new Set(["/old/"]));
   assert.deepEqual(broken, [{ page: "/", ref: "/gone/", path: "/gone/" }]);
+});
+
+test("script and comment blocks are cut however they are spelled", () => {
+  assert.equal(withoutBlocks('a<script>x</script >b<SCRIPT type="x">y</Script>c'), "abc");
+  assert.equal(withoutBlocks("a<!-- x -->b<!-- never closed"), "ab");
+  assert.equal(withoutBlocks("a<scripts>b"), "a<scripts>b", "not a script element");
+  assert.equal(withoutBlocks("a<script>never closed"), "a");
+  assert.equal(withoutBlocks("İİ<a><script>x</script>b"), "İİ<a>b", "indices survive length-changing case folding");
 });

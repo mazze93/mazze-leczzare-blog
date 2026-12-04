@@ -18,6 +18,52 @@ const NOT_FILES = [/^\/api\//, /^\/cdn-cgi\//, /^\/__dev\//];
 const SKIP = /^(#|mailto:|tel:|javascript:|data:|blob:|about:|\{)/i;
 
 /**
+ * The page with every <script>…</script> element and <!-- … --> comment cut
+ * out, by scanning rather than by regex replace. This never sanitises
+ * anything for display (nothing here is rendered); it only keeps URLs inside
+ * script bodies and comments out of the link list. A scanner also handles
+ * forms a regex misses, such as `</script >` and an unclosed comment, which
+ * runs to the end of the page as it does in a browser.
+ * @param {string} html
+ */
+export function withoutBlocks(html) {
+  // Case-insensitive search by regex, not on html.toLowerCase(): lowercasing
+  // can change a string's length (e.g. "İ"), which would shift every index.
+  const find = (re, from) => {
+    re.lastIndex = from;
+    const m = re.exec(html);
+    return m ? m.index : -1;
+  };
+  const OPEN = /<script/gi;
+  const CLOSE = /<\/script/gi;
+  let out = "";
+  let i = 0;
+  while (i < html.length) {
+    const script = find(OPEN, i);
+    const comment = html.indexOf("<!--", i);
+    const next = [script, comment].filter((n) => n >= 0).sort((a, b) => a - b)[0];
+    if (next === undefined) return out + html.slice(i);
+    out += html.slice(i, next);
+    if (next === comment) {
+      const end = html.indexOf("-->", next + 4);
+      i = end < 0 ? html.length : end + 3;
+      continue;
+    }
+    // "<scripts>" or "<script-x>" is not a script element; keep it and move on.
+    if (!/[\s>/]/.test(html[next + 7] ?? "")) {
+      out += html.slice(next, next + 7);
+      i = next + 7;
+      continue;
+    }
+    const close = find(CLOSE, next + 7);
+    if (close < 0) return out;
+    const gt = html.indexOf(">", close);
+    i = gt < 0 ? html.length : gt + 1;
+  }
+  return out;
+}
+
+/**
  * Every href, src and srcset URL in a page, in document order.
  * Script bodies and comments are dropped first: a URL inside JSON-LD or a
  * commented-out tag is not a link anyone can follow.
@@ -25,7 +71,7 @@ const SKIP = /^(#|mailto:|tel:|javascript:|data:|blob:|about:|\{)/i;
  * @returns {string[]}
  */
 export function extractRefs(html) {
-  const body = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+  const body = withoutBlocks(html);
   const refs = [];
   for (const m of body.matchAll(/\s(href|src|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
     const value = (m[2] ?? m[3] ?? "").trim();
