@@ -24,6 +24,9 @@ npm run check      # astro build && tsc && CSP hash check — repo-standard vali
 npm run csp:hashes # after a build: rewrite the script-lock allowlist (functions/utils/csp-hashes.generated.ts)
 npm run docs:check # Validate doc command refs and deployment terminology
 npm run test       # vitest run — unit tests for src/**/*.test.ts
+npm run test:ops   # node:test suites under scripts/ (cathedral, link check, live check)
+npm run links:check # After a build: every internal link in dist/ resolves
+npm run live:check # Smoke-check production (or pass a preview URL)
 ```
 
 **Always run `npm run check` before committing code changes.**
