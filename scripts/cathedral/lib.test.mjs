@@ -1,7 +1,7 @@
 // node --test scripts/cathedral/lib.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classifyKind, bricksFromPulls, bricksFromCommits, keystonesFromReleases, weekOf, snapshotChanged } from "./lib.mjs";
+import { classifyKind, bricksFromPulls, bricksFromCommits, keystonesFromReleases } from "./lib.mjs";
 
 test("conventional prefixes win", () => {
   assert.equal(classifyKind("feat(scripts): mint a token"), "feat");
@@ -46,16 +46,3 @@ test("keystones skip drafts and prereleases, newest first", () => {
   assert.deepEqual(k.map((x) => x.tag), ["v0.5.0", "v0.4.0"]);
 });
 
-test("weeks start on Monday", () => {
-  assert.equal(weekOf("2026-12-04"), "2026-11-30"); // Friday
-  assert.equal(weekOf("2026-11-30"), "2026-11-30"); // Monday
-  assert.equal(weekOf("2026-12-06"), "2026-11-30"); // Sunday
-});
-
-test("a refetch with nothing new in the same week is not a change", () => {
-  const base = { asOf: "2026-12-01", units: {}, bricks: [{ ref: 1 }], wet: [], keystones: [] };
-  assert.equal(snapshotChanged(base, { ...base, asOf: "2026-12-04" }), false);
-  assert.equal(snapshotChanged(base, { ...base, asOf: "2026-12-07" }), true, "new week");
-  assert.equal(snapshotChanged(base, { ...base, asOf: "2026-12-02", bricks: [{ ref: 1 }, { ref: 2 }] }), true, "new brick");
-  assert.equal(snapshotChanged(null, base), true, "no previous snapshot");
-});

@@ -8,15 +8,13 @@
 // reads bricks.json and structure.json at build time, so `npm run build` after
 // this script is what reaches the site. Reads only public GitHub data;
 // GITHUB_TOKEN is optional and only raises the rate limit.
-// Side effect: writes src/data/cathedral/bricks.json, but only when something
-// changed (see snapshotChanged in lib.mjs), so a scheduled run with nothing new
-// leaves the tree clean and .github/workflows/refresh-cathedral.yml commits nothing.
-// --offline always rewrites (it exists to apply a classification change).
+// Side effect: writes src/data/cathedral/bricks.json. Run by hand, or from the
+// Actions tab through .github/workflows/refresh-cathedral.yml, which commits it.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { classifyKind, bricksFromPulls, bricksFromCommits, wetFromPulls, keystonesFromReleases, sortBricks, snapshotChanged } from "./lib.mjs";
+import { classifyKind, bricksFromPulls, bricksFromCommits, wetFromPulls, keystonesFromReleases, sortBricks } from "./lib.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -95,14 +93,8 @@ async function main() {
   const prev = await readSnapshot();
   if (offline && !prev) throw new Error(`--offline needs ${SNAPSHOT}`);
   const next = reclassify(offline ? structuredClone(prev) : await fetchSnapshot());
-  const summary = `${next.bricks.length} bricks, ${next.wet.length} open, ${next.keystones.length} keystones`;
-
-  if (!offline && !snapshotChanged(prev && reclassify(prev), next)) {
-    console.log(`cathedral: unchanged since ${prev.asOf} (${summary}); snapshot left as is`);
-    return;
-  }
   await writeFile(SNAPSHOT, JSON.stringify(next, null, 1) + "\n");
-  console.log(`cathedral: ${summary}, as of ${next.asOf}`);
+  console.log(`cathedral: ${next.bricks.length} bricks, ${next.wet.length} open, ${next.keystones.length} keystones, as of ${next.asOf}`);
 }
 
 main().catch((err) => { console.error(err.message); process.exit(1); });

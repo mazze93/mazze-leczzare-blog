@@ -76,24 +76,3 @@ export function sortBricks(bricks) {
   return [...bricks].sort((a, b) => a.date.localeCompare(b.date) || a.repo.localeCompare(b.repo) || String(a.ref).localeCompare(String(b.ref)));
 }
 
-/** Monday (UTC) of the week holding an ISO date, as YYYY-MM-DD. */
-export function weekOf(iso) {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
-
-/**
- * Whether a freshly fetched snapshot should replace the committed one.
- * True when anything but `asOf` changed (a brick, open PR or release), or when
- * `asOf` has moved into a new week, so the pace chart still records quiet
- * weeks. A same-week refetch with nothing new is not a change: without this,
- * every scheduled run would commit and redeploy just to move the date.
- */
-export function snapshotChanged(prev, next) {
-  if (!prev) return true;
-  const { asOf: a, ...restPrev } = prev;
-  const { asOf: b, ...restNext } = next;
-  if (JSON.stringify(restPrev) !== JSON.stringify(restNext)) return true;
-  return weekOf(a) !== weekOf(b);
-}
