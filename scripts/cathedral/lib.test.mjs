@@ -1,7 +1,7 @@
-// node --test scripts/cathedral/
+// node --test scripts/cathedral/lib.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { classifyKind, bricksFromPulls, bricksFromCommits, keystonesFromReleases, scriptSafeJson, render } from "./lib.mjs";
+import { classifyKind, bricksFromPulls, bricksFromCommits, keystonesFromReleases } from "./lib.mjs";
 
 test("conventional prefixes win", () => {
   assert.equal(classifyKind("feat(scripts): mint a token"), "feat");
@@ -44,16 +44,4 @@ test("keystones skip drafts and prereleases, newest first", () => {
     { tag_name: "v0.6.0-rc", published_at: "2026-12-01T00:00:00Z", prerelease: true },
   ]);
   assert.deepEqual(k.map((x) => x.tag), ["v0.5.0", "v0.4.0"]);
-});
-
-test("embedded JSON cannot close the script element", () => {
-  const s = scriptSafeJson({ title: "</script><script>alert(1)</script>" });
-  assert.ok(!s.includes("</script"));
-  assert.equal(JSON.parse(s).title, "</script><script>alert(1)</script>");
-});
-
-test("render fails loudly on a missing slot", () => {
-  assert.throws(() => render("<html></html>", { fonts: "", bricks: {}, structure: {} }), /missing/);
-  const out = render("<!--@FONTS@-->|/*@BRICKS@*/null|/*@STRUCTURE@*/null", { fonts: "F", bricks: { a: "$&" }, structure: [1] });
-  assert.equal(out, 'F|{"a":"$&"}|[1]');
 });

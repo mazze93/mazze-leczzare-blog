@@ -1,29 +1,18 @@
 // scripts/cathedral/lib.mjs — pure functions for the Cathedral drawing set.
 // No I/O, no network: build.mjs does the fetching and file writes, and
-// lib.test.mjs (`node --test scripts/cathedral/`) pins the behaviour here.
+// lib.test.mjs (`node --test scripts/cathedral/lib.test.mjs`) pins the behaviour here.
 
-/** Brick kinds. `tone` sets how strongly a brick is drawn: s = structural, d = docs, f = filler. */
-export const KINDS = {
-  feat: { label: "Feature", tone: "s" },
-  fix: { label: "Fix", tone: "s" },
-  refactor: { label: "Refactor", tone: "s" },
-  work: { label: "Build", tone: "s" },
-  record: { label: "Ledger record", tone: "s" },
-  test: { label: "Test", tone: "s" },
-  docs: { label: "Docs", tone: "d" },
-  deps: { label: "Dependency bump", tone: "f" },
-  ci: { label: "CI", tone: "f" },
-  chore: { label: "Chore", tone: "f" },
-};
+// The kinds classifyKind returns are labelled and toned by KINDS in
+// src/utils/cathedral/bricks.ts; cathedral.test.ts checks the two agree.
 
 const PREFIX = /^(feat|fix|docs|ci|chore|deps|deps-dev|refactor|test|perf|build|security|sec)\b/;
 const PREFIX_MAP = { "deps-dev": "deps", build: "chore", perf: "feat", security: "fix", sec: "fix" };
 
 /**
- * Classify a PR title or commit subject into a KINDS key.
+ * Classify a PR title or commit subject into a brick kind (a KINDS key in bricks.ts).
  * Conventional-commit prefixes win; otherwise a few plain-English cues; otherwise "work".
  * @param {string} title
- * @returns {keyof typeof KINDS}
+ * @returns {string}
  */
 export function classifyKind(title) {
   const t = String(title || "").toLowerCase().trim();
@@ -85,33 +74,4 @@ export function keystonesFromReleases(repo, releases) {
 /** Stable order: date, then repo, then ref as text. */
 export function sortBricks(bricks) {
   return [...bricks].sort((a, b) => a.date.localeCompare(b.date) || a.repo.localeCompare(b.repo) || String(a.ref).localeCompare(String(b.ref)));
-}
-
-/**
- * Serialise a value for embedding inside an inline <script>.
- * Escapes "<" so no string in the data can close the script element.
- */
-export function scriptSafeJson(value) {
-  return JSON.stringify(value)
-    .replace(/</g, "\\u003c")
-    .replace(new RegExp("\\u2028", "g"), "\\u2028")
-    .replace(new RegExp("\\u2029", "g"), "\\u2029");
-}
-
-/**
- * Fill the template's three slots. Throws if a slot is missing, so a template
- * edit that drops one fails the build instead of shipping an empty page.
- */
-export function render(template, { fonts, bricks, structure }) {
-  const slots = [
-    ["<!--@FONTS@-->", fonts],
-    ["/*@BRICKS@*/null", scriptSafeJson(bricks)],
-    ["/*@STRUCTURE@*/null", scriptSafeJson(structure)],
-  ];
-  let out = template;
-  for (const [slot, value] of slots) {
-    if (!out.includes(slot)) throw new Error(`template is missing the ${slot} slot`);
-    out = out.replace(slot, () => value);
-  }
-  return out;
 }

@@ -1,0 +1,612 @@
+/* =====================================================================
+   cathedral.css — /cathedral/, the drawing set for the cognitive architecture.
+
+   Imported by src/pages/cathedral/index.astro only. Everything is scoped
+   under body[data-layout="cathedral"] or a .cx-* class, so nothing here can
+   reach another page even though ClientRouter keeps stylesheets around.
+
+   The material is a cyanotype: ferric ammonium citrate brushed on paper and
+   exposed to UV. Where the drawing blocked the light the paper stays pale;
+   everywhere else it turns Prussian blue. So: a dark blue ground, white
+   ferric line work, a grid so faint it reads as the paper's own tooth.
+   Light mode is the same print reversed: Prussian ink on warm paper.
+
+   The site's own type and Kintsugi palette carry the meaning:
+     Stratum = gold (the record, the seam) · Stele = coral (the alarm) ·
+     Temenos = teal (the precinct). Gold also marks the one reading on the
+     plate (the rule) and the running total. Nothing else gets a hue.
+
+   Z-INDEX STACK (intentional, all within the root stacking context):
+      0  .cx-sheet__ghost: the outlined sheet number behind each sheet head
+      1  .cx-hero__type, sheet-head text: above the drawing's sky and the ghost numbers
+      2  .cx-brick-card, glass cards that overlap a neighbour
+     30  .cx-tip: the brick tooltip, above everything on the page
+    100  site header (global, --z-header)
+
+   Sections:
+     1. Tokens (dark, light)          7. A-201 estate plate
+     2. Ground: paper, grid, texture  8. A-301 details
+     3. Type                           9. S-401 schedule
+     4. Shared parts (glass, labels)  10. L-501 ledger
+     5. Rail + set layout             11. G-901 notes, coda
+     6. A-101 hero + elevation        12. Motion, responsive, print
+   ===================================================================== */
+
+/* ---------- 1. TOKENS ---------- */
+body[data-layout="cathedral"] {
+  --cx-ground:      #0a1d38;   /* the exposed paper: darker than rev 1 (#0e2a47) for contrast */
+  --cx-ground-deep: #06142a;
+  --cx-mottle:      #12325c;   /* uneven exposure where the sensitiser pooled */
+  --cx-line:        #dbe8f8;   /* the unexposed line: what the drawing protected */
+  --cx-line-soft:   rgba(219, 232, 248, 0.36);
+  --cx-line-faint:  rgba(219, 232, 248, 0.15);
+  --cx-grid:        rgba(219, 232, 248, 0.022);
+  --cx-grid-major:  rgba(219, 232, 248, 0.045);
+  --cx-ink:         #eef4fc;   /* 15.6:1 on --cx-ground */
+  --cx-muted:       #a9bfdc;   /* 8.7:1 on --cx-ground */
+  --cx-stratum:     var(--gold);        /* #cda24e, 7.4:1 */
+  --cx-stele:       var(--coral);       /* #F07178, 6.0:1 */
+  --cx-temenos:     var(--teal);        /* #5CCFCF, 9.4:1 */
+  --cx-accent:      var(--gold-seam-bright);
+  --cx-on-accent:   #0a1d38;
+  --cx-glass:       rgba(6, 20, 42, 0.58);
+  --cx-glass-edge:  rgba(219, 232, 248, 0.14);
+  --cx-shadow:      0 24px 48px -28px rgba(0, 0, 0, 0.7);
+
+  /* the site chrome (header, footer) reads these; retuned so it sits on the same paper */
+  --bg:         var(--cx-ground);
+  --surface:    var(--cx-ground-deep);
+  --header-bg:  rgba(6, 20, 42, 0.84);
+  --rule:       rgba(219, 232, 248, 0.16);
+  --text:       #d6e2f0;
+  --text-dim:   #a9bfdc;
+  --text-faint: #93abc9;   /* 6.6:1 */
+}
+
+[data-theme="light"] body[data-layout="cathedral"] {
+  --cx-ground:      #f1ece0;   /* paper */
+  --cx-ground-deep: #e7e0cf;
+  --cx-mottle:      #e2dac6;
+  --cx-line:        #1d3d73;   /* Prussian ink */
+  --cx-line-soft:   rgba(29, 61, 115, 0.42);
+  --cx-line-faint:  rgba(29, 61, 115, 0.17);
+  --cx-grid:        rgba(29, 61, 115, 0.035);
+  --cx-grid-major:  rgba(29, 61, 115, 0.07);
+  --cx-ink:         #0f1f3d;   /* 14.9:1 */
+  --cx-muted:       #3f5274;   /* 7.0:1 */
+  --cx-stratum:     #6f5628;   /* --gold-seam-deep, light: 6.3:1 */
+  --cx-stele:       #b02818;   /* site light coral: 5.9:1 */
+  --cx-temenos:     #186058;   /* site light teal: 6.6:1 */
+  --cx-accent:      #6f5628;
+  --cx-on-accent:   #f1ece0;
+  --cx-glass:       rgba(247, 243, 234, 0.7);
+  --cx-glass-edge:  rgba(29, 61, 115, 0.16);
+  --cx-shadow:      0 22px 44px -30px rgba(15, 31, 61, 0.45);
+
+  --bg:         var(--cx-ground);
+  --surface:    var(--cx-ground-deep);
+  --header-bg:  rgba(241, 236, 224, 0.9);
+  --rule:       rgba(29, 61, 115, 0.18);
+  --text:       #14223f;
+  --text-dim:   #3f5274;
+  --text-faint: #4b5e80;
+}
+
+/* ---------- 2. GROUND: paper, ferric grid, texture ---------- */
+body[data-layout="cathedral"] {
+  background-color: var(--cx-ground);
+  background-image:
+    var(--cx-tooth),
+    /* the ferric grid: 8px minor, 40px major, barely there */
+    linear-gradient(var(--cx-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cx-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--cx-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cx-grid) 1px, transparent 1px),
+    /* uneven exposure: where the brush loaded more sensitiser */
+    radial-gradient(ellipse 60% 40% at 14% 8%, var(--cx-mottle), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 88% 46%, var(--cx-mottle), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 40% 92%, var(--cx-mottle), transparent 70%);
+  background-size: 220px 220px, 40px 40px, 40px 40px, 8px 8px, 8px 8px, 100% 100%, 100% 100%, 100% 100%;
+  color: var(--cx-ink);
+}
+/* Paper tooth: fractal noise baked into the body's own background stack (an
+   overlay element would either sit under the body background or over the text).
+   White grain on the dark print, ink grain on the light one; alpha is in the SVG. */
+body[data-layout="cathedral"] {
+  --cx-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="light"] body[data-layout="cathedral"] {
+  --cx-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .2 0 0 0 0 .4 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 3. TYPE ---------- */
+.cx {
+  --cx-display: var(--font-display);       /* Cormorant Garamond */
+  --cx-caps: var(--font-caps);             /* Cormorant SC */
+  --cx-mono: var(--font-mono);             /* DM Mono */
+  --cx-prose: var(--font-prose);           /* Literata */
+  font-family: var(--cx-prose);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--cx-ink);
+}
+.cx h1, .cx h2, .cx h3 { margin: 0; font-family: var(--cx-display); font-weight: 500; text-wrap: balance; color: var(--cx-ink); }
+.cx p { margin: 0; }
+.cx a { color: inherit; text-decoration-color: var(--cx-accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cx a:hover { color: var(--cx-accent); }
+.cx :focus-visible { outline: 2px solid var(--cx-accent); outline-offset: 3px; border-radius: 2px; }
+.cx-mono { font-family: var(--cx-mono); font-variant-numeric: tabular-nums; }
+.cx-label {
+  font: 400 0.68rem/1.4 var(--cx-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cx-muted);
+}
+.cx-label { overflow-wrap: anywhere; }
+.cx-label a { text-decoration: none; }
+.cx-label a:hover { text-decoration: underline; }
+.cx-lede { max-width: 60ch; color: var(--cx-muted); font-size: 1.06rem; }
+.cx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 4. SHARED PARTS ---------- */
+/* Frosted glass behind every block of dense text: the grid blurs away under it,
+   so the type sits on an even ground instead of a lattice. Opaque fallback where
+   backdrop-filter is unsupported keeps the same contrast. */
+.cx-glass {
+  background: var(--cx-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  border: 1px solid var(--cx-glass-edge);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), var(--cx-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cx-glass { background: color-mix(in srgb, var(--cx-ground-deep) 94%, transparent); }
+}
+.cx-btn, .cx-chip {
+  font: 400 0.74rem/1 var(--cx-mono);
+  letter-spacing: 0.06em;
+  color: var(--cx-ink);
+  background: transparent;
+  border: 1px solid var(--cx-line-soft);
+  border-radius: 2px;
+  padding: 9px 12px;
+  min-height: 36px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.cx-btn:hover, .cx-chip:hover { border-color: var(--cx-accent); }
+.cx-btn--primary, .cx-chip[aria-pressed="true"] { background: var(--cx-accent); border-color: var(--cx-accent); color: var(--cx-on-accent); }
+.cx-chip[style*="--c"] { border-left: 3px solid var(--c); }
+.cx-pill {
+  display: inline-block;
+  font: 400 0.66rem var(--cx-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.s-shipped { color: var(--cx-temenos); }
+.s-progress { color: var(--cx-stratum); }
+.s-seed { color: var(--cx-muted); }
+.s-reference { color: var(--cx-muted); font-style: italic; }
+.cx-subhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 0.76rem/1.3 var(--cx-mono) !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cx-ink);
+  margin: 28px 0 14px !important;
+}
+.cx-bubble-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--cx-line);
+  border-radius: 50%;
+  font: 400 0.74rem/1 var(--cx-mono);
+}
+.cx-scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cx-drawing { padding: 10px; }
+
+/* SVG line work, shared by every drawing */
+.cx svg text { font-family: var(--cx-mono); fill: var(--cx-muted); font-size: 10px; }
+.cx .cx-svg-small { font-size: 9.5px; }
+.cx .cx-svg-tiny { font-size: 7px; }
+.cx .cx-svg-ink { fill: var(--cx-ink); font-size: 10px; }
+.cx .cx-svg-gold { fill: var(--cx-accent); }
+.cx-ln { stroke: var(--cx-line); fill: none; }
+.cx-ln-soft { stroke: var(--cx-line-soft); fill: none; }
+.cx-hidden { stroke-dasharray: 7 5; }
+.cx-arrowhead { fill: var(--cx-line); }
+
+/* ---------- 5. RAIL + SET LAYOUT ---------- */
+/* global.css caps every <main> at 720px; this page is a drawing set, not a column */
+main.cx { width: auto; max-width: none; margin: 0; }
+.cx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  padding-top: 0;
+  padding-bottom: 64px;
+}
+.cx-set { min-width: 0; max-width: 1280px; width: 100%; margin-inline: auto; }
+
+.cx-rail { position: relative; padding-block: 14px 0; }
+.cx-rail ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.cx-rail a {
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  text-decoration: none;
+  border-left: 1px solid var(--cx-line-faint);
+  white-space: nowrap;
+}
+.cx-rail__code { font: 400 0.7rem var(--cx-mono); letter-spacing: 0.08em; color: var(--cx-muted); }
+.cx-rail__title { font: 500 0.95rem/1.1 var(--cx-caps); color: var(--cx-ink); }
+.cx-rail a[aria-current="true"] .cx-rail__code { color: var(--cx-accent); }
+.cx-rail a[aria-current="true"] { border-left-color: var(--cx-accent); }
+.cx-rail__seam { display: none; }
+
+@media (min-width: 1200px) {
+  .cx { grid-template-columns: 9rem minmax(0, 1fr); column-gap: 28px; }
+  .cx-rail { position: sticky; top: 96px; align-self: start; padding-block: 64px 0; }
+  .cx-rail ol { flex-direction: column; gap: 10px; overflow: visible; }
+  .cx-rail a { border-left: 0; padding: 4px 0 4px 22px; }
+  /* the gold seam is the rail's spine; aria-hidden, purely the mark */
+  .cx-rail__seam { display: block; position: absolute; left: 0; top: 60px; bottom: 0; width: 14px; height: 340px; opacity: 0.85; }
+  .cx-rail__seam svg { width: 14px; height: 100%; }
+  .cx-rail a[aria-current="true"] .cx-rail__title { color: var(--cx-accent); }
+}
+
+/* a sheet: big ghost sheet number behind an asymmetric head */
+.cx-sheet { position: relative; padding-block: clamp(4.5rem, 10vw, 8.5rem) 0; }
+.cx-sheet__head { position: relative; display: grid; gap: 14px; margin-bottom: clamp(1.8rem, 4vw, 3rem); max-width: 860px; }
+.cx-sheet__head > :not(.cx-sheet__ghost) { position: relative; z-index: 1; }
+.cx-sheet__head h2 { font-size: clamp(2.5rem, 6.4vw, 5.2rem); line-height: 0.95; font-weight: 400; letter-spacing: -0.01em; }
+.cx-sheet__ghost {
+  position: absolute;
+  right: -2vw;
+  top: -0.32em;
+  z-index: 0;
+  font: 300 clamp(5.5rem, 17vw, 14rem)/1 var(--cx-display);
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--cx-line-soft);
+  opacity: 0.6;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+@media (min-width: 1000px) {
+  .cx-sheet__ghost { right: auto; left: 54%; }
+}
+
+/* ---------- 6. A-101 · HERO + ELEVATION ---------- */
+.cx-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+.cx-hero__type { position: relative; z-index: 1; display: grid; gap: 14px; }
+.cx-eyebrow { font: 400 0.72rem/1.4 var(--cx-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--cx-accent); }
+.cx-title { display: grid; line-height: 0.8; }
+.cx-title__the {
+  font: 500 clamp(0.95rem, 1.6vw, 1.25rem)/1 var(--cx-caps);
+  letter-spacing: 0.5em;
+  text-transform: lowercase;
+  color: var(--cx-muted);
+  margin-left: 0.3em;
+}
+.cx-title__word {
+  font: italic 300 clamp(4.4rem, 15.5vw, 13.5rem)/0.82 var(--cx-display);
+  letter-spacing: -0.035em;
+  margin-left: -0.05em;
+  /* a halo the colour of the paper, so the title stays legible where it crosses the drawing */
+  text-shadow: 0 0 18px var(--cx-ground), 0 0 2px var(--cx-ground);
+}
+.cx-hero__sub { position: relative; z-index: 1; max-width: 40ch; font: 400 clamp(1.15rem, 1.8vw, 1.45rem)/1.45 var(--cx-display); color: var(--cx-ink); text-shadow: 0 0 12px var(--cx-ground); }
+.cx-hero__aside { display: block; margin-top: 8px; font: 400 0.98rem/1.6 var(--cx-prose); color: var(--cx-muted); }
+
+.cx-hero__drawing { position: relative; min-width: 0; }
+.cx-elev { margin: 0; }
+.cx-elev__svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+.cx-hero__controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cx-hero__controls[hidden] { display: none; }
+.cx-hero__controls input[type="range"] { flex: 1 1 200px; min-width: 0; accent-color: var(--cx-accent); height: 28px; }
+.cx-hero__controls output { font: 400 0.82rem var(--cx-mono); color: var(--cx-accent); min-width: 16ch; text-align: right; }
+
+.cx-brick-card { position: relative; z-index: 2; padding: 16px 18px; display: grid; gap: 10px; align-content: start; }
+.cx-panel__ttl { font: 500 1.35rem/1.2 var(--cx-display); color: var(--cx-ink); }
+/* :not([class]) so labels and titles inside the cards keep their own size */
+.cx-brick-card p:not([class]), .cx-panel p:not([class]) { font-size: 0.92rem; color: var(--cx-muted); }
+.cx-brick-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 0.86rem; }
+.cx-brick-card dt { color: var(--cx-muted); }
+.cx-brick-card dd { margin: 0; font: 400 0.82rem var(--cx-mono); color: var(--cx-ink); word-break: break-word; }
+
+.cx-figures {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border-top: 1px solid var(--cx-line-faint);
+}
+.cx-figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 16px 14px 4px 0; border-right: 1px solid var(--cx-line-faint); }
+.cx-figures div:last-child { border-right: 0; }
+.cx-figures dd { margin: 0; font: 300 clamp(2.8rem, 5.2vw, 4.4rem)/0.9 var(--cx-display); font-variant-numeric: lining-nums tabular-nums; color: var(--cx-ink); }
+.cx-figures div:first-child dd { color: var(--cx-accent); }
+.cx-figures dt { font: 400 0.68rem/1.4 var(--cx-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cx-muted); max-width: 22ch; }
+
+/* elevation marks */
+.cx-tower-name { font: italic 400 22px var(--cx-display) !important; fill: var(--cx-ink) !important; }
+.cx-roof-cap { fill: var(--c) !important; }
+.cx-brick { cursor: pointer; transition: stroke var(--transition-fast); }
+.cx-brick.t-s { fill: var(--c); }
+.cx-brick.t-d { fill: color-mix(in srgb, var(--c) 60%, var(--cx-ground)); }
+.cx-brick.t-f { fill: color-mix(in srgb, var(--c) 28%, var(--cx-ground)); }
+.cx-brick:hover, .cx-brick.is-picked { stroke: var(--cx-ink); stroke-width: 1.8; }
+.cx-brick.is-ghost { fill: none; stroke: var(--cx-line-faint); stroke-width: 0.8; stroke-dasharray: 2 2; }
+.cx-wet { fill: none; stroke: var(--c); stroke-dasharray: 3 2; }
+.cx-level path { fill: var(--cx-accent); }
+.cx-level text { fill: var(--cx-accent); font-size: 9.5px; }
+.cx-bubble { fill: var(--cx-ground); }
+.cx-bubble-link:hover .cx-bubble, .cx-bubble-link:focus-visible .cx-bubble { stroke: var(--cx-accent); }
+
+.cx-tip {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  max-width: 300px;
+  padding: 8px 10px;
+  font: 400 0.8rem/1.45 var(--font-prose);
+  color: var(--cx-ink);
+  background: var(--cx-ground-deep);
+  border: 1px solid var(--cx-accent);
+  border-radius: 2px;
+}
+.cx-tip b { display: block; margin-bottom: 2px; font: 400 0.7rem var(--font-mono); color: var(--cx-accent); }
+
+/* Phones and tablets: crop the empty left sky so the buildings fill the width.
+   The sky is there for the title to overlap on wide screens; here it would only shrink the bricks. */
+@media (max-width: 999px) {
+  .cx-elev { overflow: hidden; }
+  .cx-elev__svg { width: 150%; margin-left: -40%; }
+}
+@media (min-width: 1000px) {
+  .cx-hero { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 18px; }
+  .cx-hero__type { grid-column: 1 / 13; grid-row: 1; }
+  /* the drawing rises behind the title: the spire stands beside its last letters,
+     and the lede sits in the clear sky left of the chapel. An overlap, not a stack. */
+  .cx-hero__drawing { grid-column: 1 / 13; grid-row: 2 / 4; margin-top: clamp(-10rem, -9vw, -5rem); }
+  .cx-hero__sub { grid-column: 1 / 5; grid-row: 2; align-self: start; padding-top: 0.5rem; }
+  .cx-hero__controls { grid-column: 1 / 9; grid-row: 4; align-self: start; }
+  .cx-brick-card { grid-column: 9 / 13; grid-row: 4 / 6; align-self: start; }
+  .cx-figures { grid-column: 1 / 9; grid-row: 5; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cx-figures div:nth-child(3n) { border-right: 0; }
+}
+
+/* ---------- G-001 · statement + systems ---------- */
+.cx-statement { padding: clamp(22px, 4vw, 44px); display: grid; gap: 16px; max-width: 880px; }
+.cx-statement p { font-size: 1.04rem; color: var(--cx-muted); max-width: 64ch; }
+.cx-statement .cx-statement__lead {
+  font: italic 400 clamp(1.5rem, 2.8vw, 2.3rem)/1.22 var(--cx-display);
+  color: var(--cx-ink);
+  max-width: 34ch;
+}
+.cx-systems { display: grid; gap: 18px; margin-top: 22px; }
+.cx-sys { padding: 20px; display: grid; gap: 12px; align-content: start; border-top: 3px solid var(--c); }
+.cx-sys__name { font: italic 300 clamp(2.6rem, 4vw, 3.6rem)/0.9 var(--cx-display) !important; color: var(--c) !important; }
+.cx-sys__role { font: 500 1.08rem/1.35 var(--cx-display); color: var(--cx-ink); }
+.cx-sys__proofs { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+.cx-sys__proofs li { position: relative; padding-left: 18px; font-size: 0.88rem; line-height: 1.5; }
+.cx-sys__proofs li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 9px; height: 1.5px; background: var(--c); }
+.cx-sys__proofs a { color: var(--cx-muted); text-decoration-color: var(--cx-line-faint); }
+.cx-sys__proofs a:hover { color: var(--cx-ink); text-decoration-color: var(--c); }
+.cx-sys__stack { font: 400 0.72rem/1.55 var(--cx-mono); color: var(--cx-muted); border-top: 1px dashed var(--cx-line-faint); padding-top: 10px; }
+.cx-sys__links { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 400 0.76rem var(--cx-mono); }
+.cx-practice ol { margin: 0; padding: 0; list-style: none; counter-reset: rule; display: grid; gap: 10px 32px; }
+.cx-practice li { counter-increment: rule; display: grid; grid-template-columns: 2.4rem 1fr; gap: 8px; font-size: 0.95rem; color: var(--cx-muted); }
+.cx-practice li::before { content: counter(rule, decimal-leading-zero); font: 300 1.5rem/1 var(--cx-display); color: var(--cx-accent); }
+
+@media (min-width: 1000px) {
+  .cx-statement-sheet { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .cx-statement-sheet > .cx-sheet__head { grid-column: 1 / 10; }
+  .cx-statement { grid-column: 1 / 9; }
+  /* the three buildings step up like their own skyline and overlap the statement's foot */
+  .cx-systems { grid-column: 1 / 13; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: -2.5rem; padding-left: 8%; }
+  .cx-sys { position: relative; z-index: 2; }
+  .cx-sys:nth-child(1) { margin-top: 7rem; }
+  .cx-sys:nth-child(2) { margin-top: 3.5rem; }
+  .cx-practice { grid-column: 1 / 13; }
+  .cx-practice ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- 7. A-201 · ESTATE PLATE ---------- */
+.cx-plate-wrap { display: grid; gap: 18px; }
+.cx-plate-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.cx-plate { display: block; width: 100%; min-width: 720px; height: auto; }
+.cx-limb { fill: none; stroke: var(--cx-line-soft); stroke-width: 1.2; }
+.cx-limb--inner { stroke-width: 2; }
+.cx-regmark { fill: none; stroke: var(--cx-line-soft); stroke-width: 1.4; }
+.cx-tick { stroke: var(--cx-line-soft); stroke-width: 1.2; }
+.cx-tick--major { stroke: var(--cx-accent); stroke-width: 2; }
+.cx .cx-sector-name { font-size: 12px; letter-spacing: 0.18em; fill: var(--cx-ink); }
+.cx-ring { fill: none; stroke: var(--cx-line-faint); stroke-width: 1; stroke-dasharray: 2 6; }
+.cx .cx-ring-cap { font-size: 10px; letter-spacing: 0.24em; fill: var(--cx-muted); }
+
+.cx-edge path { fill: none; stroke-width: 1.5; transition: opacity var(--transition-base), stroke var(--transition-base); }
+.cx-edge.built path { stroke: var(--cx-line-soft); }
+.cx-edge.proposed path { stroke: var(--cx-line-soft); stroke-dasharray: 8 5; }
+.cx-edge.inferred path { stroke: var(--cx-line-soft); stroke-dasharray: 1.5 4.5; stroke-linecap: round; }
+.cx-edge.out path { stroke: var(--cx-stele); stroke-dasharray: 12 3 2 3; }
+.cx-edge .cx-edge-id { opacity: 0; font-size: 11px; paint-order: stroke; stroke: var(--cx-ground); stroke-width: 4px; transition: opacity var(--transition-base); }
+.cx-edge.is-lit path { stroke: var(--cx-accent); stroke-width: 2.6; }
+.cx-edge.is-lit .cx-edge-id { opacity: 1; fill: var(--cx-ink); }
+.cx-edge.is-dim { opacity: 0.12; }
+
+.cx-node { cursor: pointer; transition: opacity var(--transition-base); }
+.cx-node-hit { fill: transparent; stroke: none; }
+.cx-node .compass { color: var(--cx-line); }
+.cx-node.is-tracked .compass { color: var(--c); }
+.cx-node.s-seed .compass, .cx-node.s-reference .compass { color: var(--cx-muted); }
+.cx-node.is-centre .compass { color: var(--cx-accent); filter: drop-shadow(0 0 14px rgba(var(--gold-rgb), 0.55)); }
+.cx-node-label { font: 400 13px var(--cx-mono) !important; letter-spacing: 0.04em; fill: var(--cx-ink) !important; paint-order: stroke; stroke: var(--cx-ground); stroke-width: 4px; stroke-linejoin: round; }
+.cx-node.is-tracked .cx-node-label { fill: var(--c) !important; }
+.cx-node.s-seed .cx-node-label, .cx-node.s-reference .cx-node-label { fill: var(--cx-muted) !important; }
+.cx-node-label--centre { font: italic 400 30px var(--cx-display) !important; fill: var(--cx-accent) !important; }
+.cx-node:hover .compass, .cx-node:focus-visible .compass { filter: brightness(1.3); }
+.cx .cx-node:focus-visible { outline: none; }
+.cx-node:focus-visible .cx-node-hit, .cx-node.is-picked .cx-node-hit { stroke: var(--cx-accent); stroke-width: 2; }
+.cx-node.is-dim { opacity: 0.2; }
+.cx-node.is-target .cx-node-hit { stroke: var(--cx-accent); stroke-width: 1; stroke-dasharray: 2 3; }
+
+.cx-panel { padding: 18px; display: grid; gap: 10px; align-content: start; }
+.cx-panel b { color: var(--cx-ink); font-weight: 600; }
+.cx-track[hidden], .cx-panel__intro[hidden] { display: none; }
+.cx-track, .cx-panel__intro { display: grid; gap: 10px; }
+.cx-edge-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 0.84rem; }
+.cx-edge-list li { display: grid; grid-template-columns: 3.6ch 1fr; gap: 10px; color: var(--cx-muted); }
+.cx-edge-list b { font: 400 0.74rem var(--cx-mono); color: var(--cx-accent) !important; }
+
+.cx-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font: 400 0.74rem var(--cx-mono); color: var(--cx-muted); }
+.cx-key__item { display: inline-flex; align-items: center; gap: 8px; }
+.cx-key svg { width: 40px; height: 8px; }
+.cx-key-line { fill: none; stroke-width: 1.6; stroke: var(--cx-line); }
+.cx-key-line.proposed { stroke-dasharray: 8 5; }
+.cx-key-line.inferred { stroke-dasharray: 1.5 4.5; stroke-linecap: round; }
+.cx-key-line.out { stroke: var(--cx-stele); stroke-dasharray: 12 3 2 3; }
+
+.cx-register { margin-top: 18px; padding: 12px 16px; }
+.cx-register summary { cursor: pointer; font: 400 0.76rem var(--cx-mono); letter-spacing: 0.12em; text-transform: uppercase; }
+.cx-register[open] summary { margin-bottom: 12px; }
+
+@media (min-width: 1000px) {
+  .cx-plate-wrap { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  /* the plate is wider than its column: let it bleed left under the sheet head */
+  .cx-plate-scroll { overflow: visible; margin-left: -3%; }
+  .cx-plate { min-width: 0; }
+  .cx-panel { position: sticky; top: 104px; }
+}
+
+/* ---------- 8. A-301 · DETAILS ---------- */
+.cx-details { display: grid; gap: 22px; }
+.cx-detail { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; overflow: hidden; }
+.cx-detail__head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--cx-line-faint); font: 400 0.74rem var(--cx-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cx-ink); }
+.cx-detail__head .cx-bubble-badge { border-color: var(--c); color: var(--c); }
+.cx-detail__drawing { padding: 8px; border-bottom: 1px solid var(--cx-line-faint); }
+.cx-detail__drawing svg { display: block; width: 100%; height: auto; }
+.cx-detail__cap { padding: 16px 18px 18px; display: grid; gap: 10px; align-content: start; }
+.cx-detail__cap h3 { font: italic 400 1.8rem/1.05 var(--cx-display); color: var(--c); }
+.cx-detail__cap p { font-size: 0.92rem; color: var(--cx-muted); }
+@media (min-width: 1000px) {
+  /* a stair, not a row: each joint sits lower than the one before */
+  .cx-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; align-items: start; }
+  .cx-detail:nth-child(2) { margin-top: 5rem; }
+  .cx-detail:nth-child(3) { margin-top: 10rem; }
+}
+
+/* ---------- 9. S-401 · SCHEDULE ---------- */
+.cx-pace { display: block; width: 100%; min-width: 680px; height: auto; }
+.cx-pace-total { fill: none; stroke: var(--cx-accent); stroke-width: 2.4; stroke-linejoin: round; }
+.cx-pace-dot { fill: var(--cx-accent); }
+.cx-pace-release path { fill: var(--cx-accent); }
+.cx-ledgers, .cx-states { display: grid; gap: 16px; margin-top: 18px; align-items: start; }
+.cx-col { padding: 16px 18px; display: grid; gap: 10px; align-content: start; }
+.cx-col h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: italic 400 1.6rem/1.1 var(--cx-display); }
+.cx-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.cx-col li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px dashed var(--cx-line-faint); font-size: 0.9rem; }
+.cx-col li:last-child { border-bottom: 0; padding-bottom: 0; }
+.cx-col li a { text-decoration: none; }
+.cx-col li a:hover { text-decoration: underline; }
+.cx-col li span { font: 400 0.74rem var(--cx-mono); color: var(--cx-muted); }
+.cx-note { font-size: 0.86rem; color: var(--cx-muted); font-style: italic; }
+.cx-keystones { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.cx-keystone { position: relative; padding: 20px 20px 18px 92px; display: grid; gap: 8px; border-left: 3px solid var(--cx-accent); }
+.cx-keystone__n { position: absolute; left: 18px; top: 10px; font: 300 3.6rem/1 var(--cx-display); color: var(--cx-accent); }
+.cx-keystone b { font: 500 1.3rem/1.2 var(--cx-display); }
+.cx-keystone p { color: var(--cx-muted); font-size: 0.94rem; max-width: 62ch; }
+@media (min-width: 900px) {
+  .cx-ledgers { grid-template-columns: 5fr 7fr; }
+  .cx-states { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cx-keystones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- 10. L-501 · LEDGER ---------- */
+.cx-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 12px; }
+.cx-filters[hidden] { display: none; }
+.cx-filters input[type="search"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 36px;
+  font: 400 0.92rem var(--cx-prose);
+  padding: 8px 12px;
+  color: var(--cx-ink);
+  background: var(--cx-glass);
+  border: 1px solid var(--cx-line-soft);
+  border-radius: 2px;
+}
+.cx-ledger { max-height: 600px; overflow: auto; margin-top: 10px; }
+.cx-ledger table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.cx-ledger th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  padding: 10px 14px;
+  font: 400 0.66rem var(--cx-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cx-muted);
+  background: var(--cx-ground-deep);
+}
+.cx-ledger td { padding: 7px 14px; border-top: 1px solid var(--cx-line-faint); vertical-align: top; }
+.cx-ledger td:nth-child(2) { min-width: 22ch; }
+.cx-ledger td:first-child, .cx-ledger td:last-child { white-space: nowrap; }
+.cx-ledger td:last-child a { text-decoration: none; }
+.cx-ledger td:last-child a:hover { text-decoration: underline; }
+.cx-dot { display: inline-block; width: 9px; height: 9px; margin-right: 8px; }
+
+/* ---------- 11. G-901 · NOTES + CODA ---------- */
+.cx-notes { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; max-width: 76ch; color: var(--cx-muted); font-size: 0.95rem; }
+.cx-notes b { color: var(--cx-ink); font-weight: 600; }
+@media (min-width: 1000px) { .cx-notes { columns: 2; column-gap: 48px; display: block; max-width: none; } .cx-notes li { break-inside: avoid; margin-bottom: 14px; } }
+.cx-coda { margin-top: clamp(3rem, 8vw, 6rem); display: grid; gap: 18px; justify-items: start; }
+.cx-coda > :first-child { width: min(420px, 80%); }
+.cx-coda__line { font: italic 400 clamp(1.4rem, 2.8vw, 2.1rem)/1.3 var(--cx-display); max-width: 36ch; }
+.cx-coda__links { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 400 0.78rem var(--cx-mono); letter-spacing: 0.06em; }
+
+/* ---------- 12. MOTION, RESPONSIVE, PRINT ---------- */
+/* The one page-load moment: the title rises, then the cathedral lays itself,
+   brick by brick in the order the changes merged (--n is the date-order index).
+   Off entirely under reduced motion: the drawing simply appears finished. */
+@media (prefers-reduced-motion: no-preference) {
+  .cx-hero__type > * { animation: cx-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .cx-hero__type > :nth-child(2) { animation-delay: 0.08s; }
+  .cx-hero__sub { animation: cx-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+  .cx-brick {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: cx-lay 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--n) * 6ms + 300ms);
+  }
+  .cx-wet { animation: cx-rise 0.6s ease both; animation-delay: 1.9s; }
+  .cx-sys, .cx-detail { transition: transform var(--transition-base), box-shadow var(--transition-base); }
+  .cx-sys:hover, .cx-detail:hover { transform: translateY(-3px); }
+  html:has(body[data-layout="cathedral"]) { scroll-behavior: smooth; }
+}
+@keyframes cx-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes cx-lay { from { opacity: 0; transform: translateY(-16px); } }
+
+html:has(body[data-layout="cathedral"]) { scroll-padding-top: 96px; }
+
+@media print {
+  .cx-rail, .cx-sheet__ghost, .cx-hero__controls, .cx-filters, .cx-tip { display: none !important; }
+  .cx-glass { backdrop-filter: none; box-shadow: none; }
+  .cx-ledger { max-height: none; overflow: visible; }
+  .cx-sheet { break-inside: avoid-page; }
+}

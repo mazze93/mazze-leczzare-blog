@@ -1,0 +1,605 @@
+{
+  "$comment": "Hand-curated structure for /cathedral/ (src/pages/cathedral/index.astro). Tracks, planes and edges are transcribed from stratum:docs/architecture/tracks-map.md (checked against each repo's main 2026-11-15, updated 2026-11-29); every claim cites a file. Edit here; the page rebuilds from it. Bricks live beside it in bricks.json, written by `node scripts/cathedral/build.mjs`.",
+  "set": {
+    "title": "The Cathedral",
+    "project": "Egregore: a cognitive architecture for AI-augmented engineering",
+    "architect": "Mazze LeCzzare",
+    "revision": "2",
+    "scale": "1 brick = 1 merged change",
+    "mapSource": "https://github.com/mazze93/stratum/blob/main/docs/architecture/tracks-map.md",
+    "mapCheckedAt": "2026-11-15",
+    "mapUpdatedAt": "2026-11-29"
+  },
+  "statement": [
+    "Whatever an agent writes down tends to become true by staying written. Nobody decides this. Persistence does it quietly, the way damp gets into a wall, until a guess has the standing of a decision and nobody can say when it was promoted.",
+    "This architecture is built against that promotion. Three buildings each hold one line. Stratum keeps the record and will not let prose stand in for evidence. Stele watches a live session and, when it can no longer trust its own perception, stops: on purpose, in plain view, with no override. Temenos is the precinct, where a request walks past a gate, a policy a human wrote and the ledger before anyone with a pulse is asked to decide.",
+    "One engineer builds all three, in public. This set is drawn from the repositories rather than from memory, because memory is the thing on trial. Every brick links to the change it stands for. The parts nobody has built yet are drawn in hidden line, which is what hidden line is for."
+  ],
+  "systems": [
+    {
+      "repo": "stratum",
+      "name": "Stratum",
+      "role": "Epistemic decision ledger",
+      "version": "v0.5.0",
+      "license": "MIT",
+      "stack": "TypeScript core · Python oracle · Cloudflare Workers + Durable Objects",
+      "live": "https://stratum.mazzeleczzare.com/",
+      "proofs": [
+        {
+          "text": "Status is never stored. It is a fold over an append-only log, recomputed at any epoch.",
+          "href": "https://github.com/mazze93/stratum/blob/main/docs/MEMORY_MODEL.md"
+        },
+        {
+          "text": "Two implementations, one semantics: the TypeScript core must project byte-identically to the Python oracle.",
+          "href": "https://github.com/mazze93/stratum/blob/main/core/test/cross-validation.test.ts"
+        },
+        {
+          "text": "RFC 8785 canonical bytes and a SHA-256 hash chain, pinned to one golden file in both languages.",
+          "href": "https://github.com/mazze93/stratum/blob/main/core/test/canonical.test.ts"
+        },
+        {
+          "text": "Log head anchored off-system on a cron, live since 2026-11-15.",
+          "href": "https://github.com/mazze93/stratum/blob/main/docs/ADR-004-off-system-anchor.md"
+        },
+        {
+          "text": "Releases are cosign-signed and attested in CI.",
+          "href": "https://github.com/mazze93/stratum/blob/main/.github/workflows/release.yml"
+        }
+      ]
+    },
+    {
+      "repo": "stele",
+      "name": "Stele",
+      "role": "Integrity controller for high-risk Claude sessions",
+      "version": "v1.3.0",
+      "license": "Apache-2.0",
+      "stack": "React 19 · TypeScript · Vite · Hono + Prisma service",
+      "live": "https://stele.mazzeleczzare.com/",
+      "proofs": [
+        {
+          "text": "Thirteen deterministic tripwires, chosen over a model judge on purpose.",
+          "href": "https://github.com/mazze93/stele/blob/main/docs/adr/0002-deterministic-tripwires-over-model-judges.md"
+        },
+        {
+          "text": "Integrity escalates one way only. There is no override path in the UI.",
+          "href": "https://github.com/mazze93/stele/blob/main/docs/adr/0001-monotonic-integrity-escalation.md"
+        },
+        {
+          "text": "Secret detection returns a boolean, so the audit trail can never leak what it found.",
+          "href": "https://github.com/mazze93/stele/blob/main/docs/adr/0003-boolean-only-secret-detection.md"
+        },
+        {
+          "text": "A lint gate bans every markup sink, and an eval proves the gate still fires.",
+          "href": "https://github.com/mazze93/stele/blob/main/evals/markup-sinks.test.ts"
+        },
+        {
+          "text": "Gate and runner pinned together and evaluated in CI.",
+          "href": "https://github.com/mazze93/stele/blob/main/evals/pairing-lock.json"
+        }
+      ]
+    },
+    {
+      "repo": "temenos",
+      "name": "Temenos",
+      "role": "Evidence-gated runtime for autonomous agents",
+      "version": "v0.1.0",
+      "license": "MIT",
+      "stack": "Python · container · Semgrep and Snyk gates in CI",
+      "live": null,
+      "proofs": [
+        {
+          "text": "signal → Aletheia gate → deterministic policy → Stratum ledger → human review.",
+          "href": "https://github.com/mazze93/temenos/blob/main/README.md"
+        },
+        {
+          "text": "It may abstain, escalate, or record uncertainty. It must not silently manufacture authority.",
+          "href": "https://github.com/mazze93/temenos/blob/main/docs/architecture/AUTHORITY.md"
+        },
+        {
+          "text": "Release eligibility requires Snyk IaC evidence, verified on both a passing and a denied scan.",
+          "href": "https://github.com/mazze93/temenos/blob/main/docs/architecture/SNYK_EVIDENCE.md"
+        },
+        {
+          "text": "Writes decision events to Stratum and never stores a status of its own.",
+          "href": "https://github.com/mazze93/temenos/blob/main/temenos/ledger.py"
+        }
+      ]
+    }
+  ],
+  "practices": [
+    "GitHub Actions pinned to full commit SHAs in Stele and Stratum",
+    "CodeQL on Stele and Stratum; Semgrep on Temenos",
+    "Decisions written as ADRs before code: six in Stele, two in Stratum, one in Temenos",
+    "The ledger records its own construction: 152 decision events in Stratum's traces",
+    "Dependabot bumps are merged as reviewed PRs and show here as dim bricks"
+  ],
+  "planes": {
+    "cog": {
+      "name": "Cognitive plane"
+    },
+    "led": {
+      "name": "Ledger plane"
+    },
+    "int": {
+      "name": "Integrity plane"
+    },
+    "sov": {
+      "name": "Sovereignty plane"
+    },
+    "res": {
+      "name": "Research and voice"
+    }
+  },
+  "states": {
+    "shipped": {
+      "label": "Shipped",
+      "note": "On main, running or released, with the evidence cited."
+    },
+    "progress": {
+      "label": "In progress",
+      "note": "Code exists. The next phase is open, and open is not the same as started."
+    },
+    "seed": {
+      "label": "Seed",
+      "note": "A scaffold or a single commit. Planted, not grown."
+    },
+    "reference": {
+      "label": "Reference",
+      "note": "Documentation only: the predecessor, kept the way you keep a letter."
+    }
+  },
+  "nodes": [
+    {
+      "id": "WP",
+      "label": "Cognitive Topology",
+      "plane": "cog",
+      "state": "shipped",
+      "x": 120,
+      "y": 80,
+      "purpose": "The white paper and design basis: cognition is divisible, memory is plural, handoffs need protocol, specs precede agency. Humans are the appellate layer, not the orchestration layer.",
+      "href": "https://mazzeleczzare.com/cognitive-topology/"
+    },
+    {
+      "id": "CT",
+      "label": "ct-reshape plugin",
+      "plane": "cog",
+      "state": "progress",
+      "x": 120,
+      "y": 200,
+      "purpose": "The paper's plugin, reshaped into gated tranches. T1 shipped as Stratum's first ingress client; spec 0.7.0 accepted. T2 and T4 wait on a repository home."
+    },
+    {
+      "id": "CS",
+      "label": "Context Synapse",
+      "plane": "cog",
+      "state": "shipped",
+      "x": 120,
+      "y": 330,
+      "purpose": "A local-first macOS system for modelling contextual weight across AI-assisted work. v0.3.0, research-grade. Operational context inference is permanently out of scope."
+    },
+    {
+      "id": "MER",
+      "label": "Meridian",
+      "plane": "cog",
+      "state": "progress",
+      "x": 120,
+      "y": 460,
+      "purpose": "A privacy-first local calendar that never names, scores or judges an emotion. Layer 1 steps 1 to 3 done: Automerge documents and an encrypted store."
+    },
+    {
+      "id": "BLOG",
+      "label": "Site · Tessera pages",
+      "plane": "res",
+      "state": "shipped",
+      "x": 120,
+      "y": 590,
+      "purpose": "The public voice: essays, the ct-reshape spec and the Tessera pages. A merge to main deploys it.",
+      "href": "https://mazzeleczzare.com/"
+    },
+    {
+      "id": "ST",
+      "label": "Stratum",
+      "plane": "led",
+      "state": "shipped",
+      "x": 410,
+      "y": 300,
+      "repo": "stratum",
+      "purpose": "The nexus: an epistemic decision ledger. Status is a fold over append-only events; evidence and claim never merge. Trust primitives R1 to R3 done; R4 authority registry open.",
+      "href": "https://github.com/mazze93/stratum"
+    },
+    {
+      "id": "CM",
+      "label": "Checkmate",
+      "plane": "int",
+      "state": "shipped",
+      "x": 410,
+      "y": 460,
+      "purpose": "A security-claim hub in a private repository. Stratum anchors its log head to it; Checkmate never turns a claim into an approval."
+    },
+    {
+      "id": "CST",
+      "label": "claude-stamp",
+      "plane": "int",
+      "state": "shipped",
+      "x": 410,
+      "y": 590,
+      "purpose": "A root-owned hook that appends a hash-chained row for every Claude Code event. Private repository; its anchor path is partly exercised."
+    },
+    {
+      "id": "ALE",
+      "label": "Aletheia",
+      "plane": "int",
+      "state": "shipped",
+      "x": 660,
+      "y": 80,
+      "purpose": "The gate: prompt-injection detection that tracks provenance and flags when an untrusted source supplies a governing parameter. v0.2.0, shadow mode by default."
+    },
+    {
+      "id": "APA",
+      "label": "Apatea",
+      "plane": "int",
+      "state": "shipped",
+      "x": 660,
+      "y": 200,
+      "purpose": "The runner: adversarial invariant search across atoms, transformations and invariants. v0.1.0 as a CLI. Its output is labelled untrusted input."
+    },
+    {
+      "id": "STE",
+      "label": "Stele",
+      "plane": "int",
+      "state": "shipped",
+      "x": 900,
+      "y": 80,
+      "repo": "stele",
+      "purpose": "The controller: compiles configuration into egregores, runs deterministic tripwires and escalates one way, from ZANSHIN to EPOCHÉ, with a hash-chained audit trail.",
+      "href": "https://github.com/mazze93/stele"
+    },
+    {
+      "id": "TEM",
+      "label": "Temenos",
+      "plane": "int",
+      "state": "progress",
+      "x": 900,
+      "y": 200,
+      "repo": "temenos",
+      "purpose": "The runtime: signal, gate, deterministic policy, ledger, human review. v0.1.0 implemented and tested; its plan file lags the code.",
+      "href": "https://github.com/mazze93/temenos"
+    },
+    {
+      "id": "TS",
+      "label": "Touchstone desk",
+      "plane": "int",
+      "state": "seed",
+      "x": 900,
+      "y": 330,
+      "purpose": "A defensive operations desk for biosecurity safeguard engagement. It reimplements primitives from Stratum and Stele rather than calling them."
+    },
+    {
+      "id": "PX",
+      "label": "Praxis",
+      "plane": "sov",
+      "state": "reference",
+      "x": 660,
+      "y": 400,
+      "purpose": "The predecessor: a personal operating system built on owning identity, memory and trust locally. Documentation only; the egregore is its successor."
+    },
+    {
+      "id": "PXA",
+      "label": "praxis-aegis",
+      "plane": "sov",
+      "state": "progress",
+      "x": 900,
+      "y": 460,
+      "purpose": "A hardware-key-gated policy gateway between AI runtimes and tools. Tiers T0 to T2 enforce end to end."
+    },
+    {
+      "id": "PXAPI",
+      "label": "praxis-api",
+      "plane": "sov",
+      "state": "progress",
+      "x": 660,
+      "y": 530,
+      "purpose": "Policy enforcement at the agent-tool boundary as a small Worker: Praxis decides, the service acts, Stratum records. Not deployed."
+    },
+    {
+      "id": "GMG",
+      "label": "github-mcp-gateway",
+      "plane": "sov",
+      "state": "shipped",
+      "x": 900,
+      "y": 590,
+      "purpose": "A remote MCP server that gives MCP clients authenticated GitHub access over OAuth 2.1 on Workers. v1.1.0."
+    },
+    {
+      "id": "IDL",
+      "label": "ID Lab",
+      "plane": "res",
+      "state": "progress",
+      "x": 1110,
+      "y": 80,
+      "purpose": "The research site and evidence registry for observable model behaviour. v0.1.0-rc.2; Stratum integration deferred."
+    },
+    {
+      "id": "AWA",
+      "label": "authority-without-assertion",
+      "plane": "res",
+      "state": "seed",
+      "x": 1110,
+      "y": 200,
+      "purpose": "Measures whether generated information gains operational authority by being generated, persisted or repeated. Protocol stage; no trials run."
+    }
+  ],
+  "edges": [
+    [
+      "E01",
+      "WP",
+      "ST",
+      "design basis",
+      "target"
+    ],
+    [
+      "E02",
+      "CT",
+      "ST",
+      "events via stratum emit",
+      "built"
+    ],
+    [
+      "E03",
+      "BLOG",
+      "CT",
+      "hosts spec 0.7.0",
+      "built"
+    ],
+    [
+      "E04",
+      "STE",
+      "ST",
+      "Stele decisions in stele-trace",
+      "built"
+    ],
+    [
+      "E05",
+      "TEM",
+      "ST",
+      "decision events with evidence",
+      "built"
+    ],
+    [
+      "E06",
+      "CM",
+      "ST",
+      "reads its Stratum log",
+      "built"
+    ],
+    [
+      "E07",
+      "ST",
+      "CM",
+      "log head anchored off-system",
+      "built"
+    ],
+    [
+      "E08",
+      "CST",
+      "CM",
+      "ledger anchor",
+      "partly"
+    ],
+    [
+      "E09",
+      "ALE",
+      "APA",
+      "malicious corpus as seeds",
+      "built"
+    ],
+    [
+      "E10",
+      "APA",
+      "ALE",
+      "target adapter",
+      "built"
+    ],
+    [
+      "E11",
+      "STE",
+      "ALE",
+      "pinned pairing, CI eval",
+      "built"
+    ],
+    [
+      "E11",
+      "STE",
+      "APA",
+      "pinned pairing, CI eval",
+      "built"
+    ],
+    [
+      "E12",
+      "TEM",
+      "ALE",
+      "vendored gate",
+      "built"
+    ],
+    [
+      "E13",
+      "TEM",
+      "APA",
+      "adversary pass",
+      "built"
+    ],
+    [
+      "E14",
+      "CS",
+      "ST",
+      "decisions only, never telemetry",
+      "proposed"
+    ],
+    [
+      "E15",
+      "STE",
+      "ST",
+      "session envelope",
+      "proposed"
+    ],
+    [
+      "E16",
+      "PX",
+      "CS",
+      "cognitive layer",
+      "built"
+    ],
+    [
+      "E17",
+      "PX",
+      "STE",
+      "anchor layer",
+      "named"
+    ],
+    [
+      "E18",
+      "PX",
+      "PXA",
+      "agentic trust layer",
+      "partly"
+    ],
+    [
+      "E19",
+      "PXAPI",
+      "ST",
+      "Praxis decides, Stratum records",
+      "proposed"
+    ],
+    [
+      "E20",
+      "PXAPI",
+      "GMG",
+      "authorization front door",
+      "proposed"
+    ],
+    [
+      "E21",
+      "GMG",
+      "ST",
+      "checkpoint flush on reauthorization",
+      "proposed"
+    ],
+    [
+      "E22",
+      "IDL",
+      "STE",
+      "intercept hook mapped onto Stele",
+      "proposed"
+    ],
+    [
+      "E23",
+      "AWA",
+      "TEM",
+      "condition adapters",
+      "deferred"
+    ],
+    [
+      "E24",
+      "TS",
+      "ST",
+      "borrowed primitives",
+      "borrowed"
+    ],
+    [
+      "E25",
+      "MER",
+      "CS",
+      "paired decay study",
+      "inferred"
+    ],
+    [
+      "E26",
+      "ALE",
+      "BLOG",
+      "class-closure tessera",
+      "built"
+    ],
+    [
+      "E27",
+      "CS",
+      "ST",
+      "local-only Stratum as reopen condition",
+      "target"
+    ],
+    [
+      "E28",
+      "STE",
+      "TEM",
+      "not a runtime dependency",
+      "ruled-out"
+    ]
+  ],
+  "edgeStyles": {
+    "built": "built",
+    "partly": "built",
+    "named": "built",
+    "proposed": "proposed",
+    "deferred": "proposed",
+    "target": "proposed",
+    "borrowed": "proposed",
+    "inferred": "inferred",
+    "ruled-out": "out"
+  },
+  "unbuilt": [
+    {
+      "where": "stratum",
+      "text": "Roof: the macOS workbench, 12 roles, 6 memory tiers"
+    },
+    {
+      "where": "stele",
+      "text": "Spire: session envelope into Stratum (E15)"
+    },
+    {
+      "where": "temenos",
+      "text": "Roof: authenticated first external writer (R5)"
+    }
+  ],
+  "keystones": [
+    {
+      "title": "R4: authority registry in Stratum",
+      "body": "Today a write is trusted because it holds the token. R4 makes it trusted because it holds the authority, and three things are waiting on that: Temenos as the first outside writer, the plugin's ratification path, and Context Synapse's decisions.",
+      "source": "stratum:docs/ADR-003-trust-primitives.md §4"
+    },
+    {
+      "title": "A shared operational-context boundary",
+      "body": "One ADR, cited by Context Synapse and Stratum, that writes down what may never be inferred about the person at the keyboard. It is a document, not code, and the next tranche cannot start without it.",
+      "source": "tracks-map.md, Bricks that unlock the most, 2"
+    },
+    {
+      "title": "One Tessera schema",
+      "body": "Four shapes of the same handoff packet, which is three too many. One schema with named views unblocks tranches T2 and T4 and Stele's envelope edge.",
+      "source": "tracks-map.md, Bricks that unlock the most, 3"
+    }
+  ],
+  "details": [
+    {
+      "id": "1",
+      "repo": "stratum",
+      "title": "Status is a fold",
+      "caption": "No event carries a status field. Verification, supersession and dispute are markers in the log, and status at any epoch is whatever falls out of folding them in order. Evidence that was cited but never checked does not count, however confidently it was cited.",
+      "source": "stratum:docs/MEMORY_MODEL.md",
+      "href": "https://github.com/mazze93/stratum/blob/main/docs/MEMORY_MODEL.md"
+    },
+    {
+      "id": "2",
+      "repo": "stele",
+      "title": "Escalation runs one way",
+      "caption": "Four integrity states. A tripwire can only move a session toward EPOCHÉ, the deliberate stop, and nothing in the interface moves it back. Stopping under suspected compromise is the correct output, not the error. Stele's own instructions put it shorter: the friction is the security.",
+      "source": "stele:docs/adr/0001-monotonic-integrity-escalation.md",
+      "href": "https://github.com/mazze93/stele/blob/main/docs/adr/0001-monotonic-integrity-escalation.md"
+    },
+    {
+      "id": "3",
+      "repo": "temenos",
+      "title": "Permission is never manufactured",
+      "caption": "A request passes the gate, then a policy a human wrote, then the ledger, and only then reaches a person. At every stage Temenos may abstain or escalate. It may not manufacture the authority to continue, which is most of its job description.",
+      "source": "temenos:docs/architecture/AUTHORITY.md",
+      "href": "https://github.com/mazze93/temenos/blob/main/docs/architecture/AUTHORITY.md"
+    }
+  ]
+}

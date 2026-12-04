@@ -1,0 +1,95 @@
+---
+// Details.astro — sheet A-301: one load-bearing rule from each building, drawn at its joint.
+//
+// The three drawings are illustrative sequences, not traces of a real session;
+// each caption cites the file that defines the rule (structure.json → details).
+// role="img" is correct here: these drawings hold no links or controls.
+// Layout is deliberately uneven (see .cx-details in cathedral.css): the three
+// cards step down the sheet like a stair rather than sitting in a row.
+import type { Structure } from "../../utils/cathedral/types";
+
+interface Props {
+  structure: Structure;
+}
+
+const { structure: S } = Astro.props;
+const detail = (id: string) => S.details.find((d) => d.id === id)!;
+const cards = [
+  { id: "1", repo: "stratum", heading: "Stratum · fold over the log" },
+  { id: "2", repo: "stele", heading: "Stele · one-way escalation" },
+  { id: "3", repo: "temenos", heading: "Temenos · the request path" },
+] as const;
+---
+
+<div class="cx-details">
+  {cards.map((c) => {
+    const d = detail(c.id);
+    return (
+      <article class="cx-detail cx-glass" id={`detail-${c.id}`} style={`--c: var(--cx-${c.repo})`}>
+        <p class="cx-detail__head"><span class="cx-bubble-badge">{c.id}</span><span>{c.heading}</span></p>
+        <div class="cx-detail__drawing">
+          {c.id === "1" && (
+            <svg viewBox="0 0 340 250" role="img" aria-label="Four events in sequence and the status a fold computes at three epochs: provisional while evidence is only cited, verified once checked evidence arrives, superseded after a later decision.">
+              <text x="12" y="20" class="cx-svg-small">APPEND-ONLY LOG · seq →</text>
+              <rect x="12" y="30" width="70" height="44" class="cx-ln" /><text x="18" y="47" class="cx-svg-ink">1 decision</text><text x="18" y="63" class="cx-svg-small">pending</text>
+              <rect x="92" y="30" width="70" height="44" class="cx-ln cx-hidden" /><text x="98" y="47" class="cx-svg-ink">2 evidence</text><text x="98" y="63" class="cx-svg-small">cited only</text>
+              <rect x="172" y="30" width="70" height="44" class="cx-ln" style="stroke: var(--c); stroke-width: 2" /><text x="178" y="47" class="cx-svg-ink">3 verified</text><text x="178" y="63" class="cx-svg-small">checked</text>
+              <rect x="252" y="30" width="76" height="44" class="cx-ln" /><text x="258" y="47" class="cx-svg-ink">4 superseded</text><text x="258" y="63" class="cx-svg-small">by later</text>
+              <path d="M12 96 H328" class="cx-ln-soft" />
+              <path d="M127 86 V106 M207 86 V106 M290 86 V106" class="cx-ln" />
+              <text x="12" y="124" class="cx-svg-small">status_at(epoch) =</text>
+              <path d="M127 106 V140 M207 106 V164 M290 106 V188" class="cx-ln-soft cx-hidden" />
+              <text x="95" y="146" class="cx-svg-ink">@2 provisional</text>
+              <text x="175" y="170" class="cx-svg-ink" style="fill: var(--c)">@3 verified</text>
+              <text x="236" y="194" class="cx-svg-ink">@4 superseded</text>
+              <text x="12" y="226" class="cx-svg-small">cited evidence (dashed) never counts toward status;</text>
+              <text x="12" y="240" class="cx-svg-small">no event stores a status field.</text>
+            </svg>
+          )}
+          {c.id === "2" && (
+            <svg viewBox="0 0 340 250" role="img" aria-label="Four integrity states from ZANSHIN to UNHEIMLICH to WABI to EPOCHÉ, with arrows only in the direction of escalation and a struck-through return path. The only way out of EPOCHÉ is reset.">
+              <defs><marker id="cx-arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" class="cx-arrowhead" /></marker></defs>
+              <rect x="14" y="40" width="140" height="40" class="cx-ln" /><text x="24" y="58" class="cx-svg-ink">ZANSHIN</text><text x="24" y="72" class="cx-svg-small">remaining mind · baseline</text>
+              <rect x="186" y="40" width="140" height="40" class="cx-ln" /><text x="196" y="58" class="cx-svg-ink">UNHEIMLICH</text><text x="196" y="72" class="cx-svg-small">soft signal detected</text>
+              <rect x="14" y="140" width="140" height="40" class="cx-ln" /><text x="24" y="158" class="cx-svg-ink">WABI</text><text x="24" y="172" class="cx-svg-small">known imperfection</text>
+              <rect x="186" y="140" width="140" height="40" class="cx-ln" style="stroke: var(--c); stroke-width: 2" /><text x="196" y="158" class="cx-svg-ink" style="fill: var(--c)">EPOCHÉ</text><text x="196" y="172" class="cx-svg-small">deliberate stop</text>
+              <path d="M154 60 H184" class="cx-ln" marker-end="url(#cx-arD)" />
+              <path d="M256 80 C256 110 100 110 86 138" class="cx-ln" marker-end="url(#cx-arD)" />
+              <path d="M154 160 H184" class="cx-ln" marker-end="url(#cx-arD)" />
+              <path d="M150 52 C120 20 90 20 84 38" class="cx-ln-soft cx-hidden" />
+              <path d="M112 22 L128 40 M128 22 L112 40" style="stroke: var(--c); stroke-width: 1.8" />
+              <text x="134" y="18" class="cx-svg-small">no path back</text>
+              <path d="M256 180 V214 H40" class="cx-ln-soft cx-hidden" />
+              <text x="40" y="232" class="cx-svg-small">only exit: reset, or export the state and edit by hand</text>
+            </svg>
+          )}
+          {c.id === "3" && (
+            <svg viewBox="0 0 340 250" role="img" aria-label="A signal passes the Aletheia gate, a deterministic policy and the Stratum ledger before reaching human review. Every stage can abstain or escalate; none can grant authority on its own.">
+              <defs><marker id="cx-arT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" class="cx-arrowhead" /></marker></defs>
+              <text x="134" y="19" class="cx-svg-small">human-authored</text>
+              <text x="80" y="33" class="cx-svg-small">Aletheia</text><text x="216" y="33" class="cx-svg-small">Stratum</text>
+              <rect x="10" y="40" width="54" height="34" class="cx-ln" /><text x="16" y="61" class="cx-svg-ink">signal</text>
+              <rect x="78" y="40" width="54" height="34" class="cx-ln" /><text x="91" y="61" class="cx-svg-ink">gate</text>
+              <rect x="146" y="40" width="54" height="34" class="cx-ln" /><text x="152" y="61" class="cx-svg-ink">policy</text>
+              <rect x="214" y="40" width="54" height="34" class="cx-ln" /><text x="221" y="61" class="cx-svg-ink">ledger</text>
+              <rect x="282" y="40" width="50" height="34" class="cx-ln" style="stroke: var(--c); stroke-width: 2" /><text x="288" y="61" class="cx-svg-ink" style="fill: var(--c)">human</text>
+              <path d="M64 57 H76 M132 57 H144 M200 57 H212 M268 57 H280" class="cx-ln" marker-end="url(#cx-arT)" />
+              <path d="M105 74 V120 M173 74 V120 M241 74 V120" class="cx-ln-soft cx-hidden" />
+              <path d="M90 120 H256" class="cx-ln-soft" />
+              <text x="90" y="138" class="cx-svg-small">abstain · escalate · record uncertainty</text>
+              <path d="M10 176 H332" class="cx-ln-soft" />
+              <text x="10" y="196" class="cx-svg-ink">never: silently manufacture authority</text>
+              <text x="10" y="216" class="cx-svg-small">status lives in Stratum's fold, not in Temenos;</text>
+              <text x="10" y="230" class="cx-svg-small">Apatea audits the gate out of band.</text>
+            </svg>
+          )}
+        </div>
+        <div class="cx-detail__cap">
+          <h3>{d.title}</h3>
+          <p>{d.caption}</p>
+          <p class="cx-label"><a href={d.href} target="_blank" rel="noopener noreferrer">{d.source}</a></p>
+        </div>
+      </article>
+    );
+  })}
+</div>

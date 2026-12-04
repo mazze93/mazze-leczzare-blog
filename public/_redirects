@@ -9,8 +9,6 @@
 /blog/the_breakthrough_artifact/ /essays/the-breakthrough-artifact.html 301
 /blog/the_breakthrough_artifact  /essays/the-breakthrough-artifact.html 301
 
-# Short, citable address for the Cathedral drawing set (used on the CV and in cover letters).
-# A redirect, not a 200 rewrite: the page must be served from /artifacts/ to get ARTIFACT_CSP,
-# because its inline script is not in the default policy's hash allowlist.
-/cathedral/ /artifacts/cathedral.html 301
-/cathedral  /artifacts/cathedral.html 301
+# The Cathedral drawing set moved from a generated artifact to a site page (/cathedral/).
+# Old links (CV, cover letters, the first PR preview) keep working.
+/artifacts/cathedral.html /cathedral/ 301
