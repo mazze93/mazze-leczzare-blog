@@ -1,16 +1,16 @@
 {
-  "witnessedAt": "2026-10-22",
-  "generatedAt": 1792646883768,
-  "head": "2e93ff8697d95fd97edd56b8c496ecb1649ff4fc66799a110010d3e87a16cedb",
-  "length": 177,
+  "witnessedAt": "2026-12-06",
+  "generatedAt": 1796545819867,
+  "head": "6bece6a35d2c2890e8b34a129a6441b387f08ae969db56a31eef75f24f83e2f6",
+  "length": 266,
   "intact": true,
-  "audits": 10,
+  "audits": 18,
   "filedThroughGate": 0,
   "verdicts": {
-    "open": 3,
+    "open": 9,
+    "partially-held": 3,
     "did-not-hold": 2,
     "inconclusive": 2,
-    "class-closed": 2,
-    "partially-held": 1
+    "class-closed": 2
   }
 }
