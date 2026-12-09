@@ -73,3 +73,13 @@ which was ambiguous. 4b keeps §5–§12 stable, because CLAUDE.md cites §8, §
 The skill-copy citation changes to §13 in stage 2. The new `sections` check fails on a
 duplicate number or a citation of a section that doesn't exist.
 **Reverse.** Restore the headers from git.
+
+## 2026-12-08 · Audit fix E, second half (undocumented components): no change, on purpose
+
+**Why.** The Components section opens with "Read source for full detail — these are the
+non-obvious points". It already says it isn't exhaustive. The 12-08 audit item that
+asked to "add the components or mark the list non-exhaustive" was already satisfied, so
+the audit overreached here. Only the duplicated CarouselStrip bullet was real drift. It
+was merged so the first bullet's CI/`astro:page-load` text and the second bullet's
+per-deck theme text both survive. The structural checker deliberately doesn't require
+every component to be documented.
