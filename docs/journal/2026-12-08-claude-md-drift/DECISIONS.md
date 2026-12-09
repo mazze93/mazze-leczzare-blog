@@ -51,3 +51,25 @@ small. If #259/#260 land first, the only resolution needed is a rebase of this b
 which the detector re-verifies. If this burst lands first, two PRs from other sessions
 each need a hand-resolve. Those PRs aren't this session's to merge.
 **Reverse.** n/a. This is an ordering choice. The detector stays valid either way.
+
+## 2026-12-08 · mazze decided: sanction FieldFigure; drift PR waits for #259/#260
+
+The answers came at the Phase 0 gate. FieldFigure becomes the fifth sanctioned island.
+This branch is pushed as it goes, but the PR opens only once #259 and #260 are merged.
+
+## 2026-12-08 · Structural checks live in Python, not in the bash detector
+
+**Why.** These checks parse Markdown tables and TS imports. In bash/awk they would be
+untestable, and §10's awk extractor going silently blind is the example. As a stdlib-only
+Python module with `--self-test` fixtures, each check is proven to fail on its own drift
+case. §14 runs the self-test first and fails if the checker itself is broken. CI
+(ubuntu-latest) has python3.
+**Reverse.** Delete §14 and `scripts/ops/claude_md_structure.py`.
+
+## 2026-12-08 · Renumbered detector sections: Styles 4→4b, Skill copies 10→13
+
+**Why.** There were two §4s and two §10s. CLAUDE.md cites "§10" for the skill-copy check,
+which was ambiguous. 4b keeps §5–§12 stable, because CLAUDE.md cites §8, §9 and §12.
+The skill-copy citation changes to §13 in stage 2. The new `sections` check fails on a
+duplicate number or a citation of a section that doesn't exist.
+**Reverse.** Restore the headers from git.

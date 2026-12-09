@@ -166,7 +166,7 @@ done
 
 echo ""
 
-# ── 4. Styles ─────────────────────────────────────────────────────────────────
+# ── 4b. Styles ────────────────────────────────────────────────────────────────
 info "── Styles (src/styles/) ──"
 DOCUMENTED_STYLES=(
   "src/styles/global.css"
@@ -361,18 +361,21 @@ echo ""
 # A tier system nothing verifies is prose, not evidence; this makes it an
 # assertion.
 #
-# The list is derived from src/pages/work.astro on every run — the same file
-# the page renders from — so it cannot drift from what is published. Never
+# The list is derived from src/content/work/*.json on every run — the same
+# collection the page renders from — so it cannot drift from what is published.
+# (Until 2026-12-08 this read src/pages/work.astro; the entries moved to the
+# `work` collection and the extractor matched nothing for weeks while the run
+# still ended green. Zero live claims is now a failure, not a warning.) Never
 # maintain a second copy of it here: a checker that decides "aligned" by
 # different logic than the writer uses will eventually just lie.
 info "── /work \"Live\" tier claims resolve ──"
 
-WORK_PAGE="$REPO_ROOT/src/pages/work.astro"
+WORK_DIR="$REPO_ROOT/src/content/work"
 LIVE_TOTAL=0; LIVE_BAD=0; LIVE_UNREACHABLE=0; LIVE_EXT=0; LIVE_REFUSED=0
 LIVE_NOANSWER_LIST=(); LIVE_REFUSED_LIST=()
 
-if [[ ! -f "$WORK_PAGE" ]]; then
-  fail "src/pages/work.astro not found — cannot verify tier claims"
+if ! compgen -G "$WORK_DIR/*.json" >/dev/null; then
+  fail "no src/content/work/*.json — cannot verify tier claims"
 else
   # Ground truth for internal routes is the build output when it exists.
   # docs:check does not build (see .github/workflows/docs-integrity.yml), so
@@ -436,7 +439,7 @@ else
 
     if [[ "$href" == /* ]]; then
       if ! resolve_internal "$href"; then
-        fail "work.astro tier:'live' → $href (route does not exist — the page tells the reader to click it)"
+        fail "work/*.json tier:live → $href (route does not exist — the page tells the reader to click it)"
         LIVE_BAD=$((LIVE_BAD + 1))
       fi
     else
@@ -475,26 +478,24 @@ else
         LIVE_REFUSED=$((LIVE_REFUSED + 1))
         LIVE_REFUSED_LIST+=("$href (HTTP $code)")
       elif [[ "$code" =~ ^[45] ]]; then
-        fail "work.astro tier:'live' → $href (HTTP $code — claimed deployed and running)"
+        fail "work/*.json tier:live → $href (HTTP $code — claimed deployed and running)"
         LIVE_BAD=$((LIVE_BAD + 1))
       fi
     fi
-  done < <(awk '
-      /^  \{[[:space:]]*$/ { is_live=0; next }
-      /^[[:space:]]*tier:[[:space:]]*.live.,/ { is_live=1; next }
-      is_live && /[[:space:],]href:[[:space:]]*'"'"'/ {
-        line=$0
-        while (match(line, /[[:space:],]href:[[:space:]]*'"'"'[^'"'"']+'"'"'/)) {
-          seg=substr(line, RSTART, RLENGTH)
-          sub(/^.*href:[[:space:]]*'"'"'/, "", seg); sub(/'"'"'$/, "", seg)
-          print seg
-          line=substr(line, RSTART+RLENGTH)
-        }
-      }
-    ' "$WORK_PAGE")
+  done < <(python3 -I - "$WORK_DIR" <<'PY'
+import json, sys
+from pathlib import Path
+for f in sorted(Path(sys.argv[1]).glob("*.json")):
+    entry = json.loads(f.read_text(encoding="utf-8"))
+    if entry.get("tier") == "live":
+        for ev in entry.get("evidence", []):
+            if isinstance(ev, dict) and ev.get("href"):
+                print(ev["href"])
+PY
+)
 
   if [[ $LIVE_TOTAL -eq 0 ]]; then
-    warn "  ? no tier:'live' entries found in work.astro — extractor may have broken"
+    fail "no tier:live evidence links found in src/content/work/*.json — extractor broken or every entry downgraded"
   else
     if [[ $LIVE_UNREACHABLE -gt 0 ]]; then
       if [[ $LIVE_UNREACHABLE -eq $LIVE_EXT ]]; then
@@ -621,7 +622,7 @@ done < <(printf '%s\n' "$EDGE_OUT" | tail -n +2)
 
 echo ""
 
-# ── 10. Skill copies (this repo's copy vs the skills repo's source) ───────────
+# ── 13. Skill copies (this repo's copy vs the skills repo's source) ───────────
 # .claude/skills/run-mazze-leczzare-blog/ is a COPY of the skill published from
 # ~/Projects/skills/claude-code-skills. Two tracked copies in two repos is a
 # drift generator: on 2026-09-21 the published one had rotted into naming a
@@ -652,6 +653,33 @@ else
   elif [[ $SKILL_BAD -eq 0 ]]; then
     pass "$SKILL_PAIRS skill file(s) identical to the skills repo"
   fi
+fi
+
+echo ""
+
+# ── 14. Structural claims in CLAUDE.md match the code ─────────────────────────
+# Added 2026-12-08. Sections above check that documented files exist; this
+# checks that CLAUDE.md's structural claims are still true: collection count,
+# React islands vs client:* mounts, every src/pages route in the Routes table
+# with no URL in two rows, no duplicated component bullet, unique section
+# numbers here and real "§N" citations. Each case was drift an audit found by
+# hand (2026-11-25, 2026-12-08). Logic + fixture tests:
+# scripts/ops/claude_md_structure.py (run with --self-test).
+info "── Structural claims (scripts/ops/claude_md_structure.py) ──"
+if ! command -v python3 >/dev/null; then
+  fail "python3 not found — structural claims UNVERIFIED"
+elif ! python3 -I "$REPO_ROOT/scripts/ops/claude_md_structure.py" --self-test >/dev/null 2>&1; then
+  fail "claude_md_structure.py --self-test failed — the checker itself is broken"
+else
+  STRUCT_OUT="$(python3 -I "$REPO_ROOT/scripts/ops/claude_md_structure.py" "$REPO_ROOT" || true)"
+  STRUCT_N=0
+  while IFS= read -r line; do
+    case "$line" in
+      PASS*) STRUCT_N=$((STRUCT_N + 1)) ;;
+      FAIL*) fail "${line#FAIL }" ;;
+    esac
+  done <<< "$STRUCT_OUT"
+  pass "$STRUCT_N structural claim(s) hold"
 fi
 
 echo ""
