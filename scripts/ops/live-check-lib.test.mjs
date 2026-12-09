@@ -1,7 +1,7 @@
 // node --test scripts/ops/live-check-lib.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAGES, fontUrls, isAccess, pageProblems, routeProblems, stylesheetUrls } from "./live-check-lib.mjs";
+import { PAGES, fontUrls, isAccess, isChallenge, metaPolicies, pageProblems, routeProblems, scriptSources, stylesheetUrls } from "./live-check-lib.mjs";
 
 const headers = (h) => new Map(Object.entries(h));
 const CSP = { "content-security-policy": "default-src 'self'; script-src 'self'" };
@@ -10,11 +10,48 @@ test("a healthy page has no problems", () => {
   assert.deepEqual(pageProblems({ path: "/" }, { status: 200, headers: headers(CSP), html: "<p>ok</p>" }), []);
 });
 
-test("a missing CSP, a Rocket Loader rewrite and a non-200 are each reported", () => {
+test("a missing CSP and a non-200 are each reported", () => {
   assert.match(pageProblems({ path: "/" }, { status: 200, headers: headers({}), html: "" })[0], /Content-Security-Policy/);
-  const rewritten = '<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js"></script>';
-  assert.match(pageProblems({ path: "/" }, { status: 200, headers: headers(CSP), html: rewritten })[0], /Rocket Loader/);
   assert.match(pageProblems({ path: "/x/" }, { status: 404, headers: headers(CSP), html: "" })[0], /404/);
+});
+
+const LOADER = '<script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" defer></script>';
+const REWRITTEN_INLINE = '<script type="a7f97b65de317661749f8678-text/javascript">go()</script>';
+const meta = (policy) => `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
+
+test("Rocket Loader under the middleware CSP is harmless (the live site today)", () => {
+  const html = LOADER + REWRITTEN_INLINE;
+  assert.deepEqual(pageProblems({ path: "/" }, { status: 200, headers: headers(CSP), html }), []);
+});
+
+test("Rocket Loader breaks a page whose policy blocks 'self'", () => {
+  const strict = { "content-security-policy": "script-src 'sha256-abc='" };
+  assert.match(pageProblems({ path: "/" }, { status: 200, headers: headers(strict), html: LOADER })[0], /blocks 'self'/);
+  const html = meta("default-src 'none'; script-src 'unsafe-inline'") + LOADER;
+  assert.match(pageProblems({ path: "/a" }, { status: 200, headers: headers(CSP), html })[0], /blocks 'self'/);
+});
+
+test("a page with its own CSP must keep Rocket Loader off its inline scripts (#202)", () => {
+  const own = meta("default-src 'none'; script-src 'self' 'unsafe-inline'");
+  const broken = own + LOADER + REWRITTEN_INLINE;
+  assert.match(pageProblems({ path: "/a" }, { status: 200, headers: headers(CSP), html: broken })[0], /data-cfasync/);
+  // #203's fix, plus Cloudflare's own rewritten beacon, which is not the page's to mark.
+  const fixed = own + '<script data-cfasync="false">go()</script>' + LOADER +
+    '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" type="fc4560ef2b5fdc75f3b899e9-text/javascript"></script>';
+  assert.deepEqual(pageProblems({ path: "/a" }, { status: 200, headers: headers(CSP), html: fixed }), []);
+});
+
+test("script sources fall back from script-src to default-src to no restriction", () => {
+  assert.deepEqual(scriptSources("default-src 'none'; script-src 'self' x"), ["'self'", "x"]);
+  assert.deepEqual(scriptSources("default-src 'none'"), ["'none'"]);
+  assert.equal(scriptSources("img-src *"), null);
+  assert.equal(scriptSources(null), null);
+  assert.deepEqual(metaPolicies(`<meta content="a 'self'" http-equiv='Content-Security-Policy'><meta name="x" content="y">`), ["a 'self'"]);
+});
+
+test("a Cloudflare bot challenge is recognised, an ordinary 403 is not", () => {
+  assert.ok(isChallenge(headers({ "cf-mitigated": "challenge" })));
+  assert.ok(!isChallenge(headers({})));
 });
 
 test("only /login/ may be behind Access; anywhere else it is the lockout", () => {
