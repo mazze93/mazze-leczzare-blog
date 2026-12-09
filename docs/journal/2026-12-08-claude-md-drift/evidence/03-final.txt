@@ -1,0 +1,163 @@
+# stage 3 final — npm run docs:check (verify-docs-integrity + check-docs-drift) — 2026-12-09T04:55:09Z
+[docs-integrity] starting validation
+[docs-integrity] ℹ️ Ignored script-validation docs (historical artifacts):
+  - docs/operations/INSTRUCTION_CONFLICT_AUDIT.md
+  - docs/operations/memory/DECISION_LOG.md
+  - docs/operations/memory/SESSION_LOG.md
+  - docs/operations/memory/context-cache/latest.md
+[docs-integrity] ✅ Script refs validated in 56 docs; deployment terms validated in 5 docs.
+
+=== CLAUDE.md drift check ===
+
+── Pages (src/pages/) ──
+  ✓ src/pages/index.astro
+  ✓ src/pages/blog/index.astro
+  ✓ src/pages/blog/[...slug].astro
+  ✓ src/pages/contact.astro
+  ✓ src/pages/about.astro
+  ✓ src/pages/work.astro
+  ✓ src/pages/security.astro
+  ✓ src/pages/roadmap.astro
+  ✓ src/pages/login.astro
+  ✓ src/pages/admin/index.astro
+  ✓ src/pages/writing/index.astro
+  ✓ src/pages/studio.astro
+  ✓ src/pages/constellation.astro
+  ✓ src/pages/cipher-gothic.astro
+  ✓ src/pages/support.astro
+  ✓ src/pages/rss.xml.js
+  ✓ src/pages/nodes-manifest.json.ts
+  ✓ src/pages/witness/checkmate.json.ts
+  ✓ src/pages/work/research-program-operations.astro
+  ✓ src/pages/signal/index.astro
+  ✓ src/pages/tesserae/index.astro
+  ✓ src/pages/blog/artifacts.astro
+  ✓ src/pages/blog/dispatches.astro
+  ✓ src/pages/blog/field-notes.astro
+  ✓ public/essays/the-breakthrough-artifact.html
+  ✓ public/intentional-fragility/index.html
+  ✓ public/agelace/index.html
+  ✓ public/agelace/guide/index.html
+  ✓ public/theatre-of-dependencies/index.html
+  ✓ public/writing/what-i-can-stand-by/index.html
+  ✓ public/artifacts/tessera-claude-anchor.html
+  ✓ src/pages/project/[slug].astro
+  ✓ src/pages/signal/[...slug].astro
+  ✓ src/pages/tesserae/[...slug].astro
+  ? src/pages/404.astro — exists but not documented in CLAUDE.md
+  ? src/pages/feed.json.ts — exists but not documented in CLAUDE.md
+  ? src/pages/gay-wandering/index.astro — exists but not documented in CLAUDE.md
+  ? src/pages/hire/index.astro — exists but not documented in CLAUDE.md
+  ? src/pages/social/index.astro — exists but not documented in CLAUDE.md
+  ? src/pages/store.astro — exists but not documented in CLAUDE.md
+
+── Cloudflare Functions (functions/api/) ──
+  ✓ functions/api/contact.ts
+  ✓ functions/api/share-event.ts
+  ✓ functions/api/login.ts
+  ✓ functions/api/logout.ts
+  ✓ functions/api/ingest.ts
+
+── Layouts (src/layouts/) ──
+  ✓ src/layouts/BlogPost.astro
+  ✓ src/layouts/HomepageLayout.astro
+
+── Key components (src/components/) ──
+  ✓ src/components/BreathingHero.astro
+  ✓ src/components/AuthorCoda.astro
+  ✓ src/components/PostQuoteShare.tsx
+  ✓ src/components/ContactForm.tsx
+  ✓ src/components/ThemeToggle.tsx
+  ✓ src/components/Verse.astro
+  ✓ src/components/PullQuote.astro
+  ✓ src/components/Triptych.astro
+  ✓ src/components/Colophon.astro
+  ✓ src/components/CarouselStrip.astro
+  ✓ src/components/blog/PullQuote.astro
+  ✓ src/components/blog/MentorQuote.astro
+  ✓ src/components/blog/VerseBlock.astro
+  ✓ src/components/blog/ArtifactEmbed.astro
+  ✓ src/components/Compass.astro
+  ✓ src/components/CompassLink.astro
+  ✓ src/components/SectionBreak.astro
+  ✓ src/components/Seam.astro
+  ✓ src/components/TransmissionFeed.astro
+  ✓ src/components/constellation/AirlockStrip.astro
+  ✓ src/components/constellation/AstrolabeChrome.astro
+  ✓ src/components/constellation/ConstellationNodes.tsx
+
+── Styles (src/styles/) ──
+  ✓ src/styles/global.css
+  ✓ src/styles/homepage.css
+  ✓ src/styles/compass.css
+  ✓ src/styles/constellation-pages.css
+  ✓ src/styles/haven-ink.tokens.css
+
+── Site constants (src/consts.ts) ──
+  ✓ SITE_TITLE
+  ✓ SITE_DESCRIPTION
+  ✓ SITE_URL
+  ✓ SITE_AUTHOR
+  ✓ SITE_EMAIL
+  ✓ SITE_GITHUB_URL
+  ✓ SITE_TWITTER
+  ✓ SITE_REPO_URL
+  ✓ SITE_DEFAULT_OG_IMAGE
+  ✓ COMPASS_LABEL
+  ✓ TURNSTILE_SITE_KEY
+  ? SITE_AUTHOR_ORCID — exported from consts.ts but not documented in CLAUDE.md
+  ? CONTENT_LICENSE — exported from consts.ts but not documented in CLAUDE.md
+  ? GAY_WANDERING_CHECKOUT_URL — exported from consts.ts but not documented in CLAUDE.md
+  ? SITE_STORE_URL — exported from consts.ts but not documented in CLAUDE.md
+  ? STORE_ANNOUNCE_ENABLED — exported from consts.ts but not documented in CLAUDE.md
+
+── Ops scripts (scripts/ops/) ──
+  ✓ scripts/ops/update-context-cache.sh
+  ✓ scripts/ops/prune-context-cache.sh
+  ✓ scripts/ops/session-handoff.sh
+  ✓ scripts/ops/setup-hooks.sh
+  ✓ scripts/ops/verify-docs-integrity.sh
+  ✓ scripts/ops/verify-lockfile.sh
+  ✓ scripts/ops/check-docs-drift.sh
+  ? scripts/ops/fixflow_selftest.sh — exists but not documented in CLAUDE.md
+
+── Content schema (src/content.config.ts) ──
+  ✓ schema field: title
+  ✓ schema field: description
+  ✓ schema field: pubDate
+  ✓ schema field: updatedDate
+  ✓ schema field: heroImage
+  ✓ schema field: subtitle
+  ✓ schema field: category
+  ✓ schema field: author
+  ✓ schema field: tags
+  ✓ schema field: readingTime
+  ✓ schema field: heroImageOG
+  ✓ schema field: heroImageAlt
+  ✓ schema field: featured
+  ✓ schema field: slug
+  ✓ schema field: draft
+
+── Static asset references (public/**.html → fonts) ──
+  ✓ 83 font reference(s) resolve
+
+── Third-party font requests (CSP compliance) ──
+  ✓ no CSP-blocked font requests outside /artifacts/
+
+── /work "Live" tier claims resolve ──
+  ✓ 25 "Live" claim(s) resolve — internal via source (dist/ absent — run a build for ground truth)
+
+── public/**.html pages are all in astro.config.mjs customPages ──
+  ✓ 17 public/**.html page(s) present in customPages
+
+── Standalone pages with their own CSP survive edge rewrites ──
+  ✓ 1 page(s) with their own CSP are edge-rewrite safe
+
+── Skill copies vs their source repo ──
+  ✓ 2 skill file(s) identical to the skills repo
+
+── Structural claims (scripts/ops/claude_md_structure.py) ──
+  ✓ 56 structural claim(s) hold
+
+=== All documented items verified — no drift detected ===
+exit=0

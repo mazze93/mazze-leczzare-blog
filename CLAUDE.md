@@ -299,7 +299,8 @@ Read source for full detail — these are the non-obvious points:
 - **`PostQuoteShare.tsx`** — paragraph-level quote sharing. Imperative DOM; assigns `data-quote-share-id` to `.prose > p`, injects share buttons, telemetries to `/api/share-event` via `sendBeacon`.
 - **`ContactForm.tsx`** — honeypot field (`company`), timing check (`startedAt`), explicit-render Cloudflare Turnstile widget (`TURNSTILE_SITE_KEY`), submits JSON to `POST /api/contact`.
 - **`ThemeToggle.tsx`** — reads/writes `localStorage['theme-preference']` and `document.documentElement.dataset.theme`.
-- **`constellation/ConstellationNodes.tsx`** — mounted `client:load` inside `BreathingHero.astro` (the homepage hero). Renders live project nodes using `decay.ts`/`layout.ts` math; the one React island that isn't a form/toggle — see Key Constraints.
+- **`constellation/ConstellationNodes.tsx`** — mounted `client:load` inside `BreathingHero.astro` (the homepage hero). Renders live project nodes using `decay.ts`/`layout.ts` math; one of two React islands that aren't a form or toggle (the other is `FieldFigure`) — see Key Constraints.
+- **`work/FieldFigure.tsx`** — mounted `client:visible` on `/work`: the masthead field-line plate (rings around an axis, field lines bending away from it). In the source HTML it was near-invisible wallpaper; as an island it draws itself in, breathes, and leans toward the pointer — that motion is what earns the hydration (`3d7385e`, 2026-08-02; sanctioned by mazze 2026-12-08). A static plate would not need React.
 
 **MDX prose components** (`src/components/` top-level — import with relative path in MDX):
 - **`Verse.astro`** — styled poetry/verse block.
@@ -672,7 +673,7 @@ turnstile-script-url` allowlist and recheck every page, not only `/contact/`.
 ## Key Constraints
 
 - **Static output only** — `astro.config.mjs` sets `output: "static"`. No SSR. All dynamic behaviour goes through Cloudflare Functions.
-- **Astro islands discipline** — React is used for `ThemeToggle`, `ContactForm`, `PostQuoteShare`, and `ConstellationNodes` (homepage hero) only. Do not add React for non-interactive rendering.
+- **Astro islands discipline** — React is used for `ThemeToggle`, `ContactForm`, `PostQuoteShare`, `ConstellationNodes` (homepage hero) and `FieldFigure` (`/work` masthead plate) only. Do not add React for non-interactive rendering. A new island needs its reason in the Interactive islands list and its name here, in the same commit — `check-docs-drift.sh` §14 fails otherwise.
 - **No Tailwind** — config and dependency both retired 2026-08-03. Style with CSS custom properties; `global.css` owns the reset.
 - **Two font systems, deliberately** — the Astro site gets fonts from `@fontsource` (Vite-resolved, hashed into `dist/_astro/`). The standalone HTML pages under `public/` get them from `/fonts/*.woff2` or their own local `fonts/` subdirectory, because nothing processes them. Don't "unify" these; check which side of the line a file is on first. `check-docs-drift.sh` §8 resolves every reference and fails on a miss.
 - **CDN fonts only under `/artifacts/`** — `_middleware.ts` grants `ARTIFACT_CSP` (which allows `fonts.googleapis.com`/`gstatic.com`) to `/artifacts/*` alone. A `<link>` to Google Fonts on any other path is CSP-blocked at runtime with no build error — the page just silently renders in fallback typefaces. Self-host instead. Enforced by `check-docs-drift.sh` §9.
