@@ -1,0 +1,53 @@
+# DECISIONS — CLAUDE.md drift burst
+
+Append-only. `date · decision · why · how to reverse`.
+
+## 2026-12-08 · Load-bearing assumption: nobody has fixed this drift yet
+
+**Assumption.** No branch or open PR already fixes the collections, islands, route or
+CarouselStrip drift, and none already repoints detector §10.
+**Checked.** Two open PRs touch `CLAUDE.md`: #260 `claude/ci-qol-1796400441` and #259
+`claude/project-thread-2kmgjb`. Their diffs add `/cathedral`, the cathedral scripts,
+CI rows, and Header/Footer rewrites. Neither touches the collections, islands, the
+duplicate route row, CarouselStrip, or §10. Twelve other remote branches differ from main
+on CLAUDE.md, but all of them are from 2026-11-29 or earlier, and the drift is still
+present on `origin/main` @ `30acd82`. **The assumption holds.** Expect a textual
+rebase against #259/#260 in the Routes table.
+
+## 2026-12-08 · Work in a fresh worktree off origin/main, not in the registered clone
+
+**Why.** The registered clone has `journal/apex-navigation-plan` checked out, and that
+branch isn't merged. Editing there would tangle this burst with the apex plan.
+**Reverse.** `git worktree remove` the path in PLAN.md and delete the branch.
+
+## 2026-12-08 · The intent row goes in the container's INTENTS.md, not the blog's
+
+**Why.** `docs/journal/INTENTS.md` exists only on the unmerged apex branch. Creating it on
+main here would cause an add/add conflict when apex lands. The container's
+`~/Projects/docs/journal/INTENTS.md` exists, and `ws abandoned` reads it.
+**Reverse.** Move the row once apex merges.
+
+## 2026-12-08 · Detector first: every finding becomes a failing check before it is fixed
+
+**Why.** The 11-25 audit flagged this drift, and nothing landed in 13 days. A finding in a
+report decays. A failing check in `docs:check` (which CI runs) does not. The red run is
+also the evidence that each check actually detects its case.
+**Reverse.** Delete §13–§16 and restore §10 from git.
+
+## 2026-12-08 · Recommendation on C: sanction FieldFigure as the fifth island
+
+**Evidence.** `3d7385e` (2026-08-02) was "hydrate the masthead field-line plate as a React
+island". Its doc comment states why it needs hydration: it draws itself in, breathes, and
+leans toward the pointer. It was a deliberate design decision, and the docs didn't keep
+up. It is not a rule violation. **Pending mazze's decision.**
+
+## 2026-12-08 · Merge order against #259/#260: land this burst after them (pending mazze)
+
+**Why.** Both PRs edit the Routes table (`/cathedral` row) and rewrite the Header/Footer
+bullets. This burst touches only the `/work/research-program-operations` and `/admin`
+rows, the collections section, the islands lines and the CarouselStrip bullets, so it
+doesn't touch Header/Footer at all. The overlap is textual, in the Routes table, and
+small. If #259/#260 land first, the only resolution needed is a rebase of this branch,
+which the detector re-verifies. If this burst lands first, two PRs from other sessions
+each need a hand-resolve. Those PRs aren't this session's to merge.
+**Reverse.** n/a. This is an ordering choice. The detector stays valid either way.
