@@ -9,13 +9,19 @@
 // requests only, no credentials. Exits 1 and prints every problem when any
 // check fails, so one red run shows the whole picture.
 
-import { PAGES, SITE, fontUrls, isChallenge, pageProblems, routeProblems, stylesheetUrls } from "./live-check-lib.mjs";
+import { PAGES, PAGES_ALIAS, SITE, fontUrls, isChallenge, pageProblems, routeProblems, stylesheetUrls } from "./live-check-lib.mjs";
 
-const base = (process.argv[2] ?? SITE).replace(/\/$/, "");
-const origin = new URL(base).origin;
-// The Access rule on /login/ exists on the production hostname only, so a
-// preview run skips that one expectation instead of reporting it as broken.
-const pages = base === SITE ? PAGES : PAGES.filter((p) => p.expect !== "access");
+// Mutable on purpose: target() switches all three when the run falls back to
+// the Pages alias (see main()).
+let base, origin, pages;
+/** Point the run at a site. The Access rule on /login/ exists on the production
+ *  hostname only, so any other site skips that one expectation. */
+function target(url) {
+  base = url.replace(/\/$/, "");
+  origin = new URL(base).origin;
+  pages = base === SITE ? PAGES : PAGES.filter((p) => p.expect !== "access");
+}
+target(process.argv[2] ?? SITE);
 const HEADERS = { "User-Agent": "mazzeleczzare-live-check (+https://github.com/mazze93/mazze-leczzare-blog)" };
 
 /** fetch with three tries and exponential backoff; a deploy can take a moment to reach every edge. */
@@ -69,7 +75,8 @@ async function checkPage(page) {
   return { problems, fonts: html ? await fontsOf(html, res.url || url) : [] };
 }
 
-async function main() {
+/** Check every route and font on the current target. */
+async function sweep() {
   const problems = [];
   const skipped = [];
   const fonts = new Set();
@@ -79,6 +86,7 @@ async function main() {
     if (result.skipped) skipped.push(result.skipped);
     for (const f of result.fonts) fonts.add(f);
   }
+  const routesSkipped = skipped.length;
   // GET, not HEAD: Cloudflare Fonts answers HEAD on /cf-fonts/ with 404 while
   // serving the same file to GET. The body is discarded unread.
   for (const font of fonts) {
@@ -87,15 +95,29 @@ async function main() {
     if (isChallenge(res.headers)) skipped.push(`font ${new URL(font).pathname} was not checked: bot challenge`);
     else if (res.status !== 200) problems.push(`font ${new URL(font).pathname} answered ${res.status}`);
   }
+  return { problems, skipped, routesSkipped, fonts: fonts.size };
+}
 
-  // A challenge proves nothing either way: say so, as a warning in the run.
-  const warn = process.env.GITHUB_ACTIONS ? "::warning::" : "! ";
-  for (const s of skipped) console.log(`${warn}${s}`);
-  if (skipped.length === pages.length) problems.push("every route was challenged, so nothing on the live site was checked");
+async function main() {
+  const warn = (msg) => console.log(`${process.env.GITHUB_ACTIONS ? "::warning::" : "! "}${msg}`);
+  let run = await sweep();
+
+  // Bot Fight Mode can challenge every request from a CI runner's data-centre
+  // address. Production then proves nothing, so check the same deployment on
+  // its Pages alias, which the zone's bot rules do not cover. That alias also
+  // skips the zone's edge rewrites and Access, so say plainly what went unchecked.
+  if (run.routesSkipped === pages.length && base === SITE) {
+    warn(`every route on ${SITE} was answered with a bot challenge; checking ${PAGES_ALIAS} instead. Rocket Loader, Cloudflare Fonts and the Access rule on /login/ were not checked`);
+    target(PAGES_ALIAS);
+    run = await sweep();
+  }
+
+  const { problems, skipped } = run;
+  for (const s of skipped) warn(s);
+  if (run.routesSkipped === pages.length) problems.push("every route was challenged, so nothing on the live site was checked");
 
   if (!problems.length) {
-    const checked = pages.length - skipped.filter((s) => !s.startsWith("font ")).length;
-    console.log(`live-check: ${base} — ${checked} of ${pages.length} routes and ${fonts.size} fonts healthy`);
+    console.log(`live-check: ${base} — ${pages.length - run.routesSkipped} of ${pages.length} routes and ${run.fonts} fonts healthy`);
     return;
   }
   for (const p of problems) console.error(`✗ ${p}`);

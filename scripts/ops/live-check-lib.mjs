@@ -16,6 +16,8 @@
 //   · a font that 404s — the page renders silently in fallback type.
 
 export const SITE = "https://mazzeleczzare.com";
+/** The same production deployment on Pages' own hostname: outside the zone's bot rules. */
+export const PAGES_ALIAS = "https://mazzeleczzare.pages.dev";
 
 /**
  * Pages to check, and what each must do. `expect: "page"` must end in a 200
