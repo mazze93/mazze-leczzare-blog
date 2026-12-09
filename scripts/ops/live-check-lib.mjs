@@ -7,10 +7,17 @@
 //   · a page answered by Cloudflare Access instead of the site — the fleet
 //     lockout CLAUDE.md warns about (only /login/ is meant to be behind Access);
 //   · a missing Content-Security-Policy — the middleware did not run;
-//   · Rocket Loader rewriting inline scripts — #202/#203 shipped a static shell;
+//   · Rocket Loader breaking a page's scripts — #202/#203 shipped a static shell.
+//     Rocket Loader itself is on for the zone and harmless under the middleware
+//     CSP (its loader is same-origin, and the hashes still match what it runs);
+//     it breaks a page only when a policy blocks 'self' or a page with its own
+//     <meta> CSP lets inline scripts be rewritten (CLAUDE.md, "Cloudflare
+//     rewrites pages at the edge");
 //   · a font that 404s — the page renders silently in fallback type.
 
 export const SITE = "https://mazzeleczzare.com";
+/** The same production deployment on Pages' own hostname: outside the zone's bot rules. */
+export const PAGES_ALIAS = "https://mazzeleczzare.pages.dev";
 
 /**
  * Pages to check, and what each must do. `expect: "page"` must end in a 200
@@ -88,8 +95,70 @@ export function pageProblems(page, res) {
   }
   const csp = header("content-security-policy");
   if (!csp || !/script-src/.test(csp)) problems.push(`${page.path} has no Content-Security-Policy (did the middleware run?)`);
-  if (/rocket-loader/i.test(res.html)) problems.push(`${page.path} was rewritten by Rocket Loader (inline scripts will not run)`);
+  if (/rocket-loader/i.test(res.html)) problems.push(...rocketLoaderProblems(page, csp, res.html));
   return problems;
+}
+
+/**
+ * The sources a policy allows scripts from: script-src, else default-src, else
+ * null (no restriction).
+ * @param {string|null} policy
+ * @returns {string[]|null}
+ */
+export function scriptSources(policy) {
+  if (!policy) return null;
+  const directive = (name) => policy.match(new RegExp(`(?:^|;)\\s*${name}\\s+([^;]*)`, "i"))?.[1];
+  const value = directive("script-src") ?? directive("default-src");
+  return value == null ? null : value.trim().split(/\s+/);
+}
+
+/** Policies a page sets for itself with <meta http-equiv="Content-Security-Policy">. */
+export function metaPolicies(html) {
+  const out = [];
+  for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+    if (!/http-equiv\s*=\s*["']?content-security-policy/i.test(tag)) continue;
+    const content = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (content) out.push(content[1] ?? content[2]);
+  }
+  return out;
+}
+
+/**
+ * Ways Rocket Loader breaks a page it has rewritten. Empty means it is harmless
+ * there. Rewritten scripts carry a type like "a7f97b65…-text/javascript".
+ * @param {{path: string}} page
+ * @param {string|null} headerPolicy  the Content-Security-Policy header
+ * @param {string} html
+ */
+export function rocketLoaderProblems(page, headerPolicy, html) {
+  const problems = [];
+  const blocksSelf = (policy) => {
+    const sources = scriptSources(policy);
+    return sources !== null && !sources.includes("'self'");
+  };
+  const metas = metaPolicies(html);
+  if ([headerPolicy, ...metas].some(blocksSelf)) {
+    problems.push(`${page.path} is rewritten by Rocket Loader, but its CSP blocks 'self', so the loader and every rewritten script are blocked`);
+  }
+  // Inline scripts only: Cloudflare's own injected <script src> tags (the Web
+  // Analytics beacon) get rewritten too, and are not the page's to mark.
+  const rewrittenInline = (html.match(/<script\b[^>]*>/gi) ?? []).some(
+    (tag) => /\btype\s*=\s*["']?[0-9a-f]{8,}-/i.test(tag) && !/\bsrc\s*=/i.test(tag),
+  );
+  if (metas.length && rewrittenInline) {
+    problems.push(`${page.path} sets its own CSP and Rocket Loader rewrote its inline scripts (add data-cfasync="false" to each)`);
+  }
+  return problems;
+}
+
+/**
+ * Whether Cloudflare answered with a bot challenge instead of the site. Bot
+ * Fight Mode challenges some requests from CI runners' data-centre addresses;
+ * that says nothing about the site, so the check reports it as not checked.
+ * @param {Headers|Map<string,string>} headers
+ */
+export function isChallenge(headers) {
+  return /challenge/i.test(headers.get("cf-mitigated") ?? "");
 }
 
 /**

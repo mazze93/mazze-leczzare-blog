@@ -27,10 +27,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: live-check
-  cancel-in-progress: true
-
 jobs:
   live:
     name: Production answers as built
@@ -41,6 +37,12 @@ jobs:
       (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
        github.event.check_run.conclusion == 'success' &&
        github.event.check_run.check_suite.head_branch == 'main')
+    # Concurrency on the job, not the workflow: every check_run in the repo
+    # starts this workflow, and at workflow level those skipped runs cancelled
+    # the one real check in progress.
+    concurrency:
+      group: live-check
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
