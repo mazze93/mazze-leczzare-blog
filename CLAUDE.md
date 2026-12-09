@@ -35,6 +35,9 @@ npm run csp:hashes # after a build: rewrite the script-lock allowlist when an in
 npm run test       # vitest run — unit tests for src/**/*.test.ts
 npm run test:watch # vitest watch mode
 npm run docs:check # Validate doc command references and deployment terminology
+npm run test:ops   # node:test suites under scripts/ (cathedral generator, link check, live check)
+npm run links:check # after a build: every internal href/src/srcset in dist/ resolves (CI runs it)
+npm run live:check # smoke-check production (or pass a preview URL) — see Live check below
 ```
 
 Run a single test file or case with vitest directly, e.g.
@@ -572,6 +575,8 @@ serves `Accept: text/markdown` content-negotiation for any HTML page.
 | `extend-portrait.py`     | Regenerates `src/assets/images/about/mazze-portrait-wide.jpg` (the /about 2:1 hero) from `public/mazze-headshot.jpg` by extending the photo's own backdrop — run it if the headshot changes |
 | `login_check.py` | Asserts `/login/` never sends the password in a URL, on every way of arriving (full load, second ClientRouter swap, Back, JS off) — the form once fell back to a native GET. Needs `npm run preview`; runs in `ci.yml` |
 | `logout_check.py` | Clicks `/admin/` Sign out after a full load, a second ClientRouter swap and Back, and checks it POSTs `/api/logout` then leaves; a failed logout must stay put and say so. `/api/logout` is stubbed in the browser. Needs `npm run preview`; runs in `ci.yml` |
+| `check-links.mjs` | After a build: resolves every href/src/srcset in every `dist/**/*.html` against its page and fails on any internal target that no file and no `_redirects` rule answers. Outbound links are out of scope (that is `verify-work-evidence.mjs`'s job). Pure logic in `links-lib.mjs`. Runs in `ci.yml` |
+| `live-check.mjs` | Smoke-checks the deployed site (default production; pass a preview URL to check that instead, which skips the production-only `/login/` Access expectation). Rules and page list in `live-check-lib.mjs`, each naming the incident it guards. Runs from `live-check.yml` after every production deploy |
 | `fixflow.py` | One fix, start to PR: `start <branch>` (worktree off origin/main), `prove <branch> CHECK… --expect REGEX…` (builds and previews the branch and a baseline, both stamped, rebuilt only when source changes; passes only if each check passes on the branch and fails on the base **with the expected symptom** — a crash, a tool failure or a different failure is never proof), `ship <branch> --message FILE` (check + docs:check, trailer order enforced, commit, push without force, writes a PR body with the proof table), `done <branch>` (once its changes are on origin/main: stops the preview and pins the commits with an `archive/<branch>` tag pushed to origin; never deletes the worktree or branch). Never merges, never deletes. Semver in `__version__`; contract, tests and changelog in `scripts/ops/FIXFLOW.md`. Contract test: `fixflow_selftest.sh` replays #247 |
 
 `scripts/bootstrap-dev-toolbelt.sh` — one-time developer environment bootstrap (separate from ops).
@@ -600,7 +605,10 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `scripts/ops/logout_check.py` + `npm audit --audit-level=high` |
+| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run test:ops` + `npm run check` + `npm run links:check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `scripts/ops/logout_check.py` + `npm audit --audit-level=high` |
+| `live-check.yml` | Cloudflare Pages' check run succeeding on `main` (`check_run`) + manual (optional preview URL) | Runs `scripts/ops/live-check.mjs` against production: key pages answer 200 from the site (not Access), carry a CSP, are not rewritten by Rocket Loader, and every font they load resolves; `/login/` must still redirect to Access; `/artifacts/cathedral.html` must still 301. Read-only |
+| `actionlint.yml` | push / PR touching `.github/workflows/**` | actionlint (pinned, built with `go install`) plus shellcheck over every `run:` block |
+| `semgrep.yml` | PR + daily + manual | `semgrep ci` (needs the `SEMGREP_APP_TOKEN` secret). GitHub-hosted since 2026-12-04: it asked for a `self-hosted` runner that was never online, so every PR showed it queued |
 | `codeql.yml` | push / PR / schedule | CodeQL static analysis |
 | `dependency-review.yml` | PR | Flags new vulnerable dependencies |
 | `docs-integrity.yml` | push / PR | Runs `npm run docs:check` |
