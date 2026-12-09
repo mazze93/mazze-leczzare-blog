@@ -1,0 +1,129 @@
+---
+// Elevation.astro — sheet A-101: the three buildings, laid one brick per merged change.
+//
+// Geometry comes from src/utils/cathedral/elevation.ts; this file only draws it.
+// Every brick carries its change as data-* attributes, read by
+// src/scripts/cathedral/elevation.ts for the tooltip, the detail card and the
+// scrubber. Without JavaScript the drawing is complete and the bricks still
+// carry <title>-free data; the brick schedule (BrickLedger.astro) is the text
+// equivalent, which is why the brick group is aria-hidden.
+//
+// Accessibility note carried from /constellation (blog: "The Constellation
+// Didn't Work the First Four Times"): role="img" prunes every child from the
+// accessibility tree, and this drawing holds real links (the detail bubbles).
+// So the svg is role="group" with a title and description, not role="img".
+//
+// Load stagger: each brick gets --n (its date-order index), and the CSS lays
+// them in that order once, on arrival. The only page-load animation on the page.
+import { BRICK_H, BRICK_W, ELEV_H, ELEV_W, GROUND, PITCH_Y, type Tower } from "../../utils/cathedral/elevation";
+import { brickUrl, formatDate, kindOf, refLabel } from "../../utils/cathedral/bricks";
+import type { Snapshot } from "../../utils/cathedral/types";
+
+interface Props {
+  towers: Tower[];
+  snap: Snapshot;
+}
+
+const { towers, snap } = Astro.props;
+const lastIndex = snap.bricks.length - 1;
+---
+
+<figure class="cx-elev" data-last={lastIndex}>
+  <svg
+    class="cx-elev__svg"
+    id="cx-elev-svg"
+    viewBox={`0 0 ${ELEV_W} ${ELEV_H}`}
+    role="group"
+    aria-labelledby="cx-elev-t cx-elev-d"
+  >
+    <title id="cx-elev-t">Elevation: Temenos, Stratum and Stele, laid one brick per merged change</title>
+    <desc id="cx-elev-d">
+      {towers.map((t) => `${t.name}, the ${t.role}: ${t.bricks.length} bricks in ${t.courses} courses, ${t.wet.length} open. `).join("")}
+      Sheet L-501 lists every brick as text.
+    </desc>
+    <defs>
+      <pattern id="cx-earth" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" class="cx-ln-soft" />
+      </pattern>
+    </defs>
+
+    <!-- ground line and earth hatch -->
+    <rect x="30" y={GROUND + 4} width={ELEV_W - 60} height="12" fill="url(#cx-earth)" aria-hidden="true" />
+    <line x1="30" x2={ELEV_W - 30} y1={GROUND + 4} y2={GROUND + 4} class="cx-ln" stroke-width="1.6" />
+    <text x={ELEV_W - 30} y={GROUND - 2} text-anchor="end" class="cx-svg-small">GL ±0</text>
+
+    {towers.map((t) => (
+      <g class="cx-tower" data-repo={t.repo} style={`--c: var(--cx-${t.repo})`}>
+        <!-- wall outline: the full course height -->
+        <rect x={t.x - 3} y={t.top - 3} width={t.width + 6} height={t.courses * PITCH_Y + 6} class="cx-ln-soft" />
+        <!-- roof or spire: unbuilt, so hidden line -->
+        <path d={t.roof.path} class="cx-ln cx-hidden" style="stroke: var(--c)" />
+        {t.roof.caption && (
+          <text x={t.mid} y={t.roof.apexY - 12} text-anchor="middle" class="cx-svg-small cx-roof-cap">{t.roof.caption}</text>
+        )}
+
+        <g class="cx-bricks" aria-hidden="true">
+          {t.bricks.map((b) => (
+            <rect
+              class={`cx-brick t-${b.tone}`}
+              x={b.x}
+              y={b.y}
+              width={BRICK_W}
+              height={BRICK_H}
+              style={`--n:${b.i}`}
+              data-i={b.i}
+              data-date={b.brick.date}
+              data-day={formatDate(b.brick.date)}
+              data-title={b.brick.title}
+              data-repo={t.name}
+              data-role={t.role}
+              data-ref={refLabel(snap, b.brick)}
+              data-kind={kindOf(b.brick.kind).label}
+              data-course={b.course}
+              data-url={brickUrl(snap, b.brick)}
+              data-unit={snap.units[t.repo]}
+            />
+          ))}
+          {t.wet.map((w) => (
+            <rect class="cx-wet" x={w.x} y={w.y} width={BRICK_W} height={BRICK_H}>
+              <title>{`Open PR #${w.brick.ref}: ${w.brick.title}`}</title>
+            </rect>
+          ))}
+        </g>
+
+        <!-- level marks: tagged releases -->
+        {t.levels.map((l) => (
+          <g class="cx-level">
+            <line x1={t.x - 46} x2={t.x - 4} y1={l.y} y2={l.y} class="cx-ln-soft" />
+            <path d={`M${t.x - 46} ${l.y} l5 -7 h-10 Z`} />
+            <text x={t.x - 54} y={l.labelY} text-anchor="end">{l.tag}</text>
+          </g>
+        ))}
+
+        <!-- height dimension -->
+        <path d={`M${t.dimX - 5} ${GROUND} h10 M${t.dimX - 5} ${t.top} h10 M${t.dimX} ${GROUND} V${t.top}`} class="cx-ln-soft" />
+        <text
+          x={t.dimX + 6}
+          y={(GROUND + t.top) / 2}
+          transform={`rotate(-90 ${t.dimX + 6} ${(GROUND + t.top) / 2})`}
+          text-anchor="middle"
+          class="cx-svg-small"
+        >{`${t.bricks.length} bricks · ${t.courses} courses`}</text>
+
+        <!-- detail callout: a real link to sheet A-301 -->
+        {t.detail && (
+          <a href={`#detail-${t.detail.id}`} class="cx-bubble-link" aria-label={`Detail ${t.detail.id}, sheet A-301: ${t.detail.title}`}>
+            <line x1={t.dimX + 12} y1={t.top + 50} x2={t.detail.x - 12} y2={t.detail.y + 4} class="cx-ln-soft" />
+            <circle cx={t.detail.x} cy={t.detail.y} r="14" class="cx-ln cx-bubble" />
+            <line x1={t.detail.x - 14} x2={t.detail.x + 14} y1={t.detail.y} y2={t.detail.y} class="cx-ln" />
+            <text x={t.detail.x} y={t.detail.y - 3} text-anchor="middle" class="cx-svg-ink">{t.detail.id}</text>
+            <text x={t.detail.x} y={t.detail.y + 10} text-anchor="middle" class="cx-svg-tiny">A-301</text>
+          </a>
+        )}
+
+        <text x={t.mid} y={GROUND + 38} text-anchor="middle" class="cx-tower-name">{t.name}</text>
+        <text x={t.mid} y={GROUND + 55} text-anchor="middle" class="cx-svg-small">{`${t.role.toUpperCase()} · ${t.version}`}</text>
+      </g>
+    ))}
+  </svg>
+</figure>

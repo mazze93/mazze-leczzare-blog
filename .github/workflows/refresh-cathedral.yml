@@ -1,0 +1,79 @@
+name: Refresh the cathedral
+
+# Keeps /cathedral/ current with the work it draws. Reads public GitHub data
+# for stele, stratum and temenos (scripts/cathedral/build.mjs), checks the
+# site still builds, and commits src/data/cathedral/bricks.json to main. That push is what deploys the redrawn page through Cloudflare Pages.
+#
+# It runs only when someone starts it: Actions tab → "Refresh the cathedral"
+# → Run workflow (or `gh workflow run refresh-cathedral.yml`). There is no
+# schedule on purpose; the page is redrawn when you decide the work is worth
+# showing. A run always redraws, so the "issued" date moves even when no new
+# brick was laid.
+#
+# The default GITHUB_TOKEN reads the three public repos and pushes the commit.
+# No other secret is needed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-cathedral
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Redraw from GitHub and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Pinned to full commit SHAs, as in ci.yml: a tag can be repointed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Read the three repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/cathedral/build.mjs
+
+      # The page parses this file at build time. Prove the whole site still
+      # builds and the cathedral's tests pass before anything reaches main.
+      - name: Validate the snapshot
+        run: |
+          npm ci --ignore-scripts
+          node --test scripts/cathedral/lib.test.mjs
+          npx vitest run src/utils/cathedral/cathedral.test.ts
+          npm run check
+
+      - name: Commit and deploy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/cathedral/bricks.json
+          if git diff --cached --quiet; then
+            echo "Already drawn today with nothing new. Nothing to commit."
+            exit 0
+          fi
+          bricks=$(node -p "require('./src/data/cathedral/bricks.json').bricks.length")
+          wet=$(node -p "require('./src/data/cathedral/bricks.json').wet.length")
+          git commit -q -F - <<EOF
+          chore(cathedral): redraw at ${bricks} bricks, ${wet} still wet
+
+          Redrawn by hand from .github/workflows/refresh-cathedral.yml.
+
+          Signed-off-by: Mazze LeCzzare Frazer <mazze@mazzeleczzare.com>
+          EOF
+          # main may have moved while this ran. Rebase once onto it and retry;
+          # a second failure is a real conflict and should fail loudly.
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
