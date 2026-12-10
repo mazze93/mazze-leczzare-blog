@@ -1,6 +1,6 @@
 # CHECKPOINT — CLAUDE.md drift burst
 
-**Last updated:** 2026-12-08 (stage 3 done; stage 4 waiting on #259/#260)
+**Last updated:** 2026-12-08 (2026-12-10, stage 4: rebased, PR open)
 **Branch:** `docs/claude-md-drift-2026-12-08` off `origin/main` @ `30acd82`
 **Worktree:** `~/Projects/tools/worktrees/mazze-leczzare-blog-docs-claude-md-drift`
 
@@ -8,7 +8,7 @@
 - [x] 1. Detector red: §14 structural (`claude_md_structure.py`, 11 fixture tests) + §10 → JSON (0 → 25 live claims verified) + renumber 4b/13; `evidence/01-red.txt` fails on exactly the audit's 8 findings
 - [x] 2. Docs green: B, D, E + §13 citation; `evidence/02-green.txt` — only the 2 FieldFigure (C) checks red
 - [x] 3. C applied (FieldFigure sanctioned); `npm run docs:check` exit 0 → `evidence/03-final.txt`
-- [ ] 4. **Blocked (by design):** opens after #259 and #260 merge. PR → CI → merge; set the INTENTS outcome
+- [~] 4. #259/#260 merged 2026-12-09; clean rebase onto `02c6b58`; self-test, docs:check, check, 336/336 tests all exit 0 → `evidence/04-rebased.txt`. PR → CI → merge pending
 
 ## To resume (stage 4, a mechanical handoff any model or mazze can run)
 
