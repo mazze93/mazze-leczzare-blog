@@ -25,6 +25,14 @@ on:
       - "src/consts.ts"
       - "src/content.config.ts"
       - "functions/**"
+      # The structural checker (claude_md_structure.py) and the /work live-link
+      # check read these too. Without them a PR adding a React island or a
+      # tier:live claim skipped the check, and the next unrelated PR went red.
+      - "scripts/ops/claude_md_structure.py"
+      - "src/**/*.astro"
+      - "src/**/*.tsx"
+      - "src/**/*.jsx"
+      - "src/content/work/**"
   push:
     branches: [main]
     paths:
@@ -50,6 +58,14 @@ on:
       - "src/consts.ts"
       - "src/content.config.ts"
       - "functions/**"
+      # The structural checker (claude_md_structure.py) and the /work live-link
+      # check read these too. Without them a PR adding a React island or a
+      # tier:live claim skipped the check, and the next unrelated PR went red.
+      - "scripts/ops/claude_md_structure.py"
+      - "src/**/*.astro"
+      - "src/**/*.tsx"
+      - "src/**/*.jsx"
+      - "src/content/work/**"
 
 permissions:
   contents: read

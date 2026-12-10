@@ -83,3 +83,8 @@ the audit overreached here. Only the duplicated CarouselStrip bullet was real dr
 was merged so the first bullet's CI/`astro:page-load` text and the second bullet's
 per-deck theme text both survive. The structural checker deliberately doesn't require
 every component to be documented.
+
+## 2026-12-10 · Widen docs-integrity path triggers to what the checks read
+- **Decision:** add `scripts/ops/claude_md_structure.py`, `src/**/*.astro|tsx|jsx`, `src/content/work/**` to both path filters.
+- **Why:** a side-agent note warned the stricter check would redden unrelated PRs. Verified against the script: external 401/403/429/timeouts only warn (since 2026-09-17); the real cause was the filter — a PR adding an island or a live claim never ran the check, so the *next* PR inherited the failure.
+- **Reverse:** drop the five entries from `.github/workflows/docs-integrity.yml`.
