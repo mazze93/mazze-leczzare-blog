@@ -1,0 +1,98 @@
+{
+  "slug": "the-lighthouse-earns-its-floor",
+  "title": "The Lighthouse Earns Its Floor",
+  "url": "mazzeleczzare.com/blog/the-lighthouse-earns-its-floor",
+  "eyebrow": "Dispatch · Intentional fragility",
+  "byline": "Mazze LeCzzare",
+  "issued": "2026-11-30",
+  "theme": "beacon",
+  "frame": {
+    "width": 1080,
+    "height": 1350
+  },
+  "slides": [
+    {
+      "kind": "cover",
+      "headword": "anchor",
+      "pos": "n.",
+      "title": "The Lighthouse Earns Its Floor",
+      "body": "On intentional fragility, and the case for forgetting well.",
+      "exec": "anchor.track_record.holds: keep(anchor.floor)",
+      "exec_caption": "The anchor keeps its floor while its track record holds.",
+      "source": "title and body = post frontmatter title and subtitle (verbatim). exec = post line 48: 'derived, continuously, from the anchor's own demonstrated track record' and 'the floor it stands on is something it keeps re-earning'. The code line is a rendering of that sentence, not code from the paper; the paper was not read this run."
+    },
+    {
+      "kind": "statement",
+      "label": "The premise",
+      "headline": "Context should cost something to keep.",
+      "body": "What has earned its place here, and what has quietly turned to noise while still presenting itself as signal?",
+      "coda": "A memory system that cannot tell the difference is hoarding.",
+      "source": "headline = line 28 ('context should cost something to keep', verbatim). body = line 24 (the post's own question, verbatim, italics dropped). coda = line 26 ('A memory system that cannot tell the difference is not faithful. It is hoarding.'): the 'not faithful' half is cut so the slide carries no negation pivot (EDITORIAL-GATE A.1).",
+      "guide": "keep"
+    },
+    {
+      "kind": "senses",
+      "label": "Intentional fragility",
+      "headword": "fragile",
+      "pos": "adj.",
+      "list": [
+        "It should decay when it goes unused.",
+        "It should rot, visibly, when its meaning drifts away from whatever the work is actually about now.",
+        "It should become cheaper to discard the more often it overpromises and underdelivers."
+      ],
+      "body": "Fragility, here, is a faculty the system has.",
+      "source": "list = line 28, the post's own three requirements for a unit of context, kept at their real length and in order (subject 'A unit of context' → 'It' in item 1; 'And' dropped from item 3). body = line 28 ('Fragility, here, is not a weakness the system suffers. It is a faculty the system has.'): the 'not a weakness' half is cut (EDITORIAL-GATE A.1)."
+    },
+    {
+      "kind": "statement",
+      "label": "The missing signal",
+      "headline": "What no system tracks is what the system expected to happen.",
+      "body": "The gap between the utility a piece of context predicted for itself and the utility it actually delivered is the signal.",
+      "coda": "We have built memory systems that record their history and cannot be surprised by it.",
+      "source": "headline = line 36 (the dash-set aside 'what has no architectural home anywhere in the current toolkit' cut for length; italics dropped). body = line 36 ('And the gap between the two, between the utility… is not a minor signal. It is the signal.'): compressed, the 'not a minor signal' half cut (EDITORIAL-GATE A.1). coda = line 36, verbatim. label 'The missing signal' is this deck's own, from line 36 ('the signal').",
+      "guide": "expected"
+    },
+    {
+      "kind": "statement",
+      "label": "Evict first",
+      "headline": "Overconfident and useless is the worst thing that can happen to an attention budget.",
+      "body": "It takes up space, and it lies about what the space is worth.",
+      "coda": "The modest note that promises little and quietly delivers is a good tenant.",
+      "source": "headline = line 38 ('overconfident-and-useless is the worst thing that can happen to an attention budget'; hyphens opened up, sentence-initial capital). body = line 38, verbatim. coda = line 38, verbatim. label 'Evict first' is this deck's own, from line 38 ('let that context go first', 'the one to evict').",
+      "guide": "evict"
+    },
+    {
+      "kind": "statement",
+      "label": "The permanent floor",
+      "headline": "Suppose the anchor was designated in error.",
+      "body": "The permanent floor will protect that mistake forever.",
+      "coda": "You have built a system that cannot learn from its own certainty.",
+      "source": "headline = line 46 ('Suppose the anchor was designated in error — important once, and not anymore.'): the dash clause cut. body = line 46, verbatim. coda = line 46 ('which is to say you have built a system that cannot learn from its own certainty'): the lead-in clause cut.",
+      "guide": "floor"
+    },
+    {
+      "kind": "statement",
+      "label": "So the floor has to be earned",
+      "headline": "An anchor whose prior erodes under repeated failure loses its protection in proportion to how wrong it has been.",
+      "body": "It remains the anchor. Its head start is preserved. The floor it stands on is something it keeps re-earning.",
+      "source": "label = line 48 ('So the floor has to be earned.'). headline = line 48, verbatim. body = line 48, verbatim except 'But' dropped from the third sentence and the misdesignation clause cut after 're-earning'.",
+      "guide": "earned"
+    },
+    {
+      "kind": "statement",
+      "label": "When the context is a person",
+      "headline": "Your account of yourself outranks its inference about you, always.",
+      "body": "The model's read of you is provisional by construction. Yours is authoritative by construction.",
+      "source": "label = line 52 ('the place where the context being managed is a person'). headline = line 56 ('Your account of yourself outranks its inference about you, always — not as a courtesy but as a rule of precedence wired into the thing.'): the 'not as a courtesy but' clause cut (EDITORIAL-GATE A.1). body = line 56, verbatim. label compresses line 52.",
+      "guide": "precedence"
+    },
+    {
+      "kind": "close",
+      "label": "We hold strong beliefs weakly",
+      "callout": "The lighthouse keeps the light on, but it earns the floor it stands on.",
+      "cta": "Read the full dispatch",
+      "source": "label = line 62, first sentence (verbatim). callout = line 62, second sentence (verbatim). Line 48's version ('It does not get to keep the ground for free.') not used: reversed pivot shape.",
+      "guide": "lighthouse"
+    }
+  ]
+}
