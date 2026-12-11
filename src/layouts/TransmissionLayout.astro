@@ -3,6 +3,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TransmissionFeed from '../components/TransmissionFeed.astro';
+import ArtifactEmbed from '../components/blog/ArtifactEmbed.astro';
 import { SITE_AUTHOR, SITE_TITLE, SITE_URL } from '../consts';
 
 interface Props {
@@ -16,11 +17,12 @@ interface Props {
   status?:         string;
   origin?:         string;
   tags?:           string[];
+  artifact?:       { src: string; title: string; height?: number; caption?: string };
 }
 
 const {
   title, description, pubDate, updatedDate,
-  transmissionId, cycle, classification, status, origin,
+  transmissionId, cycle, classification, status, origin, artifact,
 } = Astro.props;
 
 const txId     = transmissionId ?? `TRANSMISSION-${pubDate.toISOString().slice(0,10).replace(/-/g,'')}`;
@@ -59,10 +61,13 @@ const schemaLD = {
 <body data-layout="transmission">
   <!--
     Z-INDEX STACK (transmission pages only):
-      1   page content (main, header, footer)
+      auto page content (main, header, footer); main forms no stacking
+           context, so the tile below can rise past the overlays
      10   grain canvas  } fullscreen decorative overlays
      11   scanlines     } pointer-events:none — input passes through
      12   vignette      }
+     13   .tx-artifact  — an entry's own tile sits above the overlays, so the
+                          page it embeds is seen as made, not through scanlines
   -->
   <canvas id="tx-grain" aria-hidden="true"></canvas>
   <div class="tx-scanlines" aria-hidden="true"></div>
@@ -80,6 +85,18 @@ const schemaLD = {
     >
       <slot />
     </TransmissionFeed>
+
+    {artifact && (
+      <div class="tx-artifact">
+        <ArtifactEmbed
+          src={artifact.src}
+          title={artifact.title}
+          height={artifact.height ?? 900}
+          caption={artifact.caption}
+          fullscreenHref={artifact.src}
+        />
+      </div>
+    )}
 
     <nav class="transmission-nav" aria-label="Signal navigation">
       <a href="/signal/" class="tx-nav-link">← All transmissions</a>
@@ -127,7 +144,15 @@ const schemaLD = {
     margin: 0 auto;
     padding: 3rem 1rem 5rem;
     position: relative;
-    z-index: 1;
+    /* auto, not 1: a z-index here would form a stacking context and trap
+       .tx-artifact (13) beneath the overlays. Overlays at 10–12 still sit
+       above everything else in main. (Cursor Bugbot, PR #267) */
+    z-index: auto;
+  }
+
+  .tx-artifact {
+    position: relative;
+    z-index: 13;
   }
 
   .transmission-nav {
