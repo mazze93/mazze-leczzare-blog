@@ -61,7 +61,8 @@ const schemaLD = {
 <body data-layout="transmission">
   <!--
     Z-INDEX STACK (transmission pages only):
-      1   page content (main, header, footer)
+      auto page content (main, header, footer); main forms no stacking
+           context, so the tile below can rise past the overlays
      10   grain canvas  } fullscreen decorative overlays
      11   scanlines     } pointer-events:none — input passes through
      12   vignette      }
@@ -143,7 +144,10 @@ const schemaLD = {
     margin: 0 auto;
     padding: 3rem 1rem 5rem;
     position: relative;
-    z-index: 1;
+    /* auto, not 1: a z-index here would form a stacking context and trap
+       .tx-artifact (13) beneath the overlays. Overlays at 10–12 still sit
+       above everything else in main. (Cursor Bugbot, PR #267) */
+    z-index: auto;
   }
 
   .tx-artifact {
