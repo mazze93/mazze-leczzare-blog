@@ -3,13 +3,13 @@
   "description": "Build a personal website, blog, or portfolio with Astro.",
   "private": true,
   "dependencies": {
-    "@astrojs/mdx": "8.1.6",
-    "@astrojs/react": "^7.1.9",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
-    "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@fontsource/crimson-pro": "^5.3.0",
-    "astro": "7.4.13",
+    "@astrojs/mdx": "8.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/crimson-pro": "^5.3.1",
+    "astro": "7.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "7.0.2",
@@ -32,6 +32,9 @@
     "test:watch": "vitest",
     "docs:check": "bash scripts/ops/verify-docs-integrity.sh && bash scripts/ops/check-docs-drift.sh",
     "test:editorial": "node --test scripts/editorial/engine.test.mjs",
+    "test:ops": "node --test scripts/cathedral/lib.test.mjs scripts/ops/links-lib.test.mjs scripts/ops/live-check-lib.test.mjs",
+    "links:check": "node scripts/ops/check-links.mjs",
+    "live:check": "node scripts/ops/live-check.mjs",
     "editorial:pdf": "node scripts/editorial/compile-report.mjs"
   },
   "type": "module",
@@ -40,16 +43,16 @@
     "npm": ">=11.0.0"
   },
   "devDependencies": {
-    "@fontsource/cormorant-garamond": "^5.3.0",
-    "@fontsource/cormorant-sc": "^5.3.0",
-    "@fontsource/dm-mono": "^5.3.0",
-    "@fontsource/dm-sans": "^5.3.0",
-    "@fontsource/literata": "^5.3.0",
-    "@fontsource/playfair-display": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/cormorant-sc": "^5.3.1",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/literata": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "vitest": "^5.1.2",
-    "wrangler": "4.169.1"
+    "wrangler": "4.173.1"
   }
 }

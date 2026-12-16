@@ -65,6 +65,9 @@ npm run check      # Build + TypeScript check + CSP hash check (repo-standard va
 npm run csp:hashes # After a build: rewrite the script-lock allowlist when an inline script changed
 npm run docs:check # Validate docs/instruction consistency
 npm run test       # Unit tests (vitest)
+npm run test:ops   # node:test suites under scripts/ (cathedral, link check, live check)
+npm run links:check # After a build: every internal link in dist/ resolves
+npm run live:check # Smoke-check production (or pass a preview URL)
 ```
 
 ## Deployment

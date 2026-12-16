@@ -27,7 +27,7 @@ const sections: Record<string, string[]> = {
   book: ['/gay-wandering/'],
   store: ['/store/'],
   about: ['/about/'],
-  studio: ['/studio/', '/signal/', '/tesserae/', '/project/'],
+  studio: ['/studio/', '/cathedral/', '/signal/', '/tesserae/', '/project/'],
 };
 const currentFor = (href: string): 'page' | 'true' | undefined => {
   if (path === href) return 'page';
@@ -70,6 +70,7 @@ const studioActive = sectionCurrent('studio') !== undefined;
           </button>
           <ul class="nav-menu" id="studio-menu" aria-labelledby="studio-toggle" hidden>
             <li><a href="/studio/" aria-current={currentFor('/studio/')}>The bench</a></li>
+            <li><a href="/cathedral/" aria-current={currentFor('/cathedral/')}>The cathedral</a></li>
             <li><a href="/signal/" aria-current={currentFor('/signal/')}>Signal</a></li>
             <li><a href="/tesserae/" aria-current={currentFor('/tesserae/')}>Tesserae</a></li>
           </ul>

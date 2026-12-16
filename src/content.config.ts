@@ -71,6 +71,15 @@ const signal = defineCollection({
     classification: z.string().optional(),    // e.g. "SIGNAL · ARCHITECTURE · UNRESOLVED"
     status: z.string().optional(),            // e.g. "UNRESOLVED" | "CLOSED" | "ONGOING"
     origin: z.string().optional(),            // e.g. "FIELD LEDGER: MAZZE / WEIGHT DELTA 7.441"
+    // A self-contained tile shown below the transmission, outside the typed
+    // body (TransmissionFeed flattens its body to text, so an iframe placed
+    // there is destroyed). Same-origin /artifacts/ pages only. Not ingestible.
+    artifact: z.object({
+      src: z.string().regex(/^\/artifacts\/[a-z0-9-]+\.html$/),
+      title: z.string(),
+      height: z.number().int().min(320).max(2000).optional(),
+      caption: z.string().optional(),
+    }).optional(),
     // Standard content fields
     tags: z.array(z.string()).optional(),
     featured: z.boolean().optional(),

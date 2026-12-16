@@ -16,7 +16,7 @@ const transmissions = (
 <head>
   <BaseHead
     title={`Signal — ${SITE_TITLE}`}
-    description="Transmissions from the field ledger. Verse, fragments, and dispatches at the edge of erasure."
+    description="Transmissions from the field ledger. Verse, fragments, and correspondence at the edge of erasure: some written alone, some made in conversation with the models I work beside, each marked with whose hand is whose."
   />
 </head>
 <body>
@@ -42,8 +42,9 @@ const transmissions = (
       <div class="signal-rule" aria-hidden="true"></div>
       <h1 class="signal-title">Signal</h1>
       <p class="signal-desc">
-        Transmissions from the field ledger. Verse, fragments, and dispatches
-        at the edge of erasure.
+        Transmissions from the field ledger. Verse, fragments, and correspondence
+        at the edge of erasure: some written alone, some made in conversation
+        with the models I work beside, each marked with whose hand is whose.
       </p>
       <div class="signal-rule" aria-hidden="true"></div>
     </header>
@@ -59,6 +60,9 @@ const transmissions = (
                 <span class="log-title">{entry.data.title}</span>
                 {entry.data.classification && (
                   <span class="log-classification">{entry.data.classification}</span>
+                )}
+                {entry.data.origin && (
+                  <span class="log-origin">{entry.data.origin}</span>
                 )}
               </span>
               <span class="log-right">
@@ -209,6 +213,17 @@ const transmissions = (
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Origin: whose hand made the entry. Shown on phones too, unlike
+     classification, because it is the honest part of the row. */
+  .log-origin {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
 
   .log-right {

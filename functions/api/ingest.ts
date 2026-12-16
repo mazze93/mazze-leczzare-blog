@@ -19,6 +19,9 @@
 //   resolves through Astro's `image()` helper against a real asset file on
 //   disk, which cannot exist yet for freshly-ingested content. Add hero
 //   images to the file by hand after ingestion.
+// - A signal entry's `artifact` (an embedded /artifacts/ tile) is likewise
+//   NOT ingestible: the strict schema below rejects it. It points an iframe
+//   at a page that must already be committed under public/artifacts/.
 // - The schemas and field lists below intentionally duplicate a subset of
 //   src/content.config.ts. That file's `defineCollection`/`z` come through
 //   the `astro:content` virtual module, which only resolves inside Astro's

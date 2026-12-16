@@ -28,6 +28,9 @@ modifiedTime?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// The not-found page is served at whatever URL missed, never at /404/, so a
+// canonical there points at a page that does not exist. Error pages get none.
+const isNotFound = /^\/404\/?$/.test(Astro.url.pathname);
 const {
   title,
   description,
@@ -117,7 +120,7 @@ const personSchema = {
 <link rel="preload" href={displayFontUrl} as="font" type="font/woff2" crossorigin />
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+{!isNotFound && <link rel="canonical" href={canonicalURL} />}
 <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL("rss.xml", Astro.site)} />
 <link rel="alternate" type="application/feed+json" title={`${SITE_TITLE} (full text)`} href={new URL("feed.json", Astro.site)} />

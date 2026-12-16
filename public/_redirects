@@ -8,3 +8,7 @@
 # anything already pointing at it.
 /blog/the_breakthrough_artifact/ /essays/the-breakthrough-artifact.html 301
 /blog/the_breakthrough_artifact  /essays/the-breakthrough-artifact.html 301
+
+# The Cathedral drawing set moved from a generated artifact to a site page (/cathedral/).
+# Old links (CV, cover letters, the first PR preview) keep working.
+/artifacts/cathedral.html /cathedral/ 301

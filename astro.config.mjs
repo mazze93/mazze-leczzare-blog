@@ -94,6 +94,8 @@ export default defineConfig({
         // its path filter didn't include public/ or this file. Fixed together.
         "https://mazzeleczzare.com/theatre-of-dependencies/",
         "https://mazzeleczzare.com/artifacts/theatre-of-dependencies.html",
+        "https://mazzeleczzare.com/artifacts/tessera-first-dance-lesson.html",
+        "https://mazzeleczzare.com/artifacts/tessera-my-own-hand.html",
       ],
     }),
     react(),

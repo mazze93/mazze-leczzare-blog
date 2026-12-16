@@ -14,7 +14,11 @@ name: Semgrep
 jobs:
   semgrep:
     name: semgrep/ci
-    runs-on: self-hosted
+    # Was self-hosted, but no runner ever picked the job up: runs sat queued
+    # until GitHub cancelled them, so semgrep never reported. GitHub-hosted is
+    # free for this public repo and runs the same semgrep/semgrep container.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     env:
@@ -22,5 +26,6 @@ jobs:
     container:
       image: semgrep/semgrep
     steps:
-    - uses: actions/checkout@v6
+    # Pinned to a full commit SHA, as in ci.yml: a tag can be repointed.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
     - run: semgrep ci

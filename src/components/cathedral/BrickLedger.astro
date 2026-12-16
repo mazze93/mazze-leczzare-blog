@@ -1,0 +1,46 @@
+---
+// BrickLedger.astro — sheet L-501: every brick as text, newest first.
+// The table is fully rendered here, so it reads without JavaScript; the filter
+// controls are added by src/scripts/cathedral/ledger.ts, which only hides rows.
+// This is the text equivalent of the elevation, which is why the elevation's
+// bricks can be aria-hidden.
+import { BUILDINGS, brickUrl, kindOf, refLabel } from "../../utils/cathedral/bricks";
+import type { Snapshot } from "../../utils/cathedral/types";
+
+interface Props {
+  snap: Snapshot;
+}
+
+const { snap } = Astro.props;
+const rows = [...snap.bricks].reverse();
+const FILTER_KINDS = ["feat", "fix", "work", "record", "docs", "ci", "deps"] as const;
+---
+
+<div class="cx-filters" id="cx-filters" role="group" aria-label="Filter bricks" hidden>
+  <label class="cx-sr" for="cx-brick-search">Search changes by title</label>
+  <input type="search" id="cx-brick-search" placeholder="Search the changes" autocomplete="off" />
+  {BUILDINGS.map((b) => (
+    <button type="button" class="cx-chip" aria-pressed="false" data-filter="repo" data-value={b.repo} style={`--c: var(--cx-${b.repo})`}>{b.name}</button>
+  ))}
+  {FILTER_KINDS.map((k) => (
+    <button type="button" class="cx-chip" aria-pressed="false" data-filter="kind" data-value={k}>{kindOf(k).label}</button>
+  ))}
+</div>
+<p class="cx-label" id="cx-ledger-count" aria-live="polite">{`${rows.length} of ${rows.length} bricks`}</p>
+<div class="cx-ledger cx-glass" tabindex="0" role="region" aria-label="Brick schedule table">
+  <table>
+    <thead>
+      <tr><th scope="col">Laid</th><th scope="col">Change</th><th scope="col">Kind</th><th scope="col">Ref</th></tr>
+    </thead>
+    <tbody>
+      {rows.map((b) => (
+        <tr data-repo={b.repo} data-kind={b.kind} data-title={b.title.toLowerCase()}>
+          <td class="cx-mono">{b.date}</td>
+          <td>{b.title}</td>
+          <td>{kindOf(b.kind).label}</td>
+          <td class="cx-mono"><i class="cx-dot" style={`background: var(--cx-${b.repo})`} aria-hidden="true"></i><a href={brickUrl(snap, b)} target="_blank" rel="noopener noreferrer">{`${b.repo} ${refLabel(snap, b)}`}</a></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
