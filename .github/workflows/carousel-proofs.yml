@@ -1,0 +1,118 @@
+name: Carousel proofs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/carousel-proofs.yml"
+      - "docs/social/**"
+      - "scripts/carousel/**"
+      - "src/content/blog/**"
+      - "src/components/CarouselStrip.astro"
+      - "src/utils/*[Cc]arousel*.ts"
+      - "src/utils/collectDecks.ts"
+      - "public/social/**"
+      - "package*.json"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carousel-proofs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      decks: ${{ steps.find.outputs.decks }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: find
+        shell: python
+        run: |
+          import json, os, re
+          from pathlib import Path
+          decks = sorted(p.parent.name for p in Path("docs/social").glob("*/slides.json"))
+          if not decks or any(not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", s) for s in decks):
+              raise SystemExit("Expected carousel decks with lowercase hyphenated slugs")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("decks=" + json.dumps(decks), file=out)
+
+  proof:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: ${{ fromJSON(needs.discover.outputs.decks) }}
+    env:
+      SLUG: ${{ matrix.slug }}
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check deck inputs
+        shell: python
+        run: |
+          import json, os, re
+          from pathlib import Path
+          slug = os.environ["SLUG"]
+          deck = json.loads(Path(f"docs/social/{slug}/slides.json").read_text())
+          theme = deck["theme"]
+          if deck["slug"] != slug or not re.fullmatch(r"[a-z0-9_-]+", theme):
+              raise SystemExit(f"Invalid slug or theme for {slug}")
+          css = Path(f"scripts/carousel/themes/{theme}.css")
+          if not css.is_file():
+              raise SystemExit(f"{slug} needs {css} before it can be rendered")
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked fonts and rendering tools
+        run: |
+          npm ci
+          python3 -m venv "$RUNNER_TEMP/proof"
+          source "$RUNNER_TEMP/proof/bin/activate"
+          python -m pip install --only-binary=:all: playwright==1.65.2 pypdf==7.4.0 pillow==13.0.0
+          python -m playwright install --with-deps chromium
+          echo "$RUNNER_TEMP/proof/bin" >> "$GITHUB_PATH"
+
+      # --ship writes only to this disposable checkout. CI still tests the committed assets.
+      - name: Check copy, contrast, layout and tagged PDF, then stage previews
+        run: |
+          python scripts/carousel/build.py "$SLUG" --ship
+          mkdir -p "proof/public/social/$SLUG"
+          cp "public/social/$SLUG.pdf" proof/public/social/
+          cp "public/social/$SLUG/"*.webp "proof/public/social/$SLUG/"
+
+      - name: Inspect staged strip on desktop and mobile
+        run: |
+          npm run build
+          npx astro preview --port 4321 --host 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:4321/
+          python scripts/carousel/strip_check.py "$SLUG" --base http://127.0.0.1:4321 --out proof/strip
+
+      - name: Collect slide images even on layout failure
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          slides=("docs/social/$SLUG/build/"slide-*.png)
+          if (( ${#slides[@]} )); then
+            mkdir -p proof/slides
+            cp "${slides[@]}" proof/slides/
+          fi
+      - name: Upload review files
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: carousel-${{ matrix.slug }}
+          path: proof/
+          if-no-files-found: error
+          retention-days: 14
