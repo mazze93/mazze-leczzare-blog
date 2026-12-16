@@ -21,6 +21,11 @@ describe("slideAlt", () => {
     for (const item of raw.slides[7].list ?? []) expect(alt).toContain(item);
   });
 
+  it("separates fragments without adding punctuation after complete sentences", () => {
+    const list = ["One", "Two.", "Why?", "  ", "Listen!", "Last"];
+    expect(slideAlt({ kind: "senses", list })).toBe("One; Two. Why? Listen! Last.");
+  });
+
   it("reads manifest keys and values", () => {
     expect(slideAlt(raw.slides[5])).toContain("owner: who may change it");
   });

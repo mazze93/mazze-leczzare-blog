@@ -94,7 +94,10 @@ function sentences(parts: (string | undefined)[]): string {
  */
 export function slideAlt(s: RawSlide): string {
   const entry = s.headword ? `${s.headword}${s.pos ? `, ${s.pos}` : ''}` : undefined;
-  const list = s.list?.length ? s.list.map(clean).join('; ') : undefined;
+  const list = s.list?.map(clean).filter(Boolean).reduce((text, item) => {
+    if (!text) return item;
+    return text + (/[.?!:;]$/.test(text) ? ' ' : '; ') + item;
+  }, '');
   const manifest = s.manifest?.length
     ? `${clean(s.manifest_file) || 'Schema'}: ` + s.manifest.map(([k, v]) => `${k}: ${v}`).join('; ')
     : undefined;
