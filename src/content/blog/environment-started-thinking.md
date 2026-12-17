@@ -7,8 +7,7 @@ author: "Mazze LeCzzare"
 category: "Essay"
 tags: ["stigmergy", "distributed cognition", "ai teams", "intentional fragility"]
 readingTime: "~4 min"
-heroImage: "../../assets/images/blog/environment-started-thinking-hero.jpeg"
-heroImageAlt: "A sketch on worn paper titled Cognitive Architecture for AI-Augmented Engineering Teams, subtitled 'or: how thought escaped the skull and moved into the workflow'. Five modes, Intend, Plan, Execute, Verify and Explain, sit under a dashed line marked Shared Memory / Artifacts / Tools / Context, joined by looping arrows. Below them, a bar labelled Human Judgment & Authority lists: owns intent, sets bounds, decides when to trust/override/stop, domain knowledge, empathy, accountability, partial visibility, fallible, essential."
+heroImageOG: "/images/blog/environment-started-thinking/cognitive-architecture.jpeg"
 contentType: "dispatch"
 project: "intentional-fragility"
 draft: false
@@ -79,6 +78,11 @@ Anchored by human judgment & authority that:
 It operates with partial visibility. It is fallible. It remains essential. The loops exist to feed it better signals, not to replace it.
 
 Feedback loops are the coherence mechanism. Quality and speed of those loops determine whether the distributed system gets smarter or dumber.
+
+<figure>
+  <img src="/images/blog/environment-started-thinking/cognitive-architecture.jpeg" width="1168" height="784" loading="lazy" alt="A sketch on worn paper titled Cognitive Architecture for AI-Augmented Engineering Teams, subtitled 'or: how thought escaped the skull and moved into the workflow'. Five modes, Intend, Plan, Execute, Verify and Explain, sit under a dashed line marked Shared Memory / Artifacts / Tools / Context, joined by looping arrows. Below them, a bar labelled Human Judgment & Authority lists: owns intent, sets bounds, decides when to trust/override/stop, domain knowledge, empathy, accountability, partial visibility, fallible, essential."/>
+  <figcaption>Cognitive Architecture for AI-Augmented Engineering Teams.</figcaption>
+</figure>
 
 ## Ontological hygiene (what it is / is not)
 
@@ -158,3 +162,5 @@ The words are the same as the Substack post except for the five proofreading fix
 5. A quoted line set as a heading by mistake. In the list of what static “robust” systems produce, “unlocatable accountability” was a large heading inside the quote. It is now a plain line like the three around it.
 
 Two formatting changes come from the move to this site, and no words changed with them. The opening lines and the closing quote were set as small headings on Substack, and they are ordinary paragraphs here so screen readers don’t announce them as section titles. The section titles are headings here, so the page has an outline. The Substack post also opens with a line of draft notes giving its slug and tags. That line is left out of the text here, and the slug and tags are this page’s own.
+
+Later on 17 December, the diagram moved from the top of this page into the section it draws, The Escaped Thought Framework. Its pixels are the same as the Substack cover image.
