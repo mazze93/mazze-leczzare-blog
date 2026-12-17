@@ -1,13 +1,15 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "pillow": true,
   "text_sha256": {
-    "a-fortress-that-forgets.html": "9712cfd0213a259fdb22d042c00036fc18e709720b101e7be250512fca189de3",
-    "editorial.css": "809d5800facceb01d3ac0bceaad079541385f1b69ab939ab7d576b52d07f8298",
-    "front.html": "183ea5987cd7e7e4bcd44f198bcdb11d618d563bb56c11aa36c079513b18494d",
-    "inventory.json": "ade5ed19919e7a22b721ae4e04793f2d8ba075afefddbb3f54795a2ddd9d2f53",
-    "migration-plan.json": "8beb5f8ee59ad007a854053c0267b19a05c85a1064ffb528186457cc8c2fe7ca",
-    "the-break-is-the-record.html": "03b44e22ba48554cebec3c5460d2c88d8677cdc7db40a45389c5215fc6e8afbc"
+    "a-fortress-that-forgets.html": "be03caa3f13c15b05dcd13474bd2f55e179d4e6c422f25bb3d53be0ef92058f6",
+    "content-strategy-community-practice.html": "cac90fa3c19507fd7979c56066a3498c56f1109f5e75b68679462fa93523b414",
+    "editorial.css": "e8db0944789720782ef27350fe13d534c9e37392817bbf81eff1ff5a5b8d899d",
+    "front.html": "652cdbb17782e8a4620eb40e7869755f4090eefe9c5db9cb4de182ddd8d26b44",
+    "inventory.json": "1d46e18c7f29138f05f8a4611d1868ac7cb3341c6eb44598f2c79237efb54284",
+    "migration-plan.json": "9586bae1377ed1c0f9c97291f1b28f758135400319620b64d3da8fd190f7f873",
+    "reach.json": "ea6352727c9eca6fc066bc45c39fbe9c0d0aa1aba21aaf06691e64b2a4e6d2bb",
+    "the-break-is-the-record.html": "7fd3a098d20e57cc0c2d1b726e5b6891d5cd317472f7a4cbe8215898f0a88419"
   },
   "assets": [
     "assets/a-fortress-that-forgets-elevator-fortress-hero.webp",
@@ -15,7 +17,6 @@
     "assets/a-fortress-that-forgets-hero-320.webp",
     "assets/cognitive-topology-hero-320.webp",
     "assets/concept-is-not-the-state-hero-320.webp",
-    "assets/environment-started-thinking-hero-1200.webp",
     "assets/mapping-curiosity-hero-320.webp",
     "assets/on-decay-rot-and-the-goblin-at-the-gate-hero-320.webp",
     "assets/secure-pride-origin-hero-320.webp",

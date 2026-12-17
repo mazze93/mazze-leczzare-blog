@@ -1,12 +1,13 @@
-/* editorial-v2 — test mock stylesheet (template, v0.1.0)
+/* editorial-v2 — test mock stylesheet (template, v0.2.0)
    ─────────────────────────────────────────────────────────────────────────
    Tokens are the site's own Kintsugi (dark) and Haven/Ink (light) values,
    copied from src/styles/global.css on 2026-12-17. test_mock.py reads the
    two token blocks below and checks every text/ground pair against WCAG AA,
    so a token edit here is a tested edit.
-   Layout: mobile first. One column under 1100px; above it a three-track
-   grid — rail · text · margin — where plates, figures and statements
-   break out of the text measure into the margin.
+   Layout: mobile first. One column under 1100px; above it two tracks —
+   rail · main. Text keeps a reading measure; figures, statements and the
+   plates use the full main width. 0.2.0 dropped 0.1.0's third "margin"
+   track: about 20 of 25 essays had nothing to put in it.
    Z-index: none used. Sticky rail sits in its own grid track, so nothing
    overlaps anything.                                                       */
 
@@ -28,7 +29,8 @@
   --prose: 'Literata', Georgia, serif;
   --mono: 'DM Mono', 'Courier New', monospace;
   --rail: 13.5rem;
-  --margin: 15rem;
+  --measure: 41rem;      /* prose line length */
+  --main: 50rem;         /* figures, statements, plates */
   --gap: 2.75rem;
   color-scheme: dark;
 }
@@ -95,8 +97,8 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
 .cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .cover figcaption { margin-top: 0.4rem; }
 
-/* ── 5. Plates strip (the carousel, built in from the top) ─────────────── */
-.plates { margin: 1.25rem 0 0; }
+/* ── 5. Plates strip (the whole deck, after the essay) ─────────────────── */
+.plates { margin: 0 0 1.5rem; }
 .plates-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
 .plates-head h2 { font: 500 1.05rem var(--display); color: var(--ink); margin: 0; }
 .plates ol {
@@ -125,7 +127,7 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
 
 /* ── 7. Prose ──────────────────────────────────────────────────────────── */
 .prose { padding: 1.5rem 0 2rem; }
-.prose > p, .prose li { max-width: 40rem; }
+.prose > p, .prose li, .prose > h2, .prose > h3, .prose > blockquote:not(.statement), .prose > pre, .prose > ul, .prose > ol { max-width: var(--measure); }
 .prose p { margin: 0 0 1.35em; }
 .prose .lead { font-size: 1.18em; color: var(--ink); }
 .prose .lead::first-letter { font: 500 3.6em/0.8 var(--display); float: left; margin: 0.06em 0.08em 0 0; color: var(--gold-hi); }
@@ -145,15 +147,15 @@ hr.seam { border: 0; height: 1px; margin: 2.5rem auto; width: 40%; background: l
 /* Figures: in the text, numbered, captioned, never dimmed. */
 .fig { margin: 2rem 0; }
 .fig img { width: 100%; border: 1px solid var(--rule); background: var(--surface); }
-.fig figcaption { margin-top: 0.5rem; font: 0.85rem/1.45 var(--prose); color: var(--muted); max-width: 40rem; }
+.fig figcaption { margin-top: 0.5rem; font: 0.85rem/1.45 var(--prose); color: var(--muted); max-width: var(--measure); }
 .fig .fig-n { color: var(--gold); margin-right: 0.35rem; }
 .fig-live { display: grid; gap: 0.35rem; padding: 1.5rem; border: 1px solid var(--rule); border-left: 3px solid var(--coral); background: var(--surface); text-decoration: none; min-height: 44px; }
 .fig-live span { font: 0.72rem var(--mono); color: var(--coral); }
 .fig-live strong { font: 400 1.35rem/1.2 var(--display); color: var(--ink); }
 .fig-live em { font: 0.75rem var(--mono); color: var(--faint); font-style: normal; }
 
-/* Plate notes: the plate that distils this section, beside it. */
-.plate-note { margin: 0.25rem 0 1.25rem; }
+/* Plate notes: the plate that distils this section, at its head, in the flow. */
+.plate-note { margin: 0.25rem 0 1.25rem; max-width: var(--measure); padding: 0.5rem; border: 1px solid var(--rule); background: var(--surface); }
 .plate-note a { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; align-items: center; text-decoration: none; min-height: 44px; }
 .plate-note img { border: 1px solid var(--rule); aspect-ratio: 4 / 5; object-fit: cover; }
 
@@ -198,25 +200,19 @@ hr.seam { border: 0; height: 1px; margin: 2.5rem auto; width: 40%; background: l
 @media (min-width: 1100px) {
   .essay {
     display: grid;
-    grid-template-columns: var(--rail) minmax(0, 40rem) var(--margin);
+    grid-template-columns: var(--rail) minmax(0, var(--main));
     column-gap: var(--gap);
     justify-content: center;
   }
   .masthead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: var(--gap); align-items: end; }
   .masthead.no-cover { grid-template-columns: minmax(0, 1fr); }
   .masthead .cover { margin: 0; }
-  .plates { grid-column: 1 / -1; }
-  .plates li { flex-basis: 9.5rem; }
   .rail-mobile { display: none; }
-  .rail { display: block; grid-column: 1; grid-row: 3 / span 2; align-self: start; position: sticky; top: 1rem; margin-top: 1.5rem; border: 0; background: none; max-height: calc(100vh - 2rem); overflow-y: auto; }
+  .rail { display: block; grid-column: 1; grid-row: 2 / span 3; align-self: start; position: sticky; top: 1rem; margin-top: 1.5rem; border: 0; background: none; max-height: calc(100vh - 2rem); overflow-y: auto; }
   .rail .inner { padding: 0; }
-  .prose { grid-column: 2; }
-  .xref { grid-column: 2 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  /* Break-outs into the margin track. */
-  .fig--wide, .statement { margin-right: calc(-1 * (var(--margin) + var(--gap))); }
-  .fig--wide figcaption { max-width: 40rem; }
-  .plate-note { float: right; clear: right; width: var(--margin); margin: 0.3rem calc(-1 * (var(--margin) + var(--gap))) 1rem 0; }
-  .plate-note a { grid-template-columns: 1fr; }
+  .prose, .plates, .xref { grid-column: 2; }
+  .plates li { flex-basis: 9.5rem; }
+  .xref { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   .front { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); }
   .lead-story { grid-column: 1; grid-row: 1 / span 2; }
   .shelf, .tags { grid-column: 1 / -1; }
@@ -232,3 +228,6 @@ hr.seam { border: 0; height: 1px; margin: 2.5rem auto; width: 40%; background: l
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Parked notice on the front-page mock (apex navigation burst 1 decides /writing vs /blog) */
+.parked { margin: 0; padding: .75rem 1rem; border-bottom: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: 500 .85rem/1.4 var(--mono); }

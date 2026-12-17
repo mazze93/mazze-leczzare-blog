@@ -31,13 +31,17 @@ BLOG = ROOT / 'src/content/blog'
 SOCIAL = ROOT / 'docs/social'
 TPL = ROOT / 'docs/design/editorial-v2/templates'
 OUT = ROOT / 'docs/design/editorial-v2/mock'
-VERSION = '0.1.0'
+VERSION = '0.2.0'
 
-# The essays rendered in full. Chosen to cover every case the redesign changes:
-#   the-break-is-the-record — diagram hero (→ figure), interactive embed, carousel deck
-#   a-fortress-that-forgets — photo hero (→ optional cover), statement quotes,
-#                              inline photo, section breaks, code, struck corrections
-MOCK_ESSAYS = ('the-break-is-the-record', 'a-fortress-that-forgets')
+# The essays rendered in full. Chosen to cover every case the redesign changes,
+# AND the case most readers get (0.2.0: 0.1.0 showed only the two richest):
+#   the-break-is-the-record — diagram hero (→ figure), interactive embed, carousel deck,
+#                              no project (end matter is the type listing alone)
+#   a-fortress-that-forgets — photo hero (→ optional cover), statement quotes, inline photo,
+#                              section breaks, code, struck corrections, 4 sibling essays
+#   content-strategy-community-practice — the plain case: no hero, no deck, no pull quote,
+#                              no project. test_mock.py fails if no plain essay is in this set.
+MOCK_ESSAYS = ('the-break-is-the-record', 'a-fortress-that-forgets', 'content-strategy-community-practice')
 KIND = {'field-note': 'Field note', 'dispatch': 'Architecture note', 'artifact': 'Working artifact'}
 
 try:
@@ -119,13 +123,16 @@ def esc(s: str) -> str:
 
 
 def plates_block(deck: dict | None, plates: list[dict]) -> str:
+    """The whole deck, after the essay. Each plate also sits beside its own
+    section (lib.md_to_html → plate-note), so this strip is the recap, not the
+    entrance: nothing stands between the title and the first paragraph."""
     if not deck:
         return ''
     items = ''.join(
         f'<li id="plate-{p["index"]}"><a href="#{p["anchor"]}"><img src="{p["src"]}" alt="{esc(p["alt"])}" loading="lazy" width="216" height="270">'
         f'{p["index"]} · {esc(p["label"])}</a></li>' for p in plates)
     return (f'<section class="plates" aria-label="The argument in {len(plates)} plates"><div class="plates-head">'
-            f'<h2>The argument in {len(plates)} plates</h2><span class="meta">Each plate links to the section it distils · '
+            f'<h2>The argument in {len(plates)} plates</h2><span class="meta">Each plate returns to the section it distils · '
             f'<a href="https://mazzeleczzare.com/social/{deck["slug"]}.pdf">PDF</a></span></div><ol>{items}</ol></section>')
 
 
@@ -141,25 +148,40 @@ def rail_block(post: dict, figures: list[dict], plates: list[dict], parts: list[
         out += '<h2>Figures</h2><ol>' + ''.join(f'<li><a href="#fig-{f["n"]}"><small>Fig. {f["n"]}</small>{esc(f["caption"][:70])}</a></li>' for f in figures) + '</ol>'
     if plates:
         out += '<h2>Plates</h2><ol>' + ''.join(f'<li><a href="#plate-{p["index"]}"><small>{p["index"]}</small>{esc(p["label"])}</a></li>' for p in plates) + '</ol>'
-    out += '<h2>Around it</h2><ol><li><a href="#xref">Related and linked-from</a></li></ol>'
+    out += '<h2>Around it</h2><ol><li><a href="#xref">Where this essay sits</a></li></ol>'
     summary = f'Contents · {len(marks)} parts' + (f' · {len(figures)} figures' if figures else '') + (f' · {len(plates)} plates' if plates else '')
     return out, summary
 
 
 def xref_block(slug: str, posts: dict, back: dict, deck: dict | None, rendered: set[str]) -> str:
-    def href(s):
-        return f'{s}.html' if s in rendered else f'https://mazzeleczzare.com/blog/{s}/'
+    """End matter from data that exists: the type listing (every essay), the
+    project page and sibling essays (essays with `project:`), the essays that
+    link here (only when there are any), the plates and the live page.
+    The listing, project and sibling links are lib.end_matter_targets, the list
+    reach.json counts; "More …" adds the three newest essays of the same type.
+    A section with nothing in it is left out, never shown empty."""
+    def href(path):
+        s = path.removeprefix('/blog/').rstrip('/')
+        return f'{s}.html' if s in rendered else f'https://mazzeleczzare.com{path}'
 
-    rel = lib.related(slug, posts)
-    rel_html = ''.join(f'<li><a href="{href(s)}">{esc(posts[s]["title"])}</a><span class="meta">{esc(r)}</span></li>' for s, r in rel) \
-        or '<li class="empty">Nothing shares a project or tag yet.</li>'
-    bl = back.get(slug, [])
-    bl_html = ''.join(f'<li><a href="{href(s)}">{esc(posts[s]["title"])}</a></li>' for s in bl) \
-        or '<li class="empty">No other essay links here yet.</li>'
+    p = posts[slug]
+    listing, listing_name = lib.LISTINGS.get(p['kind'], lib.LISTINGS['field-note'])
+    blocks = []
+    if p['project']:
+        sib = lib.project_siblings(slug, posts)
+        rows = ''.join(f'<li><a href="{href(f"/blog/{o}/")}">{esc(posts[o]["title"])}</a><span class="meta">{esc(KIND.get(posts[o]["kind"], ""))} · {fmt_date(posts[o]["date"])}</span></li>' for o in sib)
+        blocks.append(f'<div><h2>Part of <a href="https://mazzeleczzare.com/project/{esc(p["project"])}/">{esc(p["project"].replace("-", " "))}</a></h2>'
+                      f'<ul>{rows or "<li><span class=meta>The only essay in this project so far; the project page gathers the rest of its work.</span></li>"}</ul></div>')
+    if back.get(slug):
+        rows = ''.join(f'<li><a href="{href(f"/blog/{o}/")}">{esc(posts[o]["title"])}</a></li>' for o in back[slug])
+        blocks.append(f'<div><h2>Cited by</h2><ul>{rows}</ul></div>')
+    more = [o for o in sorted(posts, key=lambda o: (posts[o]['date'], o), reverse=True) if o != slug and posts[o]['kind'] == p['kind']][:3]
+    rows = ''.join(f'<li><a href="{href(f"/blog/{o}/")}">{esc(posts[o]["title"])}</a><span class="meta">{fmt_date(posts[o]["date"])}</span></li>' for o in more)
+    blocks.append(f'<div><h2>More <a href="https://mazzeleczzare.com{listing}">{esc(listing_name.lower())}</a></h2><ul>{rows}</ul></div>')
     other = '<li><a href="#plate-1">The plates above</a><span class="meta">the argument, distilled</span></li>' if deck else ''
     other += f'<li><a href="https://mazzeleczzare.com/blog/{slug}/">This essay on the live site</a><span class="meta">current layout, for comparison</span></li>'
-    return (f'<div><h2>Related</h2><ul>{rel_html}</ul></div><div><h2>Linked from</h2><ul>{bl_html}</ul></div>'
-            f'<div><h2>Read it another way</h2><ul>{other}</ul></div>')
+    blocks.append(f'<div><h2>Read it another way</h2><ul>{other}</ul></div>')
+    return ''.join(blocks)
 
 
 def render_essay(post: dict, posts: dict, back: dict, decks: dict, assets: Assets) -> str:
@@ -189,7 +211,7 @@ def render_essay(post: dict, posts: dict, back: dict, decks: dict, assets: Asset
         cover = f'<figure class="cover"><img src="{hero_src}" alt="{esc(post["hero_alt"])}" width="1400" height="1050"><figcaption class="meta">Cover · optional</figcaption></figure>'
     kicker = ''.join(f'<span>{esc(x)}</span>' for x in (post['category'], post['reading'], fmt_date(post['date'])) if x)
     fill = {
-        'title': esc(post['title']), 'source': post['file'], 'kind': esc(KIND.get(post['kind'], post['kind'])), 'kicker': kicker,
+        'title': esc(post['title']), 'source': post['file'], 'kind': f'<a href="https://mazzeleczzare.com{lib.LISTINGS.get(post["kind"], lib.LISTINGS["field-note"])[0]}">{esc(KIND.get(post["kind"], post["kind"]))}</a>', 'kicker': kicker,
         'dek': f'<p class="dek">{esc(post["subtitle"] or post["description"])}</p>',
         'cover': cover, 'mast_class': '' if cover else ' no-cover', 'plates': plates_block(deck, plates),
         'rail': rail, 'rail_summary': summary, 'body': body,
@@ -199,6 +221,9 @@ def render_essay(post: dict, posts: dict, back: dict, decks: dict, assets: Asset
 
 
 def render_front(posts: dict, decks: dict, assets: Assets) -> str:
+    """Front-page mock. PARKED: the apex navigation plan (docs, Nov 14) decides in
+    burst 1 whether the index lives at /writing or /blog, so this is kept for
+    reference and not proposed for building. The template carries a visible notice."""
     pub = sorted((p for p in posts.values() if not p['draft']), key=lambda p: (p['date'], p['slug']), reverse=True)
 
     def href(p):
@@ -300,9 +325,12 @@ def build(dry: bool) -> dict[str, str]:
     files['front.html'] = render_front(posts, decks, assets)
     files['editorial.css'] = (TPL / 'editorial.css').read_text(encoding='utf-8')
     inv = {s: {k: p[k] for k in ('title', 'date', 'kind', 'decision', 'hero', 'tags', 'project', 'links', 'draft')}
-           | {'sections': [x['title'] for x in p['sections']], 'deck': s in decks, 'backlinks': back.get(s, [])}
+           | {'sections': [x['title'] for x in p['sections']], 'deck': s in decks, 'backlinks': back.get(s, []),
+              'siblings': lib.project_siblings(s, published) if s in published else []}
            for s, p in sorted(posts.items())}
     files['inventory.json'] = json.dumps({'version': VERSION, 'posts': inv}, indent=2, ensure_ascii=False) + '\n'
+    files['reach.json'] = json.dumps({'version': VERSION, 'note': 'path → published essays whose end matter links to it (lib.reach)',
+                                      'reach': lib.reach(published)}, indent=2) + '\n'
     files['migration-plan.json'] = json.dumps({'version': VERSION, 'rows': migration_plan(posts, decks)}, indent=2, ensure_ascii=False) + '\n'
     manifest = {'version': VERSION, 'pillow': Image is not None,
                 'text_sha256': {k: hashlib.sha256(v.encode()).hexdigest() for k, v in sorted(files.items())},

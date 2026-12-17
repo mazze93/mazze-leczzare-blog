@@ -197,23 +197,46 @@ def backlinks(posts: dict[str, dict]) -> dict[str, list[str]]:
     return {k: sorted(set(v)) for k, v in out.items()}
 
 
-def related(slug: str, posts: dict[str, dict], k: int = 3) -> list[tuple[str, str]]:
-    """Top-k (slug, reason) by shared project (weight 3) + shared tags.
-    Ties break by slug, so the order never depends on dict order."""
+LISTINGS = {
+    'field-note': ('/blog/field-notes/', 'Field notes'),
+    'dispatch': ('/blog/dispatches/', 'Dispatches'),
+    'artifact': ('/blog/artifacts/', 'Artifacts'),
+}
+
+
+def project_siblings(slug: str, posts: dict[str, dict]) -> list[str]:
+    """Other published essays that name the same `project:` slug, newest first
+    (ties by slug). This is the constellation's own grouping (utils/nodes.ts),
+    not a new graph: the apex plan's registry (burst 2) replaces the lookup,
+    not the shape. No project → no siblings; tags are deliberately not used."""
     me = posts[slug]
-    mine = {t.lower() for t in me['tags']}
-    scored = []
-    for other in sorted(posts):
-        if other == slug:
-            continue
-        o = posts[other]
-        shared = sorted(mine & {t.lower() for t in o['tags']})
-        same_proj = bool(me.get('project')) and me.get('project') == o.get('project')
-        score = 3 * same_proj + len(shared)
-        if score:
-            reason = (f"same project · {me['project']}" if same_proj else '') or ('shares ' + ', '.join(shared[:3]))
-            scored.append((-score, other, reason))
-    return [(s, r) for _, s, r in sorted(scored)[:k]]
+    if not me.get('project'):
+        return []
+    same = [o for o in posts if o != slug and posts[o].get('project') == me['project']]
+    return sorted(same, key=lambda o: (posts[o]['date'], o), reverse=True)
+
+
+def end_matter_targets(slug: str, posts: dict[str, dict]) -> list[str]:
+    """Every site path one essay's end matter links to: its type listing,
+    its project page and its sibling essays. One function, so the reach
+    count and the rendered page cannot disagree."""
+    p = posts[slug]
+    out = [LISTINGS.get(p['kind'], LISTINGS['field-note'])[0]]
+    if p.get('project'):
+        out.append(f"/project/{p['project']}/")
+    out += [f'/blog/{o}/' for o in project_siblings(slug, posts)]
+    return out
+
+
+def reach(posts: dict[str, dict]) -> dict[str, int]:
+    """Target path → how many published essay pages would link to it from
+    their end matter. Measures the redesign's share of the apex plan's
+    burst-3a rule (every page ≥1 inbound non-nav link)."""
+    count: dict[str, int] = {}
+    for slug in sorted(posts):
+        for t in set(end_matter_targets(slug, posts)):
+            count[t] = count.get(t, 0) + 1
+    return dict(sorted(count.items()))
 
 
 # ── 5. Markdown → HTML (the subset these essays use) ────────────────────────
@@ -299,11 +322,12 @@ def md_to_html(body: str, ctx: dict) -> tuple[str, list[dict]]:
             if ctx.get('hero_figure') and not has_embed:
                 h = ctx['hero_figure']
                 out.append(fig('image', h['src'], h['alt'], h.get('caption', '')))
+            out.append(plates_for(0))
 
     def plates_for(n):
         res = []
         for p in ctx.get('plates', []):
-            if p['section'] == n and n > 0:
+            if p['section'] == n and p.get('kind') != 'cover':
                 res.append(f'<aside class="plate-note" aria-label="Carousel plate {p["index"]}">'
                            f'<a href="#plate-{p["index"]}"><img src="{p["src"]}" alt="{html.escape(p["alt"])}" loading="lazy">'
                            f'<span>Plate {p["index"]} of {ctx["plate_total"]} · {html.escape(p["label"])}</span></a></aside>')

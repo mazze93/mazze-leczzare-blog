@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "posts": {
     "a-fortress-that-forgets": {
       "title": "A Fortress That Forgets",
@@ -24,7 +24,12 @@
         "Deployment"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "environment-started-thinking",
+        "the-page-said-verified",
+        "the-lighthouse-earns-its-floor"
+      ]
     },
     "a-picture-of-what-it-expected": {
       "title": "A Picture of What It Expected",
@@ -55,7 +60,8 @@
         "Who wrote what"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "cognitive-topology": {
       "title": "Cognitive Topology",
@@ -80,7 +86,10 @@
         "Read it"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "concept-is-not-the-state"
+      ]
     },
     "concept-is-not-the-state": {
       "title": "The Concept Is Not the State",
@@ -107,7 +116,10 @@
         "Sources"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "cognitive-topology"
+      ]
     },
     "content-strategy-community-practice": {
       "title": "Content Strategy as Community Practice",
@@ -137,14 +149,15 @@
         "What Comes Next"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "environment-started-thinking": {
       "title": "The Environment Started Thinking",
       "date": "2026-12-16",
       "kind": "dispatch",
-      "decision": "figure",
-      "hero": "../../assets/images/blog/environment-started-thinking-hero.jpeg",
+      "decision": "none",
+      "hero": "",
       "tags": [
         "stigmergy",
         "distributed cognition",
@@ -152,7 +165,9 @@
         "intentional fragility"
       ],
       "project": "intentional-fragility",
-      "links": [],
+      "links": [
+        "environment-started-thinking"
+      ],
       "draft": false,
       "sections": [
         "Biology already solved the coordination paradox",
@@ -165,7 +180,12 @@
         "Changes from the Substack version, 17 December 2026"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "the-page-said-verified",
+        "a-fortress-that-forgets",
+        "the-lighthouse-earns-its-floor"
+      ]
     },
     "evals-on-a-fixed-budget": {
       "title": "Evals on a Fixed Budget",
@@ -197,7 +217,8 @@
         "Who wrote what"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "maestro-in-practice": {
       "title": "MAESTRO in Practice",
@@ -223,7 +244,8 @@
         "Why the sourcing matters as much as the findings"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "mapping-curiosity": {
       "title": "Mapping Curiosity Across Disciplines",
@@ -243,7 +265,8 @@
       "draft": false,
       "sections": [],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "on-decay-rot-and-the-goblin-at-the-gate": {
       "title": "On Decay, Rot, and the Goblin at the Gate",
@@ -271,7 +294,8 @@
         "VII. On the Closing of Windows"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "secure-pride-origin": {
       "title": "From Erasure to Signal: Building Secure Pride",
@@ -299,7 +323,11 @@
         "The Work Continues"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "the-attack-surface-of-security-language",
+        "the-lock-icon-is-not-security"
+      ]
     },
     "southern-gothic-queer-survival": {
       "title": "Southern Gothic, Queer Survival, and the Poetry of Haunting",
@@ -326,7 +354,8 @@
         "Connection to Broader Practice"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "static-first-is-a-discipline": {
       "title": "Static-First Is a Discipline",
@@ -346,7 +375,10 @@
       "draft": false,
       "sections": [],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "welcome-to-the-studio"
+      ]
     },
     "the-attack-surface-of-security-language": {
       "title": "The Attack Surface of Security Language",
@@ -378,7 +410,11 @@
         "Sources"
       ],
       "deck": true,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "the-lock-icon-is-not-security",
+        "secure-pride-origin"
+      ]
     },
     "the-break-is-the-record": {
       "title": "The Break Is the Record",
@@ -404,7 +440,8 @@
         "What's left standing"
       ],
       "deck": true,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "the-circuit-closes": {
       "title": "The Circuit Closes",
@@ -424,7 +461,8 @@
       "draft": false,
       "sections": [],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "the-constellation-didnt-work-the-first-four-times": {
       "title": "The Constellation Didn't Work the First Four Times",
@@ -451,7 +489,8 @@
         "What this actually says"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "the-jingle-of-me": {
       "title": "The Jingle of Me",
@@ -481,7 +520,8 @@
         "The ugliest conclusion"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "the-lighthouse-earns-its-floor": {
       "title": "The Lighthouse Earns Its Floor",
@@ -502,7 +542,12 @@
       "draft": false,
       "sections": [],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "environment-started-thinking",
+        "the-page-said-verified",
+        "a-fortress-that-forgets"
+      ]
     },
     "the-lock-icon-is-not-security": {
       "title": "The Lock Icon Is Not Security",
@@ -531,7 +576,11 @@
         "The Core Thesis"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "the-attack-surface-of-security-language",
+        "secure-pride-origin"
+      ]
     },
     "the-page-said-verified": {
       "title": "The Page Said Verified",
@@ -561,7 +610,12 @@
         "What this actually says"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "environment-started-thinking",
+        "a-fortress-that-forgets",
+        "the-lighthouse-earns-its-floor"
+      ]
     },
     "the-tree-we-didnt-mean-to-build": {
       "title": "The Tree We Didn't Mean to Build",
@@ -589,7 +643,8 @@
         "VII. The Reshimu"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "the-tripwire-that-didnt-fire": {
       "title": "The Tripwire That Didn't Fire",
@@ -618,7 +673,8 @@
         "What actually held"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "we-all-float-on": {
       "title": "We All Float On",
@@ -644,7 +700,8 @@
         "True North"
       ],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": []
     },
     "welcome-to-the-studio": {
       "title": "Welcome to the Studio",
@@ -664,7 +721,10 @@
       "draft": false,
       "sections": [],
       "deck": false,
-      "backlinks": []
+      "backlinks": [],
+      "siblings": [
+        "static-first-is-a-discipline"
+      ]
     }
   }
 }

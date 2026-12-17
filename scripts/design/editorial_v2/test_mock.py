@@ -1,6 +1,6 @@
 """test_mock.py — the gate the editorial-v2 mock must pass before any live change.
 
-    python3 -I -m unittest scripts/design/editorial_v2/test_mock.py -v     # from the repo root
+    python3 -I scripts/design/editorial_v2/test_mock.py -v     # from the repo root
 
 Stdlib only (Pillow optional, as for render_mock.py). Every test reads the
 mock as rendered in memory by render_mock.build(dry=True), so it checks what
@@ -80,10 +80,14 @@ class Plan(unittest.TestCase):
         # Only the author fills author_confirmed; the live build reads it.
         self.assertTrue(all(r['author_confirmed'] is None for r in self.ROWS))
 
-    def test_the_case_that_started_this_is_a_figure(self):
+    def test_the_case_that_started_this_is_inline(self):
         # His words: "it is a diagram and should be included inline".
+        # #274 (2026-12-17) moved it into the body by hand, so the post now has
+        # no hero at all; the diagram must be an inline image, not a banner.
         row = next(r for r in self.ROWS if r['slug'] == 'environment-started-thinking')
-        self.assertEqual(row['decision'], 'figure')
+        self.assertIsNone(row['hero'])
+        self.assertEqual(row['decision'], 'none')
+        self.assertRegex(POSTS['environment-started-thinking']['body'], r'!\[[^\]]*\]\(|<img ')
 
     def test_pictures_that_only_contain_a_diagram_stay_covers(self):
         for slug in ('the-tree-we-didnt-mean-to-build', 'we-all-float-on'):
@@ -178,13 +182,76 @@ class CrossReferences(unittest.TestCase):
             for src in srcs:
                 self.assertIn(dst, pub[src]['links'])
 
-    def test_related_is_stable_and_excludes_self_and_drafts(self):
+    def test_siblings_share_the_project_and_exclude_self_and_drafts(self):
+        pub = {s: p for s, p in POSTS.items() if not p['draft']}
+        for slug, p in pub.items():
+            sib = lib.project_siblings(slug, pub)
+            self.assertNotIn(slug, sib)
+            self.assertFalse(set(sib) & set(DRAFTS), slug)
+            for o in sib:
+                self.assertEqual(pub[o]['project'], p['project'], f'{slug} → {o}')
+            if not p['project']:
+                self.assertEqual(sib, [], f'{slug}: no project, so no siblings (tags are not a graph)')
+
+    def test_every_essay_links_its_type_listing_and_project(self):
+        pub = {s: p for s, p in POSTS.items() if not p['draft']}
+        for slug, p in pub.items():
+            targets = lib.end_matter_targets(slug, pub)
+            self.assertIn(lib.LISTINGS[p['kind']][0], targets, slug)
+            if p['project']:
+                self.assertIn(f"/project/{p['project']}/", targets, slug)
+
+    def test_reach_counts_every_listing_page(self):
+        # The apex audit (2026-11-13) found each listing with 1 inbound link.
+        pub = {s: p for s, p in POSTS.items() if not p['draft']}
+        reach = lib.reach(pub)
+        for kind, (path, _) in lib.LISTINGS.items():
+            n = sum(1 for p in pub.values() if p['kind'] == kind)
+            self.assertEqual(reach.get(path, 0), n, path)
+        self.assertEqual(json.loads(FILES['reach.json'])['reach'], reach)
+
+    def test_rendered_end_matter_matches_the_targets(self):
         pub = {s: p for s, p in POSTS.items() if not p['draft']}
         for slug in rm.MOCK_ESSAYS:
-            r = lib.related(slug, pub)
-            self.assertEqual(r, lib.related(slug, pub))
-            self.assertNotIn(slug, [s for s, _ in r])
-            self.assertFalse(set(s for s, _ in r) & set(DRAFTS))
+            page = PAGES[f'{slug}.html']
+            end = page[page.index('id="xref"'):]
+            for t in lib.end_matter_targets(slug, pub):
+                local = t.removeprefix('/blog/').rstrip('/') + '.html'
+                self.assertTrue(f'href="https://mazzeleczzare.com{t}"' in end or f'href="{local}"' in end, f'{slug}: {t}')
+
+    def test_no_empty_sections_are_rendered(self):
+        for name, page in PAGES.items():
+            self.assertNotIn('class="empty"', page, name)
+            self.assertNotRegex(page, r'<ul>\s*</ul>', name)
+
+
+class Review(unittest.TestCase):
+    """Guards for what the 2026-12-17 self-review found in 0.1.0."""
+
+    def test_mock_includes_a_plain_essay(self):
+        def plain(slug):
+            p = POSTS[slug]
+            return not p['hero'] and slug not in DECKS and not p['project'] and '<PullQuote' not in p['body']
+        self.assertTrue(any(plain(s) for s in rm.MOCK_ESSAYS), 'mock shows only best cases')
+
+    def test_nothing_between_title_and_first_paragraph_but_contents(self):
+        for slug in rm.MOCK_ESSAYS:
+            page = PAGES[f'{slug}.html']
+            head = page[page.index('</header>', page.index('class="masthead')):page.index('id="opening"')]
+            self.assertNotIn('class="plates"', head, slug)
+            self.assertNotIn('<img', head.split('<div class="prose">')[0], slug)
+
+    def test_plates_strip_comes_after_the_prose(self):
+        for slug in rm.MOCK_ESSAYS:
+            page = PAGES[f'{slug}.html']
+            if 'class="plates"' in page:
+                self.assertGreater(page.index('class="plates"'), page.index('class="prose"'), slug)
+
+    def test_wide_layout_has_two_tracks_and_no_margin_column(self):
+        wide = CSS.split('@media (min-width: 1100px)')[1]
+        cols = re.search(r'\.essay \{[^}]*grid-template-columns:\s*([^;]+);', wide).group(1)
+        self.assertEqual(len(re.findall(r'var\(--rail\)|minmax\(', cols)), 2, cols)
+        self.assertNotIn('--margin', CSS)
 
 
 class Accessibility(unittest.TestCase):

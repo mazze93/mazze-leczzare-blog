@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "rows": [
     {
       "slug": "a-fortress-that-forgets",
@@ -79,16 +79,18 @@
     {
       "slug": "environment-started-thinking",
       "draft": false,
-      "hero": "../../assets/images/blog/environment-started-thinking-hero.jpeg",
-      "decision": "figure",
-      "confidence": "check",
-      "why": "alt text opens by naming a drawing",
+      "hero": null,
+      "decision": "none",
+      "confidence": "settled",
+      "why": "no hero image",
       "author_confirmed": null,
-      "frontmatter_change": "add heroPlacement: figure (+ heroCaption) — hero renders as Fig. 1, full brightness",
+      "frontmatter_change": "none",
       "deck": false,
       "share_line": null,
       "sections": 8,
-      "links_out": []
+      "links_out": [
+        "environment-started-thinking"
+      ]
     },
     {
       "slug": "evals-on-a-fixed-budget",
