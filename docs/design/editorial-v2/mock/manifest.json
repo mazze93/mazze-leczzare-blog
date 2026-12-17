@@ -1,0 +1,43 @@
+{
+  "version": "0.1.0",
+  "pillow": true,
+  "text_sha256": {
+    "a-fortress-that-forgets.html": "9712cfd0213a259fdb22d042c00036fc18e709720b101e7be250512fca189de3",
+    "editorial.css": "809d5800facceb01d3ac0bceaad079541385f1b69ab939ab7d576b52d07f8298",
+    "front.html": "183ea5987cd7e7e4bcd44f198bcdb11d618d563bb56c11aa36c079513b18494d",
+    "inventory.json": "ade5ed19919e7a22b721ae4e04793f2d8ba075afefddbb3f54795a2ddd9d2f53",
+    "migration-plan.json": "8beb5f8ee59ad007a854053c0267b19a05c85a1064ffb528186457cc8c2fe7ca",
+    "the-break-is-the-record.html": "03b44e22ba48554cebec3c5460d2c88d8677cdc7db40a45389c5215fc6e8afbc"
+  },
+  "assets": [
+    "assets/a-fortress-that-forgets-elevator-fortress-hero.webp",
+    "assets/a-fortress-that-forgets-hero-1400.webp",
+    "assets/a-fortress-that-forgets-hero-320.webp",
+    "assets/cognitive-topology-hero-320.webp",
+    "assets/concept-is-not-the-state-hero-320.webp",
+    "assets/environment-started-thinking-hero-1200.webp",
+    "assets/mapping-curiosity-hero-320.webp",
+    "assets/on-decay-rot-and-the-goblin-at-the-gate-hero-320.webp",
+    "assets/secure-pride-origin-hero-320.webp",
+    "assets/southern-gothic-queer-survival-hero-320.webp",
+    "assets/static-first-is-a-discipline-hero-320.svg",
+    "assets/the-attack-surface-of-security-language-hero-320.webp",
+    "assets/the-attack-surface-of-security-language-plate-01.webp",
+    "assets/the-break-is-the-record-hero-1400.svg",
+    "assets/the-break-is-the-record-hero-320.svg",
+    "assets/the-break-is-the-record-plate-01.webp",
+    "assets/the-break-is-the-record-plate-02.webp",
+    "assets/the-break-is-the-record-plate-03.webp",
+    "assets/the-break-is-the-record-plate-04.webp",
+    "assets/the-break-is-the-record-plate-05.webp",
+    "assets/the-break-is-the-record-plate-06.webp",
+    "assets/the-circuit-closes-hero-320.webp",
+    "assets/the-jingle-of-me-hero-320.webp",
+    "assets/the-lighthouse-earns-its-floor-hero-320.webp",
+    "assets/the-lock-icon-is-not-security-hero-320.webp",
+    "assets/the-tree-we-didnt-mean-to-build-hero-320.webp",
+    "assets/the-tripwire-that-didnt-fire-hero-320.webp",
+    "assets/we-all-float-on-hero-320.webp",
+    "assets/welcome-to-the-studio-hero-320.webp"
+  ]
+}

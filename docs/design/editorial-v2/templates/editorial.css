@@ -1,0 +1,234 @@
+/* editorial-v2 — test mock stylesheet (template, v0.1.0)
+   ─────────────────────────────────────────────────────────────────────────
+   Tokens are the site's own Kintsugi (dark) and Haven/Ink (light) values,
+   copied from src/styles/global.css on 2026-12-17. test_mock.py reads the
+   two token blocks below and checks every text/ground pair against WCAG AA,
+   so a token edit here is a tested edit.
+   Layout: mobile first. One column under 1100px; above it a three-track
+   grid — rail · text · margin — where plates, figures and statements
+   break out of the text measure into the margin.
+   Z-index: none used. Sticky rail sits in its own grid track, so nothing
+   overlaps anything.                                                       */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --bg: #0b0e15;
+  --surface: #121723;
+  --ink: #ece7da;        /* headings, title */
+  --text: #c4bdab;       /* prose */
+  --muted: #a39c84;      /* subtitles, deks */
+  --faint: #7a9090;      /* meta lines */
+  --gold: #cda24e;       /* § marks, seam */
+  --gold-hi: #e6c478;    /* statement quotes, links on hover */
+  --teal: #5CCFCF;       /* links */
+  --coral: #F07178;      /* one accent: the live / interactive mark */
+  --rule: #1f2633;
+  --hair: rgba(205, 162, 78, 0.22);
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --prose: 'Literata', Georgia, serif;
+  --mono: 'DM Mono', 'Courier New', monospace;
+  --rail: 13.5rem;
+  --margin: 15rem;
+  --gap: 2.75rem;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f0e8;
+    --surface: #ede8de;
+    --ink: #0b0e15;
+    --text: #1b2130;
+    --muted: #4a4538;
+    --faint: #4e6460;
+    --gold: #6f5628;
+    --gold-hi: #6f5628;
+    --teal: #186058;
+    --coral: #b02818;
+    --rule: #d4ccc0;
+    --hair: rgba(111, 86, 40, 0.28);
+    color-scheme: light;
+  }
+}
+
+/* ── 2. Base ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font: 400 1.0625rem/1.7 var(--prose);
+  overflow-x: clip;
+}
+a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--gold-hi); }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; border-radius: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+code { font: 0.88em var(--mono); overflow-wrap: anywhere; }
+pre { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); padding: 1rem; font-size: 0.85rem; line-height: 1.55; }
+pre code { font-size: inherit; }
+.meta, .kicker, .rail h2, .rail-mobile h2, .fig-n, .sec-n, .badge, .plate-note span {
+  font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.02em; color: var(--faint);
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 1rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.9rem; width: 100%; }
+th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+
+/* ── 3. Site bar (stand-in for Header.astro) ───────────────────────────── */
+.sitebar { border-bottom: 1px solid var(--rule); }
+.sitebar .wrap { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; align-items: baseline; padding-block: 0.8rem; }
+.sitebar b { font: 600 1.15rem var(--display); color: var(--ink); margin-right: auto; }
+.sitebar a { font: 0.8rem var(--mono); color: var(--muted); text-decoration: none; padding-block: 0.6rem; }
+.sitebar a[aria-current] { color: var(--ink); border-bottom: 1px solid var(--gold); }
+
+/* ── 4. Essay masthead ─────────────────────────────────────────────────── */
+.masthead { padding: 2rem 0 1.25rem; border-bottom: 1px solid var(--hair); }
+.kicker { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; margin: 0 0 1rem; }
+.kicker .type { color: var(--gold); }
+.title { font: 300 clamp(2.4rem, 1.3rem + 5vw, 4.6rem)/1.02 var(--display); color: var(--ink); margin: 0 0 0.6rem; letter-spacing: -0.01em; }
+.title em { font-style: italic; font-weight: 500; }
+.dek { font: italic 400 clamp(1.15rem, 1rem + 0.8vw, 1.5rem)/1.35 var(--display); color: var(--muted); margin: 0; max-width: 38rem; }
+.cover { margin: 1.5rem 0 0; }
+.cover img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.cover figcaption { margin-top: 0.4rem; }
+
+/* ── 5. Plates strip (the carousel, built in from the top) ─────────────── */
+.plates { margin: 1.25rem 0 0; }
+.plates-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
+.plates-head h2 { font: 500 1.05rem var(--display); color: var(--ink); margin: 0; }
+.plates ol {
+  list-style: none; margin: 0; padding: 0 0 0.6rem;
+  display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory;
+}
+.plates li { flex: 0 0 min(42vw, 8.5rem); scroll-snap-align: start; }
+.plates li a { display: block; color: var(--muted); text-decoration: none; font: 0.72rem/1.3 var(--mono); }
+.plates li img { border: 1px solid var(--rule); margin-bottom: 0.35rem; aspect-ratio: 4 / 5; object-fit: cover; }
+.plates li a:hover img { border-color: var(--gold); }
+.plates li:target img { outline: 2px solid var(--gold-hi); }
+
+/* ── 6. Rail (contents · figures · plates · cross-refs) ────────────────── */
+/* Two copies of one list, no script: a <details> on phones, a sticky <nav>
+   in its own grid track on wide screens. */
+.rail { display: none; }
+.rail-mobile { margin: 1rem 0; border: 1px solid var(--rule); background: var(--surface); }
+.rail-mobile summary { cursor: pointer; padding: 0.8rem 1rem; font: 0.8rem var(--mono); color: var(--ink); min-height: 44px; }
+.rail-mobile .inner { padding: 0 1rem 1rem; }
+.rail h2, .rail-mobile h2 { margin: 1rem 0 0.35rem; text-transform: none; }
+.rail ol, .rail-mobile ol { list-style: none; margin: 0; padding: 0; font: 0.95rem/1.35 var(--display); }
+.rail li, .rail-mobile li { padding: 0.28rem 0; border-top: 1px solid var(--rule); }
+.rail li a, .rail-mobile li a { color: var(--text); text-decoration: none; display: block; }
+.rail li a:hover, .rail-mobile li a:hover { color: var(--gold-hi); }
+.rail li small, .rail-mobile li small { font: 0.7rem var(--mono); color: var(--faint); margin-right: 0.35rem; }
+
+/* ── 7. Prose ──────────────────────────────────────────────────────────── */
+.prose { padding: 1.5rem 0 2rem; }
+.prose > p, .prose li { max-width: 40rem; }
+.prose p { margin: 0 0 1.35em; }
+.prose .lead { font-size: 1.18em; color: var(--ink); }
+.prose .lead::first-letter { font: 500 3.6em/0.8 var(--display); float: left; margin: 0.06em 0.08em 0 0; color: var(--gold-hi); }
+.prose h2 { font: 400 clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem)/1.15 var(--display); color: var(--ink); margin: 2.6rem 0 1rem; padding-top: 0.9rem; border-top: 1px solid var(--hair); }
+.prose h2 .sec-n { display: block; color: var(--gold); margin-bottom: 0.3rem; }
+.prose h3 { font: 600 1.25rem var(--display); color: var(--ink); margin: 2rem 0 0.6rem; }
+.prose strong { color: var(--ink); }
+.prose del { color: var(--faint); }
+.prose blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 1px solid var(--gold); color: var(--muted); font-style: italic; }
+.prose .byline { font: 0.8rem var(--mono); color: var(--faint); }
+hr.seam { border: 0; height: 1px; margin: 2.5rem auto; width: 40%; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+/* Statement quote: a sentence of the essay, set as a statement, not a box. */
+.statement { margin: 2.25rem 0; padding: 1.1rem 0 1rem; border: 0; border-top: 2px solid var(--gold); border-bottom: 1px solid var(--hair); font-style: normal; }
+.statement p { font: italic 400 clamp(1.6rem, 1.15rem + 2vw, 2.5rem)/1.15 var(--display); color: var(--gold-hi); margin: 0; }
+
+/* Figures: in the text, numbered, captioned, never dimmed. */
+.fig { margin: 2rem 0; }
+.fig img { width: 100%; border: 1px solid var(--rule); background: var(--surface); }
+.fig figcaption { margin-top: 0.5rem; font: 0.85rem/1.45 var(--prose); color: var(--muted); max-width: 40rem; }
+.fig .fig-n { color: var(--gold); margin-right: 0.35rem; }
+.fig-live { display: grid; gap: 0.35rem; padding: 1.5rem; border: 1px solid var(--rule); border-left: 3px solid var(--coral); background: var(--surface); text-decoration: none; min-height: 44px; }
+.fig-live span { font: 0.72rem var(--mono); color: var(--coral); }
+.fig-live strong { font: 400 1.35rem/1.2 var(--display); color: var(--ink); }
+.fig-live em { font: 0.75rem var(--mono); color: var(--faint); font-style: normal; }
+
+/* Plate notes: the plate that distils this section, beside it. */
+.plate-note { margin: 0.25rem 0 1.25rem; }
+.plate-note a { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.75rem; align-items: center; text-decoration: none; min-height: 44px; }
+.plate-note img { border: 1px solid var(--rule); aspect-ratio: 4 / 5; object-fit: cover; }
+
+/* ── 8. Cross-references (end matter) ──────────────────────────────────── */
+.xref { border-top: 2px solid var(--gold); padding: 1.25rem 0 3rem; display: grid; gap: 1.5rem; }
+.xref h2 { font: 500 1.4rem var(--display); color: var(--ink); margin: 0 0 0.5rem; }
+.xref ul { list-style: none; margin: 0; padding: 0; }
+.xref li { padding: 0.55rem 0; border-top: 1px solid var(--rule); }
+.xref li a { font: 500 1.15rem/1.25 var(--display); color: var(--ink); text-decoration: none; }
+.xref li a:hover { color: var(--gold-hi); }
+.xref li span { display: block; }
+.xref .empty { color: var(--faint); font-size: 0.9rem; }
+
+/* ── 9. Front page (the index as a magazine front) ─────────────────────── */
+.front-mast { padding: 2rem 0 1rem; border-bottom: 2px solid var(--gold); }
+.front-mast h1 { font: 300 clamp(2.6rem, 1.4rem + 5vw, 5rem)/1 var(--display); color: var(--ink); margin: 0.4rem 0 0.4rem; }
+.front-mast p { margin: 0; color: var(--muted); font: italic 1.2rem/1.4 var(--display); }
+.front { display: grid; gap: 2rem; padding: 1.5rem 0 3rem; }
+.lead-story a { text-decoration: none; color: inherit; display: block; }
+.lead-story img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border: 1px solid var(--rule); margin-bottom: 0.9rem; }
+.lead-story h2 { font: 300 clamp(2rem, 1.3rem + 3vw, 3.4rem)/1.04 var(--display); color: var(--ink); margin: 0.3rem 0 0.5rem; }
+.lead-story p { color: var(--muted); margin: 0 0 0.6rem; font-size: 1.02rem; }
+.col h2 { font: 500 1.2rem var(--display); color: var(--ink); margin: 0 0 0.35rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--gold); }
+.entry { display: grid; grid-template-columns: 1fr 4.75rem; gap: 0.75rem; padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.entry.no-img { grid-template-columns: 1fr; }
+.entry a { text-decoration: none; color: inherit; }
+.entry h3 { font: 500 1.2rem/1.15 var(--display); color: var(--ink); margin: 0.15rem 0 0.3rem; }
+.entry a:hover h3 { color: var(--gold-hi); }
+.entry p { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--muted); }
+.entry img { aspect-ratio: 1; object-fit: cover; border: 1px solid var(--rule); }
+.badges { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
+.badge { border: 1px solid var(--rule); padding: 0.05rem 0.4rem; }
+.badge--plates { color: var(--gold); border-color: var(--hair); }
+.shelf ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; }
+.shelf li { flex: 0 0 8rem; scroll-snap-align: start; font: 0.72rem/1.3 var(--mono); }
+.shelf img { aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--rule); margin-bottom: 0.3rem; }
+.index-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font: 0.8rem/1.8 var(--mono); }
+.index-list a { color: var(--text); }
+.index-list small { color: var(--faint); }
+
+/* ── 10. Wide screens: the magazine grid ───────────────────────────────── */
+@media (min-width: 1100px) {
+  .essay {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 40rem) var(--margin);
+    column-gap: var(--gap);
+    justify-content: center;
+  }
+  .masthead { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: var(--gap); align-items: end; }
+  .masthead.no-cover { grid-template-columns: minmax(0, 1fr); }
+  .masthead .cover { margin: 0; }
+  .plates { grid-column: 1 / -1; }
+  .plates li { flex-basis: 9.5rem; }
+  .rail-mobile { display: none; }
+  .rail { display: block; grid-column: 1; grid-row: 3 / span 2; align-self: start; position: sticky; top: 1rem; margin-top: 1.5rem; border: 0; background: none; max-height: calc(100vh - 2rem); overflow-y: auto; }
+  .rail .inner { padding: 0; }
+  .prose { grid-column: 2; }
+  .xref { grid-column: 2 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Break-outs into the margin track. */
+  .fig--wide, .statement { margin-right: calc(-1 * (var(--margin) + var(--gap))); }
+  .fig--wide figcaption { max-width: 40rem; }
+  .plate-note { float: right; clear: right; width: var(--margin); margin: 0.3rem calc(-1 * (var(--margin) + var(--gap))) 1rem 0; }
+  .plate-note a { grid-template-columns: 1fr; }
+  .front { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); }
+  .lead-story { grid-column: 1; grid-row: 1 / span 2; }
+  .shelf, .tags { grid-column: 1 / -1; }
+}
+
+/* ── 11. Motion: one entry reveal, off when asked ──────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .masthead > *, .front-mast > * { animation: rise 260ms ease-out both; }
+  .masthead > :nth-child(2), .front-mast > :nth-child(2) { animation-delay: 60ms; }
+  .masthead > :nth-child(3), .front-mast > :nth-child(3) { animation-delay: 120ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

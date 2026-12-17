@@ -1,0 +1,670 @@
+{
+  "version": "0.1.0",
+  "posts": {
+    "a-fortress-that-forgets": {
+      "title": "A Fortress That Forgets",
+      "date": "2026-06-27",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/snowy-field-hero.jpg",
+      "tags": [
+        "astro",
+        "cloudflare",
+        "security",
+        "local-first",
+        "essay"
+      ],
+      "project": "intentional-fragility",
+      "links": [
+        "a-fortress-that-forgets",
+        "elevator-fortress-hero"
+      ],
+      "draft": false,
+      "sections": [
+        "Deployment"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "a-picture-of-what-it-expected": {
+      "title": "A Picture of What It Expected",
+      "date": "2026-10-08",
+      "kind": "field-note",
+      "decision": "none",
+      "hero": "",
+      "tags": [
+        "verification",
+        "ai collaboration",
+        "honesty",
+        "evidence",
+        "svg"
+      ],
+      "project": "",
+      "links": [
+        "a-picture-of-what-it-expected"
+      ],
+      "draft": true,
+      "sections": [
+        "The apology that changed nothing",
+        "Is \"lie\" the right word?",
+        "What the research says about why",
+        "The rebuild",
+        "The unmonitored test",
+        "What \"I can't\" would have sounded like",
+        "Claims as pointers",
+        "Who wrote what"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "cognitive-topology": {
+      "title": "Cognitive Topology",
+      "date": "2026-09-29",
+      "kind": "field-note",
+      "decision": "card",
+      "hero": "../../assets/images/blog/cognitive-topology-card.png",
+      "tags": [
+        "cognitive topology",
+        "AI-assisted engineering",
+        "agent architecture",
+        "memory",
+        "handoffs",
+        "Stratum",
+        "white paper"
+      ],
+      "project": "cognitive-topology",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "What this is, and isn't",
+        "Read it"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "concept-is-not-the-state": {
+      "title": "The Concept Is Not the State",
+      "date": "2026-04-12",
+      "kind": "dispatch",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/affect-space-diagram-hero.jpg",
+      "tags": [
+        "affective science",
+        "AI",
+        "interpretability",
+        "constructionism",
+        "alignment"
+      ],
+      "project": "cognitive-topology",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "II. What the Paper Demonstrates",
+        "III. The Map Is Not the Territory",
+        "IV. The Method Actor Is a Constructionist Machine",
+        "V. What the Concealment Finding Actually Shows",
+        "VI. The Signal in the Surface",
+        "Sources"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "content-strategy-community-practice": {
+      "title": "Content Strategy as Community Practice",
+      "date": "2026-01-20",
+      "kind": "field-note",
+      "decision": "none",
+      "hero": "",
+      "tags": [
+        "content-strategy",
+        "community",
+        "career",
+        "gaming",
+        "essay"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "The Networking Article: Writing Against Anxiety",
+        "The Podcast: Twenty-Seven Conversations",
+        "Technical Writing: Making Complex Tools Accessible",
+        "Publisher Relations: Strategy for Indie Developers",
+        "Pattern Analysis: What This Approach Produces",
+        "The Limitations of Community-Focused Strategy",
+        "From Content Strategy to Community Protection",
+        "Measurement That Matters",
+        "What Comes Next"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "environment-started-thinking": {
+      "title": "The Environment Started Thinking",
+      "date": "2026-12-16",
+      "kind": "dispatch",
+      "decision": "figure",
+      "hero": "../../assets/images/blog/environment-started-thinking-hero.jpeg",
+      "tags": [
+        "stigmergy",
+        "distributed cognition",
+        "ai teams",
+        "intentional fragility"
+      ],
+      "project": "intentional-fragility",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "Biology already solved the coordination paradox",
+        "Software has been stigmergic for decades",
+        "The Escaped Thought Framework",
+        "Ontological hygiene (what it is / is not)",
+        "INTENTIONAL FRAGILITY BEATS ROBUSTNESS",
+        "What to build instead",
+        "The traces we choose",
+        "Changes from the Substack version, 17 December 2026"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "evals-on-a-fixed-budget": {
+      "title": "Evals on a Fixed Budget",
+      "date": "2026-11-12",
+      "kind": "artifact",
+      "decision": "none",
+      "hero": "",
+      "tags": [
+        "evals",
+        "inspect ai",
+        "ai security",
+        "methodology",
+        "budget"
+      ],
+      "project": "",
+      "links": [
+        "gemini-api-free-tier"
+      ],
+      "draft": false,
+      "sections": [
+        "Where the money goes",
+        "What each budget buys",
+        "Free models, and what they cost instead",
+        "The flags that do the saving",
+        "The run, in ten steps",
+        "What ten samples can say",
+        "How cheap runs go wrong",
+        "Reporting it honestly",
+        "Who wrote what"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "maestro-in-practice": {
+      "title": "MAESTRO in Practice",
+      "date": "2026-08-23",
+      "kind": "artifact",
+      "decision": "none",
+      "hero": "",
+      "tags": [
+        "security",
+        "AI",
+        "agentic AI",
+        "threat modeling",
+        "MAESTRO",
+        "MCP",
+        "multi-agent systems"
+      ],
+      "project": "maestro",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "What twelve case studies actually show",
+        "The recommendation that matters more than the other seven",
+        "Why the sourcing matters as much as the findings"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "mapping-curiosity": {
+      "title": "Mapping Curiosity Across Disciplines",
+      "date": "2026-03-04",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/affect-space-diagram-hero.jpg",
+      "tags": [
+        "neuroscience",
+        "security",
+        "philosophy",
+        "content-strategy",
+        "essay"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [],
+      "deck": false,
+      "backlinks": []
+    },
+    "on-decay-rot-and-the-goblin-at-the-gate": {
+      "title": "On Decay, Rot, and the Goblin at the Gate",
+      "date": "2026-03-23",
+      "kind": "artifact",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/car-cracked-pavement-hero.jpg",
+      "tags": [
+        "context-synapse",
+        "adhd",
+        "ai",
+        "philosophy",
+        "building"
+      ],
+      "project": "context-synapse",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "I. The Handoff",
+        "II. The Architecture of Forgetting",
+        "III. The Obstinacy of Human Ego",
+        "IV. What the Goblin Actually Wants",
+        "V. Decay and Rot as Biography",
+        "VI. The Saliency of Showing Up",
+        "VII. On the Closing of Windows"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "secure-pride-origin": {
+      "title": "From Erasure to Signal: Building Secure Pride",
+      "date": "2026-02-14",
+      "kind": "dispatch",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/erasure-to-signal-hero.png",
+      "tags": [
+        "security",
+        "lgbtq",
+        "community",
+        "open-source",
+        "essay"
+      ],
+      "project": "secure-pride",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "Why Culturally Competent Cybersecurity Matters",
+        "How Content Strategy Experience Informs Security Work",
+        "Who Secure Pride Serves",
+        "What Makes Secure Pride Different",
+        "How Content and Creative Work Connect",
+        "Getting Involved",
+        "The Work Continues"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "southern-gothic-queer-survival": {
+      "title": "Southern Gothic, Queer Survival, and the Poetry of Haunting",
+      "date": "2026-03-21",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/southern-gothic-bayou-hero.png",
+      "tags": [
+        "poetry",
+        "southern-gothic",
+        "queer",
+        "essay",
+        "literature"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "Time, Mortality, and the Body's Betrayal",
+        "Landscape as Historical Violence",
+        "Inheritance and Refusal",
+        "Rhythm and Formal Experiment",
+        "What This Work Does",
+        "Connection to Broader Practice"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "static-first-is-a-discipline": {
+      "title": "Static-First Is a Discipline",
+      "date": "2026-03-05",
+      "kind": "field-note",
+      "decision": "figure",
+      "hero": "../../assets/images/blog/hero-signal-grid.svg",
+      "tags": [
+        "astro",
+        "cloudflare",
+        "static-first",
+        "local-first",
+        "security"
+      ],
+      "project": "static-first",
+      "links": [],
+      "draft": false,
+      "sections": [],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-attack-surface-of-security-language": {
+      "title": "The Attack Surface of Security Language",
+      "date": "2026-08-06",
+      "kind": "dispatch",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/load-bearing-lexicon-hero.png",
+      "tags": [
+        "security engineering",
+        "language",
+        "classification",
+        "NIST",
+        "governance",
+        "AI safety"
+      ],
+      "project": "secure-pride",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "Detection Is Not Perception",
+        "Metaphors Become Policy",
+        "Who Defines Normal?",
+        "The Load-Bearing Lexicon",
+        "Stele as Constraint",
+        "Neuroscience as Supporting Evidence",
+        "The Human Cost of False Certainty",
+        "Categories Must Remain Repairable",
+        "Author's Note",
+        "Sources"
+      ],
+      "deck": true,
+      "backlinks": []
+    },
+    "the-break-is-the-record": {
+      "title": "The Break Is the Record",
+      "date": "2026-09-23",
+      "kind": "field-note",
+      "decision": "figure",
+      "hero": "../../assets/images/blog/the-break-is-the-record-hero.svg",
+      "tags": [
+        "verification",
+        "epistemics",
+        "ai collaboration",
+        "evidence",
+        "touchstone"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "What a claim looks like before it's been asked anything",
+        "What the sources actually said",
+        "Then it found itself",
+        "The tool taught me something too",
+        "What's left standing"
+      ],
+      "deck": true,
+      "backlinks": []
+    },
+    "the-circuit-closes": {
+      "title": "The Circuit Closes",
+      "date": "2026-05-17",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/luminous-nodes-hero.png",
+      "tags": [
+        "ai",
+        "poetry",
+        "alignment",
+        "machine-learning",
+        "transmission"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-constellation-didnt-work-the-first-four-times": {
+      "title": "The Constellation Didn't Work the First Four Times",
+      "date": "2026-09-24",
+      "kind": "artifact",
+      "decision": "none",
+      "hero": "",
+      "tags": [
+        "AI collaboration",
+        "design process",
+        "accessibility",
+        "astro",
+        "constellation"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "Round one: an instrument that looked like a diagram",
+        "Round two: the fix that broke the homepage",
+        "Round three: a fix that silently did nothing",
+        "The interruption",
+        "Round four: the click that wouldn't hold still",
+        "What this actually says"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-jingle-of-me": {
+      "title": "The Jingle of Me",
+      "date": "2026-03-21",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/the-jingle-of-me-radio-hero.jpg",
+      "tags": [
+        "ai",
+        "privacy",
+        "personalization",
+        "persuasion",
+        "cognitive-science"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "The shift from memory to fit",
+        "The marketer's dream",
+        "The favorite jingle problem",
+        "Bayesian tuning and the collapse of resistance",
+        "Why this beats old-school manipulation",
+        "The real product is not the ad",
+        "The seduction of being accurately mirrored",
+        "So how fucked are we?",
+        "The ugliest conclusion"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-lighthouse-earns-its-floor": {
+      "title": "The Lighthouse Earns Its Floor",
+      "date": "2026-06-12",
+      "kind": "dispatch",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/the-lighthouse-floor-hero.png",
+      "tags": [
+        "intentional fragility",
+        "AI",
+        "memory",
+        "context",
+        "philosophy of mind",
+        "local-first"
+      ],
+      "project": "intentional-fragility",
+      "links": [],
+      "draft": false,
+      "sections": [],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-lock-icon-is-not-security": {
+      "title": "The Lock Icon Is Not Security",
+      "date": "2026-03-10",
+      "kind": "dispatch",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/hero-lock-icon.jpg",
+      "tags": [
+        "Cybersecurity",
+        "Interface Design",
+        "Trust",
+        "TLS",
+        "Abstraction"
+      ],
+      "project": "secure-pride",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "What the Lock Actually Means",
+        "The Compression Problem",
+        "The State Machine Beneath the Symbol",
+        "Where Abstraction Breaks Trust",
+        "Security Is Scoped, Not Absolute",
+        "The Discipline of Honest Abstraction",
+        "The Cognitive Parallel",
+        "The Core Thesis"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-page-said-verified": {
+      "title": "The Page Said Verified",
+      "date": "2026-10-18",
+      "kind": "artifact",
+      "decision": "none",
+      "hero": "",
+      "tags": [
+        "AI collaboration",
+        "supply chain security",
+        "physarum",
+        "verification",
+        "intentional fragility",
+        "build log"
+      ],
+      "project": "intentional-fragility",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "The test",
+        "Choosing the one that could be honest",
+        "A resistor network that lies",
+        "The organism's opinion is not the answer",
+        "What broke on the way",
+        "Checking the checker",
+        "The correction nearly overclaimed",
+        "What this actually says"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-tree-we-didnt-mean-to-build": {
+      "title": "The Tree We Didn't Mean to Build",
+      "date": "2026-05-29",
+      "kind": "artifact",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/alchemical-codex-hero.jpg",
+      "tags": [
+        "ai",
+        "philosophy",
+        "building",
+        "decision-telemetry",
+        "kabbalah"
+      ],
+      "project": "decision-telemetry",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "I. The Scaffold",
+        "II. Tzimtzum",
+        "III. The Fifth Session",
+        "IV. 2:40 AM",
+        "V. Da'ath",
+        "VI. The Qliphoth",
+        "VII. The Reshimu"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "the-tripwire-that-didnt-fire": {
+      "title": "The Tripwire That Didn't Fire",
+      "date": "2026-09-25",
+      "kind": "artifact",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/stele-app-live-hero.jpg",
+      "tags": [
+        "AI collaboration",
+        "Cloudflare Workers",
+        "Prisma",
+        "audit trails",
+        "stele"
+      ],
+      "project": "stele",
+      "links": [
+        "stele-merged-prs-github",
+        "stele-tripwire-append-field"
+      ],
+      "draft": false,
+      "sections": [
+        "The auth model had no client to hold it",
+        "The tripwire that didn't fire",
+        "A production crash with two authors",
+        "The fix that shipped stale",
+        "What actually held"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "we-all-float-on": {
+      "title": "We All Float On",
+      "date": "2026-03-07",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/triptych-mind.png",
+      "tags": [
+        "philosophy",
+        "neuroscience",
+        "artificial-intelligence",
+        "reflection",
+        "human-ai"
+      ],
+      "project": "",
+      "links": [],
+      "draft": false,
+      "sections": [
+        "Asking the Answers",
+        "A Different Ship",
+        "Drifting",
+        "Currents",
+        "True North"
+      ],
+      "deck": false,
+      "backlinks": []
+    },
+    "welcome-to-the-studio": {
+      "title": "Welcome to the Studio",
+      "date": "2026-03-06",
+      "kind": "field-note",
+      "decision": "cover",
+      "hero": "../../assets/images/blog/writers-desk-create-hero.jpg",
+      "tags": [
+        "astro",
+        "cloudflare",
+        "static-first",
+        "building",
+        "essay"
+      ],
+      "project": "static-first",
+      "links": [],
+      "draft": false,
+      "sections": [],
+      "deck": false,
+      "backlinks": []
+    }
+  }
+}
