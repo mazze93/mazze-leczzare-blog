@@ -16,12 +16,17 @@ Personal blog for Mazze LeCzzare Frazer. Astro 7 static site deployed to **Cloud
 ## Canonical Commands (from `package.json`)
 
 ```bash
-npm run dev        # Astro dev server on localhost:4321
+npm run dev        # Astro dev server on 127.0.0.1:4321 (production headers, report-only CSP)
+npm run dev:edge   # Build, then Pages Functions + middleware + _headers on 127.0.0.1:8788
 npm run build      # Static build → dist/
 npm run preview    # Preview dist/ locally
-npm run check      # astro build && tsc — repo-standard validation
+npm run check      # astro build && tsc && CSP hash check — repo-standard validation
+npm run csp:hashes # after a build: rewrite the script-lock allowlist (functions/utils/csp-hashes.generated.ts)
 npm run docs:check # Validate doc command refs and deployment terminology
 npm run test       # vitest run — unit tests for src/**/*.test.ts
+npm run test:ops   # node:test suites under scripts/ (cathedral, link check, live check)
+npm run links:check # After a build: every internal link in dist/ resolves
+npm run live:check # Smoke-check production (or pass a preview URL)
 ```
 
 **Always run `npm run check` before committing code changes.**
@@ -35,7 +40,7 @@ npm run test       # vitest run — unit tests for src/**/*.test.ts
 - **No external analytics** — telemetry is first-party only via `functions/api/share-event.ts`.
 - **No published email** — contact goes through `functions/api/contact.ts`. One approved exception: the résumé contact line on `/work/research-program-operations/` (see CLAUDE.md).
 - **JWT_SECRET must be ≥ 32 chars** — middleware and login fail closed if not met.
-- **Deployment platform is Cloudflare Pages** — do not use Workers adapter terminology. Local preview uses `npm run preview`, not wrangler's local server command.
+- **Deployment platform is Cloudflare Pages** — do not use Workers adapter terminology. `npm run preview` previews the static build; `npm run dev:edge` is the one sanctioned way to run the Pages runtime (Functions, middleware, `_headers`) locally. See CLAUDE.md, Local edge parity.
 
 ## Routes
 
@@ -54,6 +59,10 @@ npm run test       # vitest run — unit tests for src/**/*.test.ts
 | `/admin`           | `src/pages/admin/index.astro`       |
 | `/writing/`        | `src/pages/writing/index.astro` (publication catalogue) |
 | `/intentional-fragility/` | `public/intentional-fragility/index.html` (standalone spine page) |
+| `/agelace/`, `/agelace/guide/` | `public/agelace/index.html`, `public/agelace/guide/index.html` (standalone landing + install guide); Markdown alternates at `index.md` / `guide/index.md`; `llms.txt` |
+| `/llms.txt` | `public/llms.txt` (site-wide agent map) |
+| `/PATENTS.md` | `public/PATENTS.md` (patent reservation — copyright licenses grant no patents) |
+| `/theatre-of-dependencies/` | `public/theatre-of-dependencies/index.html` (standalone instrument landing) |
 | `/writing/what-i-can-stand-by/` | `public/writing/what-i-can-stand-by/index.html` (standalone) |
 | `/artifacts/tessera-claude-anchor.html` | `public/artifacts/tessera-claude-anchor.html` (standalone) |
 | `/rss.xml`         | `src/pages/rss.xml.js`              |
@@ -68,7 +77,7 @@ Runs on every request. Three responsibilities:
 
 1. **JWT auth** — protects all `/admin/*` routes. Reads `__Host-auth_token` cookie, verifies HS256 JWT against `JWT_SECRET`. Fails closed on missing or short secret.
 2. **Markdown-for-Agents** — when a request includes `Accept: text/markdown`, converts the HTML response to Markdown via `HTMLRewriter` and returns `Content-Type: text/markdown`.
-3. **Security headers** — sets CSP and `X-Frame-Options` on every response. `/artifacts/*` gets a relaxed `ARTIFACT_CSP`; everything else gets `DEFAULT_CSP`.
+3. **Security headers** — sets CSP and `X-Frame-Options` on every response. `/artifacts/*` gets a relaxed `ARTIFACT_CSP`; everything else gets `DEFAULT_CSP`, which allows inline script only by the SHA-256 hashes in `functions/utils/csp-hashes.generated.ts` (plus a per-response nonce for Cloudflare-injected scripts). `SCRIPT_LOCK_ENFORCED` is true, so production enforces `DEFAULT_CSP` (no `'unsafe-inline'`); setting it to false is the rollback, which re-enforces `LEGACY_DEFAULT_CSP` and sends `DEFAULT_CSP` as report-only. Open a page with `#csp-debug` to see violations.
 
 ## Content Collection Schema
 

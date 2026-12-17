@@ -26,6 +26,29 @@
           "type": "application/json"
         }
       ]
+    },
+    {
+      "anchor": "https://mazzeleczzare.com/agelace/",
+      "service-doc": [
+        {
+          "href": "https://mazzeleczzare.com/.well-known/agent-skills/agelace/SKILL.md",
+          "type": "text/markdown"
+        },
+        {
+          "href": "https://mazzeleczzare.com/agelace/llms.txt",
+          "type": "text/markdown"
+        },
+        {
+          "href": "https://mazzeleczzare.com/agelace/index.md",
+          "type": "text/markdown"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://mazzeleczzare.com/agelace/llms.txt",
+          "type": "text/markdown"
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,5 @@
+import { makeNonce, securityHeadersFor } from "./utils/csp";
+
 interface KVNamespace {
   get(key: string): Promise<string | null>;
 }
@@ -196,31 +198,16 @@ async function htmlToMarkdown(html: string): Promise<string> {
 }
 
 // ── Security headers ─────────────────────────────────────────────────────────
+// The policy itself lives in ./utils/csp.ts, shared with the dev server.
 
-const BASE_CSP = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-  "img-src 'self' data: blob:",
-  "connect-src 'self' https://challenges.cloudflare.com",
-  // 'self' lets a post embed its own /artifacts/*.html (ArtifactEmbed). Without
-  // it every embed was blank in production: the parent page's frame-src only
-  // allowed Turnstile. Found 2026-10-08 by loading the live
-  // /blog/the-break-is-the-record/ in Chromium; `astro preview` runs no
-  // middleware, so no local check could see it. The artifact side already
-  // permits it (frame-ancestors 'self'); every other page keeps 'none'.
-  "frame-src 'self' https://challenges.cloudflare.com",
-  "form-action 'self'",
-  "base-uri 'self'",
-  "upgrade-insecure-requests",
-].join("; ");
+/** Sets CSP (and, during the script-lock rollout, its report-only twin) and X-Frame-Options. */
+function setSecurityHeaders(headers: Headers, pathname: string): void {
+  for (const [name, value] of securityHeadersFor(pathname, makeNonce())) headers.set(name, value);
+}
 
-const DEFAULT_CSP = `${BASE_CSP}; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'`;
-const ARTIFACT_CSP = `${BASE_CSP}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'self'`;
-
-function withSecurityHeaders(response: Response, isArtifact: boolean): Response {
+function withSecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
-  headers.set("Content-Security-Policy", isArtifact ? ARTIFACT_CSP : DEFAULT_CSP);
-  headers.set("X-Frame-Options", isArtifact ? "SAMEORIGIN" : "DENY");
+  setSecurityHeaders(headers, pathname);
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -237,7 +224,6 @@ export async function onRequest(context: {
 }): Promise<Response> {
   const { request, next, env } = context;
   const url = new URL(request.url);
-  const isArtifact = url.pathname.startsWith("/artifacts/");
 
   // Protect /admin routes (redirect — CSP not needed on redirects)
   if (url.pathname.startsWith("/admin")) {
@@ -267,7 +253,7 @@ export async function onRequest(context: {
       }
     }
 
-    return withSecurityHeaders(await next(), false);
+    return withSecurityHeaders(await next(), url.pathname);
   }
 
   // Markdown for Agents: serve text/markdown when the client prefers it
@@ -285,17 +271,16 @@ export async function onRequest(context: {
       headers.set("Content-Type", "text/markdown; charset=utf-8");
       headers.set("Vary", "Accept");
       headers.set("x-markdown-tokens", String(tokenCount));
-      headers.set("Content-Security-Policy", isArtifact ? ARTIFACT_CSP : DEFAULT_CSP);
-      headers.set("X-Frame-Options", isArtifact ? "SAMEORIGIN" : "DENY");
+      setSecurityHeaders(headers, url.pathname);
 
       return new Response(markdown, { status: response.status, headers });
     }
 
     return withSecurityHeaders(
       new Response(response.body, { status: response.status, headers: new Headers(response.headers) }),
-      isArtifact
+      url.pathname
     );
   }
 
-  return withSecurityHeaders(await next(), isArtifact);
+  return withSecurityHeaders(await next(), url.pathname);
 }

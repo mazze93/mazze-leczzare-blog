@@ -1,0 +1,31 @@
+on:
+  workflow_dispatch: {}
+  pull_request: {}
+  push:
+    branches:
+    - main
+    - master
+    paths:
+    - .github/workflows/semgrep.yml
+  schedule:
+  # random HH:MM to avoid a load spike on GitHub Actions at 00:00
+  - cron: 52 19 * * *
+name: Semgrep
+jobs:
+  semgrep:
+    name: semgrep/ci
+    # Was self-hosted, but no runner ever picked the job up: runs sat queued
+    # until GitHub cancelled them, so semgrep never reported. GitHub-hosted is
+    # free for this public repo and runs the same semgrep/semgrep container.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+    container:
+      image: semgrep/semgrep
+    steps:
+    # Pinned to a full commit SHA, as in ci.yml: a tag can be repointed.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+    - run: semgrep ci

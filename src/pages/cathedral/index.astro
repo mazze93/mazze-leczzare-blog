@@ -1,0 +1,264 @@
+---
+// /cathedral/ — The Cathedral: a drawing set for the cognitive architecture.
+//
+// Rev 2 (2026-12-04) moved this from a standalone generated artifact
+// (/artifacts/cathedral.html, its own fonts and palette) into the site proper:
+// the site's header, footer, type and theme, on a cyanotype ground.
+//
+// Data:   src/data/cathedral/bricks.json    (scripts/cathedral/build.mjs, public GitHub data)
+//         src/data/cathedral/structure.json (hand-curated from stratum's tracks map)
+// Math:   src/utils/cathedral/*.ts           (pure, tested by cathedral.test.ts)
+// Script: src/scripts/cathedral/*.ts         (tooltip, scrubber, plate selection, ledger filters)
+// Style:  src/styles/cathedral.css           (scoped under body[data-layout="cathedral"])
+//
+// Every figure on this page is counted from the data at build time. The copy
+// that states a number takes it from the same functions the drawings use.
+import BaseHead from "../../components/BaseHead.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import Seam from "../../components/Seam.astro";
+import Elevation from "../../components/cathedral/Elevation.astro";
+import EstatePlate from "../../components/cathedral/EstatePlate.astro";
+import Details from "../../components/cathedral/Details.astro";
+import PaceChart from "../../components/cathedral/PaceChart.astro";
+import Schedule from "../../components/cathedral/Schedule.astro";
+import BrickLedger from "../../components/cathedral/BrickLedger.astro";
+import { BUILDINGS, figures, formatDate, kindOf } from "../../utils/cathedral/bricks";
+import { layElevation } from "../../utils/cathedral/elevation";
+import { layPlate } from "../../utils/cathedral/plate";
+import { rhythm, weeklyBins } from "../../utils/cathedral/pace";
+import type { Snapshot, Structure } from "../../utils/cathedral/types";
+import snapshotJson from "../../data/cathedral/bricks.json";
+import structureJson from "../../data/cathedral/structure.json";
+import "../../styles/cathedral.css";
+
+const snap = snapshotJson as unknown as Snapshot;
+const S = structureJson as unknown as Structure;
+
+const towers = layElevation(snap, S);
+const plate = layPlate(S);
+const weeks = weeklyBins(snap.bricks, snap.asOf);
+const { busiest, quietWeeks } = rhythm(weeks);
+const fig = figures(snap, S.nodes.length, S.edges.length);
+const bricksByRepo = Object.fromEntries(BUILDINGS.map((b) => [b.repo, snap.bricks.filter((x) => x.repo === b.repo).length]));
+const latestStructural = [...snap.bricks].reverse().find((b) => kindOf(b.kind).tone === "s");
+const latestIndex = latestStructural ? snap.bricks.lastIndexOf(latestStructural) : -1;
+const issued = formatDate(snap.asOf);
+
+const SHEETS = [
+  { id: "a-101", code: "A-101", title: "Elevation" },
+  { id: "g-001", code: "G-001", title: "Statement" },
+  { id: "a-201", code: "A-201", title: "The estate" },
+  { id: "a-301", code: "A-301", title: "Details" },
+  { id: "s-401", code: "S-401", title: "Schedule" },
+  { id: "l-501", code: "L-501", title: "Brick schedule" },
+  { id: "g-901", code: "G-901", title: "Notes" },
+];
+
+const NOTES: [string, string][] = [
+  ["Bricks.", `One brick is one merged pull request in Stele and Stratum, and one non-merge commit on main in Temenos, whose history is mostly direct commits. Counts: ${BUILDINGS.map((b) => `${b.name} ${bricksByRepo[b.repo]}`).join(", ")}. Bricks are not weighted by size, so a dependency bump and a new subsystem each count once; the bumps are drawn dim so they do not pass for structure.`],
+  ["Sources.", `Bricks, releases and open pull requests are read from the public GitHub API for github.com/mazze93/stele, /stratum and /temenos, as of ${issued}. The estate, its states and its edges are transcribed from the tracks map in the Stratum repository, checked against each repository's main branch on ${formatDate(S.set.mapCheckedAt)} and last updated ${formatDate(S.set.mapUpdatedAt)}. Tracks outside the three repositories may have moved since.`],
+  ["Private work.", "Checkmate and claude-stamp live in private repositories. They appear on the plate as the map describes them in public, with no links and no figures."],
+  ["Inference.", "Edge E25 is marked as inferred in the map itself. Every other edge cites a file in a repository. E28 records a documented absence: Stele is not a runtime dependency of Temenos."],
+  ["The instrument.", `The plate's centre, rings, limb ticks and rule are computed from the map at build time, never placed by eye. The rule's width is the margin between the track it points at (${plate.rule?.degree ?? 0} edges) and the runner-up (${plate.rule?.runnerUp ?? 0}). The chrome is borrowed from this site's constellation, where the same rule was first built.`],
+  ["Details.", "The drawings on A-301 are illustrative sequences, not traces of a real session. Each one cites the file that defines the rule it draws."],
+  ["Revision 2.", "Revision 1 was a standalone page with its own fonts and palette, generated as an artifact. It moved into the site so it could be linked from the navigation and argue with the rest of the work in the same type. The data and the claims did not change; the paper got darker."],
+  ["Regeneration.", "Run node scripts/cathedral/build.mjs in the site repository to refetch the bricks; the page rebuilds with the site."],
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="The Cathedral — a drawing set for a cognitive architecture"
+      description={`Three public systems for AI-augmented engineering, drawn from their repositories: ${fig.bricks} merged changes laid as bricks, ${fig.tracks} tracks on an astrolabe plate, and the rules that carry the load.`}
+    />
+  </head>
+  <body data-layout="cathedral">
+    <Header />
+    <main class="cx" id="main">
+      <!-- ══════════ SHEET RAIL ══════════ -->
+      <nav class="cx-rail" aria-label="Sheets in this set">
+        <div class="cx-rail__seam" aria-hidden="true"><Seam orientation="vertical" /></div>
+        <ol>
+          {SHEETS.map((s) => (
+            <li><a href={`#${s.id}`} data-sheet={s.id}><span class="cx-rail__code">{s.code}</span><span class="cx-rail__title">{s.title}</span></a></li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="cx-set">
+        <!-- ══════════ A-101 · COVER + ELEVATION ══════════ -->
+        <section class="cx-hero" id="a-101" aria-labelledby="cx-title">
+          <div class="cx-hero__type">
+            <p class="cx-eyebrow">Drawing set · Rev {S.set.revision} · issued {issued}</p>
+            <h1 id="cx-title" class="cx-title"><span class="cx-title__the">The</span><span class="cx-title__word">Cathedral</span></h1>
+          </div>
+
+          <p class="cx-hero__sub">
+            A cognitive architecture for AI-augmented engineering, drawn from the three public repositories it is being built in.
+            <span class="cx-hero__aside">One brick per merged change, laid in the order they were laid. Nothing here is drawn from memory.</span>
+          </p>
+
+          <div class="cx-hero__drawing">
+            <Elevation towers={towers} snap={snap} />
+          </div>
+
+          <div class="cx-hero__controls" id="cx-controls" hidden>
+            <button type="button" class="cx-btn cx-btn--primary" id="cx-play">Lay the bricks again</button>
+            <button type="button" class="cx-btn" id="cx-finish">Show it finished</button>
+            <label class="cx-sr" for="cx-scrub">Show the bricks laid up to this date</label>
+            <input type="range" id="cx-scrub" min="0" max="100" value="100" />
+            <output id="cx-scrub-out" for="cx-scrub">{`${snap.asOf} · ${fig.bricks} laid`}</output>
+          </div>
+
+          <aside class="cx-brick-card cx-glass" id="cx-brick-card" aria-live="polite">
+            <p class="cx-label">Brick detail</p>
+            <p class="cx-panel__ttl">Every brick is a change</p>
+            <p>Hover or tap one to read it. Keyboard and screen reader users will find every brick as text on sheet <a href="#l-501">L-501</a>.</p>
+            {latestStructural && (
+              <button type="button" class="cx-btn" data-select-brick={latestIndex}>
+                {`Latest structural brick: ${latestStructural.repo} ${typeof latestStructural.ref === "number" ? `#${latestStructural.ref}` : latestStructural.ref}`}
+              </button>
+            )}
+          </aside>
+
+          <dl class="cx-figures">
+            <div><dt>bricks laid since {formatDate(fig.firstDate)}</dt><dd>{fig.bricks}</dd></div>
+            <div><dt>structural: features, fixes, builds, records</dt><dd>{fig.structural}</dd></div>
+            <div><dt>dim: bumps, CI and chores, counted anyway</dt><dd>{fig.filler}</dd></div>
+            <div><dt>tagged releases</dt><dd>{fig.releases}</dd></div>
+            <div><dt>still wet: open pull requests</dt><dd>{fig.open}</dd></div>
+            <div><dt>tracks on the estate</dt><dd>{fig.tracks}</dd></div>
+          </dl>
+        </section>
+
+        <!-- ══════════ G-001 · STATEMENT + SYSTEMS ══════════ -->
+        <section class="cx-sheet cx-statement-sheet" id="g-001" aria-labelledby="cx-g001-h">
+          <header class="cx-sheet__head">
+            <span class="cx-sheet__ghost" aria-hidden="true">G-001</span>
+            <p class="cx-label">G-001 · Statement</p>
+            <h2 id="cx-g001-h">What it is built against</h2>
+          </header>
+          <div class="cx-statement cx-glass">
+            {S.statement.map((p, i) => <p class={i === 0 ? "cx-statement__lead" : undefined}>{p}</p>)}
+          </div>
+          <div class="cx-systems">
+            {S.systems.map((sys) => (
+              <article class="cx-sys cx-glass" style={`--c: var(--cx-${sys.repo})`} aria-labelledby={`cx-sys-${sys.repo}`}>
+                <p class="cx-label">{`${BUILDINGS.find((b) => b.repo === sys.repo)?.role} · ${sys.version} · ${sys.license}`}</p>
+                <h3 id={`cx-sys-${sys.repo}`} class="cx-sys__name">{sys.name}</h3>
+                <p class="cx-sys__role">{sys.role}</p>
+                <ul class="cx-sys__proofs">
+                  {sys.proofs.map((p) => <li><a href={p.href} target="_blank" rel="noopener noreferrer">{p.text}</a></li>)}
+                </ul>
+                <p class="cx-sys__stack">{sys.stack}</p>
+                <p class="cx-sys__links">
+                  <a href={`https://github.com/mazze93/${sys.repo}`} target="_blank" rel="noopener noreferrer">Source →</a>
+                  {sys.live && <a href={sys.live} target="_blank" rel="noopener noreferrer">Running →</a>}
+                  <a href="#a-101">{`${bricksByRepo[sys.repo]} bricks ↑`}</a>
+                </p>
+              </article>
+            ))}
+          </div>
+          <div class="cx-practice">
+            <h3 class="cx-subhead">House rules, kept in all three</h3>
+            <ol>
+              {S.practices.map((p) => <li>{p}</li>)}
+            </ol>
+          </div>
+        </section>
+
+        <!-- ══════════ A-201 · THE ESTATE ══════════ -->
+        <section class="cx-sheet" id="a-201" aria-labelledby="cx-a201-h">
+          <header class="cx-sheet__head">
+            <span class="cx-sheet__ghost" aria-hidden="true">A-201</span>
+            <p class="cx-label">A-201 · After the tracks map · checked {formatDate(S.set.mapCheckedAt)}</p>
+            <h2 id="cx-a201-h">The estate, read off an instrument</h2>
+            <p class="cx-lede">
+              A map would let me put things where they look tidy. A plate does not. {S.nodes.length} tracks and {S.edges.length} documented
+              edges decide where everything sits: the most-connected track takes the centre, rings are state, sectors are planes, and the
+              limb carries one tick per track. Select a track to isolate the edges that touch it.
+            </p>
+          </header>
+          <EstatePlate plate={plate} structure={S} bricksByRepo={bricksByRepo} />
+        </section>
+
+        <!-- ══════════ A-301 · DETAILS ══════════ -->
+        <section class="cx-sheet" id="a-301" aria-labelledby="cx-a301-h">
+          <header class="cx-sheet__head">
+            <span class="cx-sheet__ghost" aria-hidden="true">A-301</span>
+            <p class="cx-label">A-301 · Not to scale · illustrative sequences</p>
+            <h2 id="cx-a301-h">Three joints that carry the load</h2>
+            <p class="cx-lede">One rule from each building, drawn where it bears weight. None of them is clever. Each one costs something to keep, which is how you can tell it is structural and not decoration.</p>
+          </header>
+          <Details structure={S} />
+        </section>
+
+        <!-- ══════════ S-401 · SCHEDULE ══════════ -->
+        <section class="cx-sheet" id="s-401" aria-labelledby="cx-s401-h">
+          <header class="cx-sheet__head">
+            <span class="cx-sheet__ghost" aria-hidden="true">S-401</span>
+            <p class="cx-label">S-401 · Pace · releases · state · keystones</p>
+            <h2 id="cx-s401-h">Schedule of works</h2>
+            <p class="cx-lede">
+              Building alone is not a metronome, and the bars do not pretend otherwise.
+              {busiest && ` The busiest week, from ${formatDate(busiest.start)}, laid ${busiest.total}.`}
+              {quietWeeks > 0 && ` ${quietWeeks} ${quietWeeks === 1 ? "week" : "weeks"} laid nothing at all.`}
+              {" "}The gold line is what accumulates anyway.
+            </p>
+          </header>
+          <h3 class="cx-subhead"><span class="cx-bubble-badge">1</span>Bricks laid per week, by building, with the running total</h3>
+          <div class="cx-drawing cx-glass cx-scroll-x">
+            <PaceChart weeks={weeks} keystones={snap.keystones} total={fig.bricks} />
+          </div>
+          <Schedule snap={snap} structure={S} bricksByRepo={bricksByRepo} />
+        </section>
+
+        <!-- ══════════ L-501 · BRICK SCHEDULE ══════════ -->
+        <section class="cx-sheet" id="l-501" aria-labelledby="cx-l501-h">
+          <header class="cx-sheet__head">
+            <span class="cx-sheet__ghost" aria-hidden="true">L-501</span>
+            <p class="cx-label">L-501 · Every brick, as text</p>
+            <h2 id="cx-l501-h">Brick schedule</h2>
+            <p class="cx-lede">For anyone who prefers their evidence without the architecture. Newest first; each row opens the change it records.</p>
+          </header>
+          <BrickLedger snap={snap} />
+        </section>
+
+        <!-- ══════════ G-901 · NOTES ══════════ -->
+        <section class="cx-sheet" id="g-901" aria-labelledby="cx-g901-h">
+          <header class="cx-sheet__head">
+            <span class="cx-sheet__ghost" aria-hidden="true">G-901</span>
+            <p class="cx-label">G-901 · Method · sources · limits</p>
+            <h2 id="cx-g901-h">General notes</h2>
+          </header>
+          <ol class="cx-notes">
+            {NOTES.map(([b, t]) => <li><b>{b}</b> {t}</li>)}
+            <li><b>The map.</b> <a href={S.set.mapSource} target="_blank" rel="noopener noreferrer">Read the tracks map this set is transcribed from →</a></li>
+          </ol>
+          <div class="cx-coda">
+            <Seam />
+            <p class="cx-coda__line">Drawn by {S.set.architect}. The cathedral is not finished, and this drawing will say so for as long as that stays true.</p>
+            <p class="cx-coda__links">
+              <a href="/cognitive-topology/">The white paper it is built from</a>
+              <a href="/work/">Work</a>
+              <a href="/hire/">Hire</a>
+              <a href="/contact/">Contact</a>
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+    <Footer />
+    <div class="cx-tip" id="cx-tip" hidden></div>
+
+    <script>
+      import { initCathedral } from "../../scripts/cathedral/index";
+      // ClientRouter swaps pages without a reload, so wiring runs on every
+      // astro:page-load, never once at module top level (CLAUDE.md: CarouselStrip).
+      document.addEventListener("astro:page-load", initCathedral);
+    </script>
+  </body>
+</html>

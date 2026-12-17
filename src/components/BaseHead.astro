@@ -3,9 +3,12 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
+import CspWatch from './CspWatch.astro';
+import EdgeScriptGuard from './EdgeScriptGuard.astro';
 import displayFontUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
 import {
   SITE_AUTHOR,
+  SITE_AUTHOR_ORCID,
   SITE_DEFAULT_OG_IMAGE,
   SITE_DESCRIPTION,
   SITE_EMAIL,
@@ -25,6 +28,9 @@ modifiedTime?: string;
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// The not-found page is served at whatever URL missed, never at /404/, so a
+// canonical there points at a page that does not exist. Error pages get none.
+const isNotFound = /^\/404\/?$/.test(Astro.url.pathname);
 const {
   title,
   description,
@@ -53,7 +59,10 @@ const personSchema = {
   name: SITE_AUTHOR,
   url: SITE_URL,
   email: SITE_EMAIL.replace('mailto:', ''),
+  // ORCID first: it is the identifier scholarly indexers and DOI registrars
+  // match on. Each essay's Article schema carries it too (BlogPost.astro).
   sameAs: [
+    SITE_AUTHOR_ORCID,
     SITE_URL,
     SITE_GITHUB_URL,
     'https://securepride.org',
@@ -88,6 +97,9 @@ const personSchema = {
 <link rel="mask-icon" href="/favicon.svg" color="#5CCFCF" />
 <meta name="generator" content={Astro.generator} />
 
+<!-- First script BaseHead emits: shows CSP violations when a page is opened with #csp-debug. -->
+<CspWatch />
+
 <!-- Site-wide View Transitions. A hard navigation between static pages was
      the "no transitions clicking through the pages" mazze flagged — this
      gives every link a same-document swap (default crossfade) instead of a
@@ -97,6 +109,8 @@ const personSchema = {
      router honours prefers-reduced-motion itself (falls back to instant
      navigation); no extra handling needed here. -->
 <ClientRouter />
+<!-- Drops Cloudflare's per-response bot script from soft navigations (see the component). -->
+<EdgeScriptGuard />
 
 <!-- Theme color (default: dark; updated immediately by inline script below) -->
 <meta name="theme-color" content="#0b0e15" />
@@ -106,9 +120,10 @@ const personSchema = {
 <link rel="preload" href={displayFontUrl} as="font" type="font/woff2" crossorigin />
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+{!isNotFound && <link rel="canonical" href={canonicalURL} />}
 <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
 <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL("rss.xml", Astro.site)} />
+<link rel="alternate" type="application/feed+json" title={`${SITE_TITLE} (full text)`} href={new URL("feed.json", Astro.site)} />
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>

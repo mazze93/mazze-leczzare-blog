@@ -219,3 +219,12 @@ files/
 
 # Carousel build intermediates (reproducible from slides.json via scripts/carousel/build.py)
 docs/social/*/build/
+
+# Python bytecode (scripts/carousel). One .pyc was committed by accident and
+# drifted on every local build; untracked 2026-11-25.
+__pycache__/
+*.pyc
+
+# Cursor editor state (per-machine; e.g. .cursor/settings.json toggling plugins).
+# Kept out so it never shows as stranded work in a clone (jj muster, 2026-11-29).
+.cursor/

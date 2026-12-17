@@ -194,14 +194,29 @@ const uniqueWordCount = Object.keys(wordFreq).length;
 </html>
 
 <script>
-  const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
-
-  logoutBtn.addEventListener('click', async () => {
-    logoutBtn.disabled = true;
-    logoutBtn.textContent = 'Signing out…';
-    await fetch('/api/logout', { method: 'POST' });
-    window.location.href = '/';
-  });
+  // Wired on astro:page-load, not at top level: the ClientRouter runs this
+  // script only the first time /admin/ is swapped in, so a top-level listener
+  // left Sign out dead on every later visit in the tab (2026-11-29).
+  function wire(): void {
+    const btn = document.getElementById('logout-btn') as HTMLButtonElement | null;
+    if (!btn || btn.dataset.wired !== undefined) return;
+    btn.dataset.wired = '';
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = 'Signing out…';
+      try {
+        const res = await fetch('/api/logout', { method: 'POST' });
+        if (!res.ok) throw new Error(String(res.status));
+        window.location.href = '/';
+      } catch {
+        // Don't navigate as if signed out when the cookie may still be set.
+        btn.disabled = false;
+        btn.textContent = 'Sign-out failed — retry';
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', wire);
+  wire();
 </script>
 
 <style>

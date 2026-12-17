@@ -16,7 +16,7 @@ Security engineering, technical writing, and essays at the intersection of infra
 | Edge functions | Cloudflare Pages Functions (`functions/`) |
 | Styles | Hand-authored CSS custom properties only — see Styles section. No Tailwind (retired 2026-08-03) |
 | Fonts | Mostly `@fontsource` `@import`s in `global.css`/`homepage.css`: Cormorant Garamond, Cormorant SC, DM Mono, DM Sans, Literata (blog prose body — `--font-prose`), Playfair Display; Space Grotesk Variable + Crimson Pro on `/cipher-gothic/` only. Inter is the exception — declared with explicit `@font-face` rules pointing at the already-deployed `/fonts/inter-*.woff2` (see Fonts note below). `BaseHead.astro` preloads exactly one file — Cormorant Garamond latin-400 — imported through Vite with `?url`, never a hardcoded path. |
-| RSS | `@astrojs/rss` — feed at `/rss.xml`, auto-generated from blog content collection |
+| RSS | `@astrojs/rss` — feed at `/rss.xml`, auto-generated from blog content collection (summaries). `/feed.json` is the full-text scholarly feed (JSON Feed 1.1) that Rogue Scholar harvests for DOIs |
 | Sitemap | `@astrojs/sitemap` (auto-generated) |
 | Email | `mimetext` + Cloudflare Email binding (`cloudflare:email`) |
 | Type checking | TypeScript 7 strict mode + `tsc` via `npm run check` |
@@ -26,13 +26,18 @@ Security engineering, technical writing, and essays at the intersection of infra
 ## Key Commands
 
 ```bash
-npm run dev        # Astro dev server (localhost:4321)
+npm run dev        # Astro dev server (127.0.0.1:4321) — production headers, report-only CSP + Trusted Types
+npm run dev:edge   # astro build, then the Pages runtime locally (127.0.0.1:8788) — see Local edge parity
 npm run build      # Static build → dist/
 npm run preview    # Preview dist/ locally
-npm run check      # astro build && tsc (repo-standard validation)
+npm run check      # astro build && tsc && CSP hash check (repo-standard validation)
+npm run csp:hashes # after a build: rewrite the script-lock allowlist when an inline script changed
 npm run test       # vitest run — unit tests for src/**/*.test.ts
 npm run test:watch # vitest watch mode
 npm run docs:check # Validate doc command references and deployment terminology
+npm run test:ops   # node:test suites under scripts/ (cathedral generator, link check, live check)
+npm run links:check # after a build: every internal href/src/srcset in dist/ resolves (CI runs it)
+npm run live:check # smoke-check production (or pass a preview URL) — see Live check below
 ```
 
 Run a single test file or case with vitest directly, e.g.
@@ -75,6 +80,7 @@ src/
   content/signal/     # Signal transmissions (Content Collection)
   content/tesserae/   # Tesserae — mosaic-tile fragments (Content Collection)
   data/               # Page content kept apart from layout (about.ts) + checkmate-witness.json snapshot
+                      #   + work-attestation.json (weekly /work evidence record — see Work provenance)
   utils/              # Constellation logic, split pure-vs-Astro for testability (see Constellation System below):
     decay.ts          #   pure — age/committed/resolved → Zone ("undefined"|"experiment"|"signal"|"resolved")
     layout.ts         #   pure — deterministic (seeded) node position/style from a Zone
@@ -82,6 +88,8 @@ src/
     collectNodes.ts   #   astro:content wrapper — calls getCollection + nodes.ts.aggregateNodes
     carousel.ts       #   pure — slides.json → Deck (alt text per slide, preview paths, links)
     collectDecks.ts   #   import.meta.glob wrapper — discovers docs/social/*/slides.json
+    turnstileTrustedTypes.ts # Trusted Types policy for ContactForm's Turnstile loader (one exact URL)
+    workProvenance.ts #   pure — /work tier rules: structural (offline, tested) + attestation (reads work-attestation.json)
   layouts/            # BlogPost.astro, HomepageLayout.astro
   pages/              # File-based routes
   styles/             # global.css, homepage.css, compass.css, constellation-pages.css,
@@ -100,6 +108,8 @@ functions/
     logout.ts         # Cloudflare Pages Function — admin logout
     ingest.ts         # Cloudflare Pages Function — authenticated content ingest (commits to main)
   utils/
+    csp.ts             # The site CSP — single source for the middleware (enforced) and astro dev (report-only)
+    csp-hashes.generated.ts # Script lock allowlist: SHA-256 of every inline <script> outside /artifacts/ (npm run csp:hashes; committed, checked by npm run check)
     webBotAuth.ts      # RFC 9421 Ed25519 request signing (Web Bot Auth) for this site's outbound requests
 
 public/
@@ -123,6 +133,7 @@ public/
                       #   primary work). Built via the `carousel` skill from
                       #   docs/social/<slug>/slides.json by scripts/carousel/build.py.
 
+scripts/dev/          # edgeHeaders.ts — astro dev header parity + CSP report sink (dev only; see Local edge parity)
 scripts/ops/          # Local operational scripts (not part of the site build)
 scripts/carousel/     # Carousel pipeline: build.py (slides.json → tagged PDF), render.py
                       #   (templates), copy_probe.py (prose gate), contrast.py, themes/*.css
@@ -149,13 +160,15 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 | `/contact`        | `src/pages/contact.astro`           | ContactForm island                       |
 | `/about`          | `src/pages/about.astro`             | Researcher page — label/content rows (Info, Research, Current Study, Methods, Publications, Background, Collaborate, Cite, Contact). Content in `src/data/about.ts`, which lists its sources; mounts `SeamCursor` |
 | `/cipher-gothic`  | `src/pages/cipher-gothic.astro`     | Design system documentation page        |
-| `/work`           | `src/pages/work.astro`              | Work/portfolio page                      |
+| `/work`           | `src/pages/work.astro`              | Work/portfolio page — one JSON per entry in `src/content/work/`, each with an evidence tier; every link carries a machine "checked" line from `src/data/work-attestation.json` (see Work provenance) |
 | `/work/research-program-operations` | `src/pages/work/research-program-operations.astro` | Résumé page for the research-operations record; carries the one approved published email (see Key Constraints) |
 | `/security`       | `src/pages/security.astro`          | Security disclosure policy               |
 | `/roadmap`        | `src/pages/roadmap.astro`           | Designed status page — phases generated from one in-file list; linked from Footer |
-| `/login`          | `src/pages/login.astro`             | Admin login page                         |
+| `/login`          | `src/pages/login.astro`             | Admin login page. Live, it sits behind Cloudflare Access (intended; see `functions/api/login.ts`) |
 | `/admin`          | `src/pages/admin/index.astro`       | Admin dashboard (JWT auth-gated)         |
+| `/admin/editorial` | `src/pages/admin/editorial/index.astro` | Editorial Desk — local-first authoring (drafts in the browser's IndexedDB; edits never change the published site). Embeds every **non-draft** post as an importable original in the static admin HTML, so a `draft: true` post must never be read here. `noindex`; behind the `/admin/*` guard |
 | `/rss.xml`        | `src/pages/rss.xml.js`              | RSS feed endpoint                        |
+| `/feed.json`      | `src/pages/feed.json.ts`            | Scholarly feed: full text of every post that passes `isArchivable()` (`src/utils/scholarlyFeed.ts`, pure + tested), author = ORCID iD. Rogue Scholar registers a DOI per item; a DOI cannot be withdrawn |
 | `/signal`, `/signal/[slug]/` | `src/pages/signal/`      | Transmissions (signal collection)        |
 | `/tesserae`, `/tesserae/[slug]/` | `src/pages/tesserae/`| Mosaic tiles (tesserae collection)       |
 | `/writing`        | `src/pages/writing/index.astro`     | The catalogue — all published work by form |
@@ -164,18 +177,20 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 | `/project/[slug]/`| `src/pages/project/[slug].astro`    | Pieces belonging to one project node     |
 | `/support`        | `src/pages/support.astro`           | Support page                             |
 | `/gay-wandering/` | `src/pages/gay-wandering/index.astro` | The book ("Book" in the header nav); own `--gw-*` palette |
-| `/work/research-program-operations/` | `src/pages/work/research-program-operations.astro` | Résumé page — carries the one approved published email (see Key Constraints) |
 | `/404`            | `src/pages/404.astro`               | Not-found page                           |
 | `/social`         | `src/pages/social/index.astro`      | Carousels — every deck with a `slides.json`, newest first, each as a `CarouselStrip`; PDFs in `public/social/` share the prefix without clashing. Linked from the footer |
+| `/cathedral`      | `src/pages/cathedral/index.astro`   | The Cathedral: a drawing set for the cognitive architecture (Stratum, Stele, Temenos) — elevation of every merged change as a brick, an astrolabe plate of how the tracks relate, details, pace chart, schedule and full ledger. Static, data from `src/data/cathedral/`; linked from the Studio menu, the footer's Work group and `/cognitive-topology/#cathedral`. The old `/artifacts/cathedral.html` 301s here |
 | `/store`          | `src/pages/store.astro`             | Brief landing for `store.mazzeleczzare.com` (Claude Code plugins/skills); links out |
 | `/nodes-manifest.json` | `src/pages/nodes-manifest.json.ts` | Constellation node manifest (build-time JSON) |
 | `/witness/checkmate.json` | `src/pages/witness/checkmate.json.ts` | checkmate's head as last witnessed here, in checkmate's ledger.json shape (build-time JSON) |
-| `/artifacts/*`    | `public/artifacts/*.html`           | Self-contained HTML artifacts (tessera-claude-anchor, tessera-cognitive-topology, tessera-class-closure, tree-of-knowledge, publication-surface, the-break-is-the-record, a-picture-of-what-it-expected, theatre-of-dependencies) — static files, no build step. **Only path granted `ARTIFACT_CSP`** — the one place CDN fonts are permitted |
+| `/artifacts/*`    | `public/artifacts/*.html`           | Self-contained HTML artifacts (tessera-claude-anchor, tessera-cognitive-topology, tessera-class-closure, tree-of-knowledge, publication-surface, the-break-is-the-record, a-picture-of-what-it-expected, theatre-of-dependencies, tessera-first-dance-lesson, tessera-my-own-hand) — static files, no build step. **Only path granted `ARTIFACT_CSP`** — the one place CDN fonts are permitted |
 | `/essays/the-breakthrough-artifact.html` | `public/essays/…`  | Standalone artifact, linked from `/writing/`. Fonts self-hosted from `/fonts/*` |
 | `/intentional-fragility/` | `public/intentional-fragility/index.html` | Standalone page; ships its own `fonts/` subdirectory (relative `./fonts/` URLs) |
 | `/writing/what-i-can-stand-by/` | `public/writing/what-i-can-stand-by/index.html` | Standalone page; ships its own `fonts/` subdirectory |
 | `/theatre-of-dependencies/` | `public/theatre-of-dependencies/index.html` | Standalone landing for the [Theatre of Dependencies](https://github.com/mazze93/theatre-of-dependencies) instrument; ships its own `fonts/`; frames `/artifacts/theatre-of-dependencies.html`, which is **generated by that tool** (`theatre demo --out …`) — regenerate, don't hand-edit |
+| `/agelace/`, `/agelace/guide/` | `public/agelace/index.html`, `public/agelace/guide/index.html` | Standalone landing + build-in-public record for [agelace](https://github.com/mazze93/agelace), and the friend's illustrated install guide. Ships its own `fonts/` (agelace's OFL faces) and `agelace.css`/`agelace.js`; no inline scripts. `img/*.webp` are generated by agelace's `scripts/press-shots.sh` (regenerate, don't hand-edit). Links out to the sandbox (`agelace-demo.pages.dev`, its own Pages project) instead of framing it, so this site's CSP is unchanged |
 | `/auth.md`        | `public/auth.md`                    | [Auth.md](https://auth.md/) agent-authentication disclosure — see Agent Discoverability |
+| `/PATENTS.md`     | `public/PATENTS.md` (mirror of root `PATENTS.md`) | Patent reservation: copyright licenses on this site do not grant patent rights |
 | `/api/contact`    | `functions/api/contact.ts`          | POST only — form delivery                |
 | `/api/ingest`     | `functions/api/ingest.ts`           | POST only — authenticated content ingest |
 | `/api/share-event`| `functions/api/share-event.ts`      | POST only — quote telemetry              |
@@ -184,18 +199,20 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 
 ## Content Collections
 
-Defined in `src/content.config.ts`. **Three collections** (all glob-loader,
-`src/content/<name>/**/*.{md,mdx}`):
+Defined in `src/content.config.ts`. **Four collections**, all glob-loader: `blog`,
+`signal` and `tesserae` are Markdown/MDX (`src/content/<name>/**/*.{md,mdx}`);
+`work` is JSON (`src/content/work/<slug>.json`), one file per `/work` entry:
 
 | Collection | What it holds | Extra schema fields beyond the blog set |
 | ---------- | ------------- | --------------------------------------- |
 | `blog` | Essays — the primary long-form surface | (full schema below) |
-| `signal` | Transmissions from the field ledger — verse, fragments, dispatches | `transmissionId`, `cycle`, `classification`, `status`, `origin` (all optional strings; map to TransmissionFeed props) |
+| `signal` | Transmissions from the field ledger — verse, fragments, correspondence. Entries (2026-12-11): `the-circuit-closes.mdx` (sealed `committed`), and two tesserae whose optional `artifact` frontmatter (same-origin `/artifacts/` only, not ingestible) renders the tile below the typed body, since `TransmissionFeed` flattens its body to text — embedding `/artifacts/tessera-first-dance-lesson.html` (Codex) and `/artifacts/tessera-my-own-hand.html` (Claude); `origin` names whose hand made each and shows on `/signal/` | `transmissionId`, `cycle`, `classification`, `status`, `origin` (all optional strings; map to TransmissionFeed props) |
+| `work` | One `/work` entry per JSON file — rendered by `src/pages/work.astro` | Not blog-shaped: `section`, `order`, `idx`, `tier` (evidence grade), `title`, `subtitle?`, `body[]`, `evidence[]` (each exactly one of `href` or `ref`), `note?`, `projectHref?`. Tiers are held to evidence by `src/utils/workProvenance.ts` and `check-docs-drift.sh` §10 (see Work provenance) |
 | `tesserae` | Mosaic tiles — smallest modular fragments, neither essay nor transmission | blog-common fields only. Tiles (2026-09-27): `cognitive-topology-reshape.mdx` (embeds `/artifacts/tessera-cognitive-topology.html`, links spec/trace/changelog under `public/cognitive-topology/reshape/`) and `class-closure.mdx` (project `aletheia`; embeds `/artifacts/tessera-class-closure.html`, published with live-control details redacted and marked in place) |
 
 **Constellation fields** (`project?: string`, `committed?: boolean`,
-`resolved?: boolean`) exist on **all three** collections (`blog`, `signal`,
-`tesserae`): they attach a piece to a project node. `committed` seals a node
+`resolved?: boolean`) exist on the three Markdown collections (`blog`, `signal`,
+`tesserae`; not `work`): they attach a piece to a project node. `committed` seals a node
 into permanent signal (never decays); `resolved` is a terminal archive seal —
 a deliberate editorial act, never set via `/api/ingest`.
 
@@ -221,7 +238,7 @@ axis by recency and seal state. The logic is deliberately split across
 - **`nodes.ts`** (pure) — `aggregateNodes()`: groups raw collection entries
   into `NodeRecord`s (one per project).
 - **`collectNodes.ts`** (Astro-only) — the only file that calls
-  `getCollection`; wraps the three collections and hands them to `nodes.ts`.
+  `getCollection`; wraps `blog`, `signal` and `tesserae` (not `work`) and hands them to `nodes.ts`.
 
 Consumers: the homepage hero (`BreathingHero.astro` → `ConstellationNodes.tsx`,
 hydrated), `/studio`, `/project/[slug]`, `/constellation` (static, no
@@ -250,6 +267,8 @@ too, for zone-aware styling outside the hero itself.
   featured?: boolean        // optional — pinned/curated flag
   slug?: string             // optional — explicit URL slug override
   draft?: boolean           // optional — true hides post from all listings
+  license?: 'cc-by-4.0' | 'all-rights-reserved' // default cc-by-4.0 — essay text licence; shows LicenseNotice under the prose (LICENSE-CONTENT.md)
+  archive?: boolean         // default true — false keeps a CC BY post out of /feed.json, so no DOI is registered
   contentType?: 'artifact' | 'dispatch' | 'field-note' // optional — default 'field-note'; drives /blog/{artifacts,dispatches,field-notes}
   repoUrl?: string          // optional — linked repo, for contentType: 'artifact'
   artifactNote?: string     // optional — annotation for contentType: 'artifact'
@@ -280,7 +299,8 @@ Read source for full detail — these are the non-obvious points:
 - **`PostQuoteShare.tsx`** — paragraph-level quote sharing. Imperative DOM; assigns `data-quote-share-id` to `.prose > p`, injects share buttons, telemetries to `/api/share-event` via `sendBeacon`.
 - **`ContactForm.tsx`** — honeypot field (`company`), timing check (`startedAt`), explicit-render Cloudflare Turnstile widget (`TURNSTILE_SITE_KEY`), submits JSON to `POST /api/contact`.
 - **`ThemeToggle.tsx`** — reads/writes `localStorage['theme-preference']` and `document.documentElement.dataset.theme`.
-- **`constellation/ConstellationNodes.tsx`** — mounted `client:load` inside `BreathingHero.astro` (the homepage hero). Renders live project nodes using `decay.ts`/`layout.ts` math; the one React island that isn't a form/toggle — see Key Constraints.
+- **`constellation/ConstellationNodes.tsx`** — mounted `client:load` inside `BreathingHero.astro` (the homepage hero). Renders live project nodes using `decay.ts`/`layout.ts` math; one of two React islands that aren't a form or toggle (the other is `FieldFigure`) — see Key Constraints.
+- **`work/FieldFigure.tsx`** — mounted `client:visible` on `/work`: the masthead field-line plate (rings around an axis, field lines bending away from it). In the source HTML it was near-invisible wallpaper; as an island it draws itself in, breathes, and leans toward the pointer — that motion is what earns the hydration (`3d7385e`, 2026-08-02; sanctioned by mazze 2026-12-08). A static plate would not need React.
 
 **MDX prose components** (`src/components/` top-level — import with relative path in MDX):
 - **`Verse.astro`** — styled poetry/verse block.
@@ -301,13 +321,13 @@ Read source for full detail — these are the non-obvious points:
 - **`Seam.astro`** — the one source for the Kintsugi gold-seam geometry (see Design Systems). Presentational, no client directive; `orientation="horizontal"|"vertical"`. Imported by `SectionBreak`, both `PullQuote`s and `AuthorCoda` — import it rather than re-authoring the path.
 
 **Carousels:**
-- **`CarouselStrip.astro`** — the on-site face of a LinkedIn carousel deck: a scroll-snap strip ("glide + focus" — centred slide forward, neighbours recede, gold-seam progress), prev/next + ←/→/Home/End, polite counter. **Mounted automatically** by `BlogPost.astro` after `.prose` for any post with `docs/social/<post id>/slides.json` (the route passes `postId`), and once per deck on `/social/`. Alt text is derived per slide from slides.json (`src/utils/carousel.ts`, pure + tested), never "Slide N"; decks without a slides.json (the two legacy image-only PDFs) never get a strip. Vanilla script, not a React island; without JS it is still a swipeable list. Images: `public/social/<slug>/NN.webp` from `build.py --ship`. Behaviour is checked by `scripts/carousel/strip_check.py` against `npm run preview`.
+- **`CarouselStrip.astro`** — the on-site face of a LinkedIn carousel deck: a scroll-snap strip ("glide + focus" — centred slide forward, neighbours recede, gold-seam progress), prev/next + ←/→/Home/End, polite counter. **Mounted automatically** by `BlogPost.astro` after `.prose` for any post with `docs/social/<post id>/slides.json` (the route passes `postId`), and once per deck on `/social/`. Alt text is derived per slide from slides.json (`src/utils/carousel.ts`, pure + tested), never "Slide N"; decks without a slides.json (the two legacy image-only PDFs) never get a strip. Vanilla script, not a React island; without JS it is still a swipeable list. Images: `public/social/<slug>/NN.webp` from `build.py --ship`. Behaviour is checked by `scripts/carousel/strip_check.py` against `npm run preview`, for every deck, in CI. **Wired on `astro:page-load`, not at module top level:** the ClientRouter executes an inline script only the first time a page carrying it is swapped in, so top-level wiring left every carousel page after the first in a tab inert (plate 1 lit, controls hidden, keys dead — shipped, fixed 2026-11-25). Any new vanilla script that touches page DOM needs the same pattern. **Each deck has its own identity** (mazze, 2026-11-25: decks must not be interchangeable, and length follows the argument — fewer slides is fine). The deck's own theme (`scripts/carousel/themes/<theme>.css`, named in slides.json) sets its type, palette and slide kinds. The strip's frame takes that deck's accent from the `--deck-<theme>` / `--deck-<theme>-deep` tokens in `global.css`, with light overrides; an unknown theme falls back to the site gold. A new theme adds its two tokens in the same commit. Themes so far: `lexicon` (dictionary, redline) and `ledger` (lacquer, ledger rows, `"motif": "seam"`: one gold crack continuing across every slide edge). `render.py` inlines only the font families a theme names, so adding a family never changes an older deck's HTML.
 
 **Also MDX-mountable:** `SectionBreak.astro` (decorative in-prose divider, `aria-hidden`), `blog/ArtifactEmbed.astro` (iframes a `public/artifacts/*.html` file with caption + fullscreen link).
 
 **Navigation:**
-- **`Header.astro`** — masthead. `minimal` prop drops the nav links entirely (used by the homepage, where `AirlockStrip` is the door). The full nav is `Work · Writing · Book · Store · About · Studio ▾ · │ · Stratum● · Stele●`, where the teal dot marks running software rather than another essay. `Book` → `/gay-wandering/`, `Store` → `/store/` (the on-site landing for `store.mazzeleczzare.com`). **Studio is a disclosure parent, not a peer link:** it opens a menu holding The bench (`/studio/`), Signal, and Tesserae. Those two are thin fragment surfaces, and giving each a top-level slot spent nav width out of proportion to their content — Tesserae had no link at all and was an unreachable route. Implemented as a `<button aria-expanded>` + `hidden` `<ul>`, not a CSS hover menu (hover menus are unreachable by keyboard and unusable on touch); Escape returns focus to the trigger, `focusin`/click outside closes, ArrowDown opens onto the first item. The toggle is vanilla JS in the component's existing `<script>` block — deliberately not a React island, per Key Constraints. **At 1060px and below, the full masthead wraps** (brand + utilities, then the links on their own wrapping row). Re-check the first single-row width after changing navigation. The Hire utility points to `/hire/` and stays visible on phones and on the minimal homepage masthead. On phones (≤640px) the Studio menu anchors to the header as an inset panel rather than to its button. That script also listens for `compass:state` to refract the brand compass.
-- **`Footer.astro`** — carries a flatter list than the header, including `/studio/`, `/signal/`, `/tesserae/`, `/social/`, and `/roadmap/` as siblings, so the nested and meta surfaces stay one click away from any page. "Writing" points at `/writing/` to match the header (not `/blog/`). Hire me points to `/hire/`.
+- **`Header.astro`** — masthead. `minimal` prop drops the nav links entirely (used by the homepage, where `AirlockStrip` is the door). The full nav is `Work · Writing · Book · Store · About · Studio ▾ · │ · Stratum● · Stele●`, where the teal dot marks running software rather than another essay. `Book` → `/gay-wandering/`, `Store` → `/store/` (the on-site landing for `store.mazzeleczzare.com`). **Studio is a disclosure parent, not a peer link:** it opens a menu holding The bench (`/studio/`), The cathedral (`/cathedral/`), Signal, and Tesserae. Those two are thin fragment surfaces, and giving each a top-level slot spent nav width out of proportion to their content — Tesserae had no link at all and was an unreachable route. Implemented as a `<button aria-expanded>` + `hidden` `<ul>`, not a CSS hover menu (hover menus are unreachable by keyboard and unusable on touch); Escape returns focus to the trigger, `focusin`/click outside closes, ArrowDown opens onto the first item. The toggle is vanilla JS in the component's existing `<script>` block — deliberately not a React island, per Key Constraints. **At 1060px and below, the full masthead wraps** (brand + utilities, then the links on their own wrapping row). Re-check the first single-row width after changing navigation. The Hire utility points to `/hire/` and stays visible on phones and on the minimal homepage masthead. On phones (≤640px) the Studio menu anchors to the header as an inset panel rather than to its button. **On phones the links are one horizontally scrolling strip** (not wrapped rows: the sticky header was three rows, 121px at 390px; now two, 85px). The trailing-edge fade is a `nav:has(.nav-links)::after` overlay, never a mask on `.nav-links` — a mask would also erase the Studio menu, which paints outside the strip. Anything absolutely positioned inside the strip (e.g. `.nav-product`'s `.sr-only`) needs a positioned ancestor inside the strip, or it escapes and widens the page. **Current section is marked** with `aria-current` (`"page"` on the section's own index, `"true"` anywhere beneath it; `/blog/` counts as Writing) and the Studio button gets `data-current` for Studio/Signal/Tesserae/`/project/`; the visual cue is teal ink plus a gold-seam underline, so it is not colour alone. That script also listens for `compass:state` to refract the brand compass.
+- **`Footer.astro`** — one typed `groups` list in the frontmatter, four groups by visitor intent: **Read** (Writing, Book, Signal, Tesserae, Carousels), **Work** (Work, Hire me, Studio, Cathedral, Store, Roadmap), **Instruments** (Stratum, Stele, agelace, Theatre, Design system), **Site** (About, Contact, Security, Support, GitHub). Four short columns on desktop, two at ≤760px, and on phones (≤520px) each group is a label over one inline wrapping row. Replaced (2026-11-29) a single 14-link stacked column that made the footer 759px tall on desktop and 1,173px on a 390px phone (now 469 / 639) and listed `/social/` twice. "Home" is the wordmark link. Every surface the header nests (Signal, Tesserae) or omits (`/social/`, `/roadmap/`, `/agelace/`, `/theatre-of-dependencies/`, `/cipher-gothic/`) stays one click away from any page — add new surfaces to a group here, never as a new column.
 - **`StoreAnnounce.astro`** — retired corner announcement for the plugin store. The shared footer no longer mounts it, and its flag in `src/consts.ts` is disabled. The Store remains a regular link.
 
 **Cursor:**
@@ -315,6 +335,13 @@ Read source for full detail — these are the non-obvious points:
 
 **Work plates:**
 - **`work/CheckmateWitness.astro`** — the Checkmate entry on `/work` (anchor `#checkmate`) is a full-width plate that shows rather than describes, and every mark is data. The ledger head is a tilted 3D chessboard (64 hex digits → 64 squares, block height = nibble, pure CSS `preserve-3d`). A queen's crown carries the audits: one point per audit, filled pearl = decided, empty setting = open; the orb is the chain (cracked with a gold seam if checkmate reports it broken); the band's socket is the human-only filing count. Verdicts appear as a chess game record (`#` `?` `?!` `∞` `…`). The plate is **deliberately dark in both themes** (local `--cm-*` palette, like `/gay-wandering/`), imports Playfair Display 700 italic for itself only, and animates with scroll-driven `view()` timelines (static where unsupported, off under reduced motion). **This site is checkmate's only public surface** — checkmate's own `/public` page is closed, so never link to `checkmate.mazzeleczzare.com`. Data is `src/data/checkmate-witness.json`, a committed snapshot, and **the commit is the point**: git history here is the off-checkmate record of every head. `.github/workflows/witness-checkmate.yml` refreshes it every Monday 13:00 UTC through checkmate's private CI gateway (Access service token in repo secrets) and pushes to `main`, which deploys. The same snapshot is served at `/witness/checkmate.json` in checkmate's ledger.json shape, for the `checkmate-witness` hub script. Validation lives in `src/utils/checkmateWitness.ts` (pure, tested). Only aggregates and the chain head may appear — checkmate is MAX posture. Zero hydration.
+
+**Work provenance** (added 2026-11-19, after Context Synapse sat at "Self-reported" with a public, MIT, released repo):
+- Every `/work` tier is held to its evidence by machine. `src/utils/workProvenance.ts` (pure) has two layers. **Structural** rules need only the entry and run in `npm run test` over every file in `src/content/work/`: a non-`self` tier must link evidence; a `self` entry must say in its `note` what is missing. **Attestation** rules read the record written by `scripts/ops/verify-work-evidence.mjs`: `link-unreachable` (404/410/no response = error; 403/5xx = warning), `source-not-public` (error), `tier-understated` (a `self` entry whose source is public and released), `version-behind` (a `vX.Y.Z` in `idx` older than the source's latest release — caught Stratum's stale `v0.4.0`), `no-backlink` (a source repo whose GitHub homepage does not point to the entry's site).
+- `WorkEntry.astro` renders the record as a quiet line under each link (`public · MIT · v0.3.0 · checked 19 Nov 2026`, or `unreachable at last check` in coral); the reading protocol on `/work` states the last run and links the record's git history. Links the script never checked (computed `ref`s, links added since the last run) show no line — never a stale claim.
+- `.github/workflows/verify-work-evidence.yml` runs it Mondays 14:00 UTC (an hour after the checkmate witness), commits `src/data/work-attestation.json` to `main`, and **fails after committing** on any error finding, so the page shows the break and the job is red. The unit test also fails while the committed record holds an error. Fix the entry; the next run clears it.
+- When adding a `/work` entry with a public source: add a `Source` link, set the repo's GitHub homepage to the entry's site, then run `npm run build && node scripts/ops/verify-work-evidence.mjs` and commit the record.
+- Evidence labels must fit the label column (about 6 characters, e.g. `Source`, `Tag`); longer labels wrap their arrow onto a line of their own.
 
 **Standard structural** (no non-obvious behaviour): `BaseHead.astro`, `FormattedDate.astro`.
 
@@ -386,6 +413,8 @@ Runs on every request before any function. Three responsibilities:
 **3. Security headers**
 - Sets `Content-Security-Policy` and `X-Frame-Options` on every response via
   `withSecurityHeaders()` — this lives here, **not** in `public/_headers`.
+  The policy strings live in `functions/utils/csp.ts`, which the dev server
+  also reads; change the policy there, never inline.
 - Artifact-aware: `/artifacts/*` gets a relaxed `ARTIFACT_CSP`/`SAMEORIGIN`
   (allows Google Fonts, frameable by same origin); everything else gets
   `DEFAULT_CSP`/`DENY`.
@@ -421,6 +450,18 @@ Validates `event`, `path`, `quoteId`, stores counters in KV when available, and 
 Env vars: `ADMIN_PASSWORD`, `JWT_SECRET`. Signs a 24h HS256 JWT
 with a random `jti` and sets it as `__Host-auth_token` (HttpOnly, Secure, SameSite=Strict).
 Uses constant-time comparison for password check. Route-level rate limiting should be enforced in the Cloudflare dashboard.
+
+**`/login/` is behind Cloudflare Access, on purpose** (mazze, 2026-11-29). The live page
+302s to `daedalus-labs.cloudflareaccess.com` unless the request carries an Access/WARP
+session. `/admin/` redirects to `/login`, so the admin area is behind it too. The rest
+of the site stays public. The password form is the second lock, not the only one. Don't
+remove the Access rule, and don't count its redirect as a broken page. Consequences:
+- An agent can't fetch live `/login/` or run `scripts/ops/login_check.py` against
+  production. Verify login changes against `npm run preview` (CI runs that check) plus
+  the Cloudflare Pages check run. The production run is mazze's, from a WARP-enrolled
+  machine.
+- This is a scoped rule, not the "Protect all Workers" fleet lockout. If `/` or
+  `/about/` ever redirect to Access too, that is the lockout.
 
 ### `functions/api/ingest.ts`
 
@@ -477,15 +518,24 @@ The site exposes machine-readable agent discovery files under `public/.well-know
 | File | Purpose |
 | ---- | ------- |
 | `mcp/server-card.json` | MCP server card — lists `contact` and `share-event` tools + RSS resource |
-| `agent-card.json` | A2A Agent Card ([A2A Protocol](https://a2a-protocol.org/latest/specification/)) — `supportedInterfaces`, `capabilities`, and `skills` for `contact`/`share-event` |
+| `agent-card.json` | A2A Agent Card ([A2A Protocol](https://a2a-protocol.org/latest/specification/)) — `supportedInterfaces`, `capabilities`, and `skills` for `contact`/`share-event`/`agelace` |
 | `http-message-signatures-directory` | [Web Bot Auth](https://datatracker.ietf.org/wg/webbotauth/about/) JWKS — public Ed25519 key (`kid` `U5ShJHF6cxHtApznHP-x_P2wpUqEun1_8yvWMRLlwdU`) verifying `Signature`/`Signature-Input` headers this site's own outbound requests (contact webhook) send when `WEB_BOT_AUTH_PRIVATE_KEY` is configured |
 | `agent-skills/index.json` | Agent skills index (agentskills.io schema) |
 | `agent-skills/contact/SKILL.md` | Contact skill instructions for agents |
 | `agent-skills/share-event/SKILL.md` | Share-event skill instructions for agents |
-| `api-catalog` | RFC 9727 linkset API catalog |
+| `agent-skills/agelace/SKILL.md` | Read-only orientation for the agelace workshop (Markdown landing, guide, sandbox) |
+| `api-catalog` | RFC 9727 linkset API catalog (includes `/agelace/` docs) |
 | `oauth-authorization-server` | OAuth AS metadata |
 | `oauth-protected-resource` | OAuth protected resource metadata — describes the `/admin` boundary only; not an agent registration mechanism (see `/auth.md`) |
 | `security.txt` | Security contact information |
+
+Also at the site root (and under products that need a tighter map):
+
+| File | Purpose |
+| ---- | ------- |
+| `public/llms.txt` → `/llms.txt` | [llms.txt](https://llmstxt.org/) v2 curated map for agents |
+| `public/agelace/llms.txt` | Product-scoped llms.txt |
+| `public/agelace/index.md`, `public/agelace/guide/index.md` | Static Markdown alternates for the HTML landing and guide |
 
 `public/auth.md` (served at `/auth.md`, per the [Auth.md](https://auth.md/)
 convention) is the disclosure doc for agents deciding how to authenticate:
@@ -495,14 +545,16 @@ same-origin-gated (not agent-callable), and `/admin` is a human-only,
 cookie-session area — the OAuth-shaped `.well-known` metadata documents
 that boundary but isn't an invitation to register a client.
 
-Homepage (`/`) sends Link headers for all discovery endpoints via `public/_headers`.
-Middleware serves `text/markdown` content-negotiation for any AI agent that requests it.
+Homepage (`/`) sends Link headers for discovery endpoints via `public/_headers`
+(including `/llms.txt` as `rel="describedby"`). `/agelace/` and `/agelace/guide/`
+advertise their Markdown alternates and llms.txt the same way. Middleware still
+serves `Accept: text/markdown` content-negotiation for any HTML page.
 
 ## Authoring Blog Posts
 
 1. Create `src/content/blog/your-slug.md` (or `.mdx`)
 2. Required frontmatter: `title`, `description`, `pubDate` (YYYY-MM-DD format).
-3. Optional frontmatter: `subtitle`, `heroImage`, `heroImageAlt`, `heroImageOG`, `updatedDate`, `author`, `tags`, `category`, `readingTime`, `featured`, `slug`. Set `draft: true` to hide from all listings.
+3. Optional frontmatter: `subtitle`, `heroImage`, `heroImageAlt`, `heroImageOG`, `updatedDate`, `author`, `tags`, `category`, `readingTime`, `featured`, `slug`. Set `draft: true` to hide from all listings. New posts are CC BY 4.0 and enter `/feed.json` (and so get a Rogue Scholar DOI) by default: set `license: "all-rights-reserved"` or `archive: false` **before** the first deploy if a post should not.
 4. MDX posts can import components with relative paths: `import Verse from '../../components/Verse.astro'`
 5. Blog images: place hero images in `src/assets/images/blog/` and reference them in frontmatter as a relative path from the post file (e.g. `heroImage: ../../assets/images/blog/hero.jpg`). Astro processes these through the image pipeline. OG override images (`heroImageOG`) remain URL strings pointing to `public/`.
 6. All `<p>` in `.prose` automatically get share buttons via `PostQuoteShare`.
@@ -520,10 +572,32 @@ Middleware serves `text/markdown` content-negotiation for any AI agent that requ
 | `verify-docs-integrity.sh`| Validates doc command refs and deployment terminology           |
 | `verify-lockfile.sh`      | Checks `package-lock.json` is in sync                          |
 | `check-docs-drift.sh`     | Compares CLAUDE.md documentation against actual filesystem state |
+| `verify-work-evidence.mjs` | Attests every `/work` evidence link: opens each one, looks up each GitHub source (public, license, homepage, latest release), resolves site paths against `dist/` (run `npm run build` first), applies `src/utils/workProvenance.ts`, writes `src/data/work-attestation.json` (`--check` reports without writing). Exits 1 on error findings. Optional `GITHUB_TOKEN` (API rate limit only). Run weekly by `verify-work-evidence.yml` |
 | `witness-checkmate.mjs` | Records checkmate's ledger head into `src/data/checkmate-witness.json` via the private CI gateway (needs `CHECKMATE_LEDGER_URL`, `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`; `--check` reports without writing); warns if the chain shrank. Run weekly by `witness-checkmate.yml` |
 | `extend-portrait.py`     | Regenerates `src/assets/images/about/mazze-portrait-wide.jpg` (the /about 2:1 hero) from `public/mazze-headshot.jpg` by extending the photo's own backdrop — run it if the headshot changes |
+| `login_check.py` | Asserts `/login/` never sends the password in a URL, on every way of arriving (full load, second ClientRouter swap, Back, JS off) — the form once fell back to a native GET. Needs `npm run preview`; runs in `ci.yml` |
+| `logout_check.py` | Clicks `/admin/` Sign out after a full load, a second ClientRouter swap and Back, and checks it POSTs `/api/logout` then leaves; a failed logout must stay put and say so. `/api/logout` is stubbed in the browser. Needs `npm run preview`; runs in `ci.yml` |
+| `check-links.mjs` | After a build: resolves every href/src/srcset in every `dist/**/*.html` against its page and fails on any internal target that no file and no `_redirects` rule answers. Outbound links are out of scope (that is `verify-work-evidence.mjs`'s job). Pure logic in `links-lib.mjs`. Runs in `ci.yml` |
+| `live-check.mjs` | Smoke-checks the deployed site (default production; pass a preview URL to check that instead, which skips the production-only `/login/` Access expectation). Rules and page list in `live-check-lib.mjs`, each naming the incident it guards. Runs from `live-check.yml` after every production deploy |
+| `fixflow.py` | One fix, start to PR: `start <branch>` (worktree off origin/main), `prove <branch> CHECK… --expect REGEX…` (builds and previews the branch and a baseline, both stamped, rebuilt only when source changes; passes only if each check passes on the branch and fails on the base **with the expected symptom** — a crash, a tool failure or a different failure is never proof), `ship <branch> --message FILE` (check + docs:check, trailer order enforced, commit, push without force, writes a PR body with the proof table), `done <branch>` (once its changes are on origin/main: stops the preview and pins the commits with an `archive/<branch>` tag pushed to origin; never deletes the worktree or branch). Never merges, never deletes. Semver in `__version__`; contract, tests and changelog in `scripts/ops/FIXFLOW.md`. Contract test: `fixflow_selftest.sh` replays #247 |
 
 `scripts/bootstrap-dev-toolbelt.sh` — one-time developer environment bootstrap (separate from ops).
+
+`scripts/cathedral/` — refreshes the data behind `/cathedral/`. `build.mjs` reads public
+GitHub data for stele, stratum and temenos (merged PRs, Temenos commits, releases, open
+PRs) into the committed snapshot `src/data/cathedral/bricks.json`; `--offline`
+re-classifies the snapshot without the network. `refresh-cathedral.yml` runs it on
+demand from the Actions tab and commits the result to `main`, which redeploys the page. Classification is pure in `lib.mjs`,
+tested by `node --test scripts/cathedral/lib.test.mjs` (pass the file: Node 22 reads a
+bare directory argument as a file and fails). `src/data/cathedral/structure.json` holds
+the tracks, edges and copy transcribed from `stratum:docs/architecture/tracks-map.md` —
+edit claims there, each cites a file. The page is ordinary Astro: geometry is pure in
+`src/utils/cathedral/` (elevation, astrolabe plate, pace; vitest in `cathedral.test.ts`,
+which also checks every snapshot kind is in `KINDS`), drawings in
+`src/components/cathedral/`, the vanilla client scripts in `src/scripts/cathedral/`
+(wired on `astro:page-load`), and styles in `src/styles/cathedral.css` (the cyanotype
+ground, glass cards, documented z-index stack). The plate reuses the constellation's
+`CompassNode` and `AstrolabeChrome`'s reading rules: every mark is a counted thing.
 
 `scripts/burst-summary.sh` (read-only, no network) and `scripts/stratum-link.sh`
 (one explicit live Stratum call) correlate git history with this repo's Stratum
@@ -533,12 +607,63 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 
 | Workflow | Trigger | What it does |
 | -------- | ------- | ------------ |
-| `ci.yml` | push / PR | `npm run check` + `npm audit --audit-level=high` |
+| `ci.yml` | push / PR | `npm test` + `npm run test:editorial` + `npm run test:ops` + `npm run check` + `npm run links:check` + carousel `strip_check.py` (every deck, against the build) + `scripts/ops/login_check.py` + `scripts/ops/logout_check.py` + `npm audit --audit-level=high` |
+| `live-check.yml` | Cloudflare Pages' check run succeeding on `main` (`check_run`) + manual (optional preview URL) | Runs `scripts/ops/live-check.mjs` against production: key pages answer 200 from the site (not Access), carry a CSP, are not broken by Rocket Loader (a policy that blocks `'self'`, or rewritten inline scripts on a page with its own `<meta>` CSP), and every font they load resolves; `/login/` must still redirect to Access; `/artifacts/cathedral.html` must still 301. A route Cloudflare answers with a bot challenge (`cf-mitigated`) is a warning, not a failure; when Bot Fight Mode challenges every route from the runner, it checks the same deployment on `mazzeleczzare.pages.dev` and warns that Rocket Loader, Cloudflare Fonts and Access went unchecked. Read-only |
+| `actionlint.yml` | push / PR touching `.github/workflows/**` | actionlint (pinned, built with `go install`) plus shellcheck over every `run:` block |
+| `semgrep.yml` | PR + daily + manual | `semgrep ci` (needs the `SEMGREP_APP_TOKEN` secret). GitHub-hosted since 2026-12-04: it asked for a `self-hosted` runner that was never online, so every PR showed it queued |
 | `codeql.yml` | push / PR / schedule | CodeQL static analysis |
 | `dependency-review.yml` | PR | Flags new vulnerable dependencies |
 | `docs-integrity.yml` | push / PR | Runs `npm run docs:check` |
 | `lighthouse.yml` | push / PR | Lighthouse CI performance/accessibility audit |
+| `verify-work-evidence.yml` | Mondays 14:00 UTC + manual | Builds, runs `verify-work-evidence.mjs`, commits `src/data/work-attestation.json` to `main` (which deploys); fails after committing if any error finding remains |
+| `refresh-cathedral.yml` | Manual only (Actions tab or `gh workflow run refresh-cathedral.yml`) | Runs `scripts/cathedral/build.mjs` to pull new work from stele, stratum and temenos, validates (`lib.test.mjs`, `cathedral.test.ts`, `npm run check`) and commits `src/data/cathedral/bricks.json` to `main`, which redeploys `/cathedral/`. No schedule, by choice (mazze, 2026-12-04) |
 | `witness-checkmate.yml` | Mondays 13:00 UTC + manual | Reads checkmate's ledger head through the private gateway, commits `src/data/checkmate-witness.json` to `main` (which deploys) |
+
+## Local edge parity
+
+Neither `astro dev` nor `astro preview` runs the Cloudflare layer, so before
+2026-11-18 the CSP, `_headers`, Functions, the `/admin` guard and Markdown for
+Agents were all invisible locally — and two breakages were found only on the
+live site (the `frame-src` miss of 2026-10-08, Rocket Loader in #202/#203).
+Two tools close most of that gap:
+
+- **`npm run dev`** — `scripts/dev/edgeHeaders.ts` (wired in `astro.config.mjs`,
+  dev only) sends `public/_headers` (minus HSTS) and enforces `X-Frame-Options`
+  per path, and sends the production CSP from `functions/utils/csp.ts` as
+  `Content-Security-Policy-Report-Only` plus `require-trusted-types-for 'script'`.
+  Report-only means Vite's HMR keeps working while every violation and every
+  DOM XSS sink write is reported. Reports reach `/__dev/csp-report` via an
+  injected `securitypolicyviolation` forwarder (immediate), `report-to`
+  (Chromium, batched up to a minute) and `report-uri` (Firefox, Safari). Each
+  distinct violation prints once in the terminal; dev-toolbar/Vite violations
+  are recorded but not printed. `curl http://127.0.0.1:4321/__dev/csp-report`
+  lists everything as JSON. `DEV_CSP=off` turns the CSP half off;
+  `DEV_CSP_TOOLING=1` prints the toolbar noise. Bound to `127.0.0.1` with
+  `strictPort` — pass `--host` to expose it deliberately.
+- **`npm run dev:edge`** — `astro build`, then `wrangler pages dev dist` on
+  `127.0.0.1:8788`: the real middleware (enforced CSP, `/admin` JWT guard,
+  Markdown for Agents), every `functions/api/*` route, `_headers` and
+  `_redirects`. KV bindings are local simulations under `.wrangler/state`
+  (gitignored) and never touch the deployed namespaces. Secrets come from
+  `.dev.vars` (copy `.dev.vars.example`); without it the Functions fail closed
+  (`/api/login` → 503, `/admin/` → `/login`), which is itself worth testing.
+  `wrangler` is pinned exactly in `devDependencies` — bump it deliberately.
+
+**Still only visible live:** Cloudflare's own edge rewrites (Rocket Loader,
+Cloudflare Fonts), dashboard WAF rate limits and the Access rule on `/login/` (see
+`functions/api/login.ts`). Check the live URL for those.
+
+**Trusted Types (resolved 2026-11-18):** the first run's only site-code
+violation, the Turnstile loader in `ContactForm.tsx` assigning a raw string to
+`HTMLScriptElement.src`, now goes through `src/utils/turnstileTrustedTypes.ts`.
+That module creates one policy, `turnstile-script-url`, behind a
+`trustedTypes.createPolicy` feature check. Its `createScriptURL` accepts the
+exact Turnstile URL and throws on anything else (pinned by
+`turnstileTrustedTypes.test.ts`). Where Trusted Types is unsupported, the plain
+string is assigned. `/contact/` now reports only dev-toolbar tooling. Production
+does **not** enforce Trusted Types yet: `functions/utils/csp.ts` is unchanged.
+Enforcing it there is a separate change. It should add a `trusted-types
+turnstile-script-url` allowlist and recheck every page, not only `/contact/`.
 
 ## Astro / Frontend Notes
 
@@ -548,17 +673,17 @@ decision log on demand — see **`BUILD_JOURNAL.md`** below.
 ## Key Constraints
 
 - **Static output only** — `astro.config.mjs` sets `output: "static"`. No SSR. All dynamic behaviour goes through Cloudflare Functions.
-- **Astro islands discipline** — React is used for `ThemeToggle`, `ContactForm`, `PostQuoteShare`, and `ConstellationNodes` (homepage hero) only. Do not add React for non-interactive rendering.
+- **Astro islands discipline** — React is used for `ThemeToggle`, `ContactForm`, `PostQuoteShare`, `ConstellationNodes` (homepage hero) and `FieldFigure` (`/work` masthead plate) only. Do not add React for non-interactive rendering. A new island needs its reason in the Interactive islands list and its name here, in the same commit — `check-docs-drift.sh` §14 fails otherwise.
 - **No Tailwind** — config and dependency both retired 2026-08-03. Style with CSS custom properties; `global.css` owns the reset.
 - **Two font systems, deliberately** — the Astro site gets fonts from `@fontsource` (Vite-resolved, hashed into `dist/_astro/`). The standalone HTML pages under `public/` get them from `/fonts/*.woff2` or their own local `fonts/` subdirectory, because nothing processes them. Don't "unify" these; check which side of the line a file is on first. `check-docs-drift.sh` §8 resolves every reference and fails on a miss.
 - **CDN fonts only under `/artifacts/`** — `_middleware.ts` grants `ARTIFACT_CSP` (which allows `fonts.googleapis.com`/`gstatic.com`) to `/artifacts/*` alone. A `<link>` to Google Fonts on any other path is CSP-blocked at runtime with no build error — the page just silently renders in fallback typefaces. Self-host instead. Enforced by `check-docs-drift.sh` §9.
 - **Cloudflare rewrites pages at the edge — `astro preview` can't see it** — Rocket Loader turns inline `<script>` into a deferred type behind a `/cdn-cgi/` loader, and Cloudflare Fonts swaps Google Fonts links for same-origin `/cf-fonts/` files. Harmless for pages that rely on the middleware CSP (both are same-origin), but a standalone page that ships its **own** `<meta http-equiv="Content-Security-Policy">` must (1) put `data-cfasync="false"` on every inline script and (2) include `'self'` in its `script-src` and `font-src`, or it goes live as a static shell with fallback fonts — how `/artifacts/theatre-of-dependencies.html` shipped in #202 (fixed in #203). Only a check of the live URL catches this. Enforced by `check-docs-drift.sh` §12.
 - **Verify file references by resolving them, not by grepping** — paths in this repo mix root-absolute (`/fonts/x.woff2`) and relative (`./fonts/x.woff2`) forms, and `grep "/fonts/"` matches both while meaning neither. Two wrong conclusions were reached this way (see `docs/journal/DECISIONS.md`, 2026-08-02). Resolve against the referring file's base, then `stat`.
-- **`.claude/skills/` holds copies, not originals** — the skills published from `~/Projects/skills/claude-code-skills` are duplicated into this repo so a clone is self-contained. Two tracked copies in two repos drift silently (the run skill once named a macOS user that doesn't exist here, a framework major two behind, and a nine-route map for a fifty-page site). `check-docs-drift.sh` §10 compares them file-by-file when the source repo is present and says UNVERIFIED when it isn't. Edit the source, then copy here — never only one side.
+- **`.claude/skills/` holds copies, not originals** — the skills published from `~/Projects/skills/claude-code-skills` are duplicated into this repo so a clone is self-contained. Two tracked copies in two repos drift silently (the run skill once named a macOS user that doesn't exist here, a framework major two behind, and a nine-route map for a fifty-page site). `check-docs-drift.sh` §13 compares them file-by-file when the source repo is present and says UNVERIFIED when it isn't. Edit the source, then copy here — never only one side.
 - **No external analytics script** — telemetry is first-party only via `share-event.ts`.
 - **No published email address** — contact routes privately through the function. **One approved exception:** `/work/research-program-operations/` publishes `mazze@mazzeleczzare.com` in its résumé contact line, because a résumé a hiring manager cannot reply to fails at its only job, and recruiters routinely work from the PDF alone inside an ATS where a contact-form URL is a dead end. This was an explicit owner decision made with the scraping tradeoff stated. Do not strip it as a constraint violation.
 - **`src/consts.ts` is the single source of truth** for site identity — import from there.
 - **`npm run check` is the repo-standard validation** — run before committing any code change.
 - **Draft posts** — use `draft: true` in frontmatter, never delete in-progress posts.
-- **Deployment platform is Cloudflare Pages** — not Workers, not Vercel. Do not use Workers adapter terminology. Local preview uses `npm run preview`, not `wrangler dev`.
+- **Deployment platform is Cloudflare Pages** — not Workers, not Vercel. Do not use Workers adapter terminology. `npm run preview` previews the static build; `npm run dev:edge` (`wrangler pages dev`) is the one sanctioned local Pages runtime — see Local edge parity. Never `wrangler dev`, which is the Workers command.
 - **JWT_SECRET must be ≥ 32 chars** — middleware and login fail closed if this is not met.

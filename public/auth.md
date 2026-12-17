@@ -24,15 +24,23 @@ and discoverable:
 
 | Resource | Purpose |
 | -------- | ------- |
+| `/llms.txt` | Curated site map for agents ([llms.txt](https://llmstxt.org/) v2) |
+| `/agelace/llms.txt` | Product-scoped llms.txt for the agelace workshop |
+| `/agelace/index.md`, `/agelace/guide/index.md` | Static Markdown alternates for the landing and install guide |
 | Any page, with `Accept: text/markdown` | Server-rendered Markdown of that page (see `functions/_middleware.ts`) |
 | `/rss.xml` | Full post feed |
 | `/.well-known/agent-skills/index.json` | Agent-skills index (agentskills.io schema) |
+| `/.well-known/agent-skills/agelace/SKILL.md` | Read-only orientation skill for agelace |
 | `/.well-known/mcp/server-card.json` | MCP server card |
 | `/.well-known/agent-card.json` | A2A Agent Card |
 | `/.well-known/api-catalog` | RFC 9727 linkset of the routes below |
 | `/.well-known/http-message-signatures-directory` | Web Bot Auth JWKS — verifies signatures on requests *this site* sends out, not inbound requests |
 
 None of the above require a token, key, or header of any kind.
+
+Copyright licenses on this site (MIT for site code, CC BY 4.0 for essays by
+default) **do not grant patent rights**. See [`/PATENTS.md`](/PATENTS.md).
+Reading or citing these materials does not license any patents.
 
 ## Two write endpoints exist, but are not agent-callable
 

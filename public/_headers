@@ -14,8 +14,40 @@
   Link: </.well-known/mcp/server-card.json>; rel="service-desc"
   Link: </.well-known/agent-card.json>; rel="service-desc"
   Link: </auth.md>; rel="service-doc"; type="text/markdown"
+  Link: </llms.txt>; rel="describedby"; type="text/markdown"
 
 /auth.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/PATENTS.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/agelace/
+  Link: </agelace/index.md>; rel="alternate"; type="text/markdown"
+  Link: </agelace/llms.txt>; rel="describedby"; type="text/markdown"
+  Link: </llms.txt>; rel="describedby"; type="text/markdown"
+
+/agelace/guide/
+  Link: </agelace/guide/index.md>; rel="alternate"; type="text/markdown"
+  Link: </agelace/llms.txt>; rel="describedby"; type="text/markdown"
+
+/agelace/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Link: </agelace/llms.txt>; rel="describedby"; type="text/markdown"
+
+/agelace/guide/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Link: </agelace/llms.txt>; rel="describedby"; type="text/markdown"
+
+/agelace/llms.txt
   Content-Type: text/markdown; charset=utf-8
   Access-Control-Allow-Origin: *
 

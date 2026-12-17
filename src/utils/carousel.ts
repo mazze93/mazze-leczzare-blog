@@ -34,6 +34,8 @@ export interface RawSlide {
   items?: [string, string][];
   exec?: string;
   exec_caption?: string;
+  /** `ledger` kind: numbered rows; a `struck` row stays visible on the slide. */
+  rows?: { n: string; state: 'struck' | 'fix' | 'note'; text: string; tag?: string }[];
 }
 
 export interface RawDeck {
@@ -61,6 +63,8 @@ export interface Deck {
   pdfHref: string;
   issued?: string;
   eyebrow?: string;
+  /** The deck's carousel theme (scripts/carousel/themes/<theme>.css); the strip takes its accent from it. */
+  theme?: string;
   /** Aspect ratio of the frame, e.g. 1080/1350 = 0.8 */
   ratio: number;
   width: number;
@@ -90,7 +94,10 @@ function sentences(parts: (string | undefined)[]): string {
  */
 export function slideAlt(s: RawSlide): string {
   const entry = s.headword ? `${s.headword}${s.pos ? `, ${s.pos}` : ''}` : undefined;
-  const list = s.list?.length ? s.list.map(clean).join('; ') : undefined;
+  const list = s.list?.map(clean).filter(Boolean).reduce((text, item) => {
+    if (!text) return item;
+    return text + (/[.?!:;]$/.test(text) ? ' ' : '; ') + item;
+  }, '');
   const manifest = s.manifest?.length
     ? `${clean(s.manifest_file) || 'Schema'}: ` + s.manifest.map(([k, v]) => `${k}: ${v}`).join('; ')
     : undefined;
@@ -115,6 +122,12 @@ export function slideAlt(s: RawSlide): string {
       return sentences([s.label, items, s.body]);
     case 'close':
       return sentences([s.label, s.callout, s.cta]);
+    case 'ledger': {
+      // Same spoken states as the PDF's hidden labels (render.py LEDGER_SR).
+      const said = { struck: 'Struck through, left visible: ', fix: 'Correction: ', note: '' } as const;
+      const rows = (s.rows ?? []).map((r) => `${said[r.state] ?? ''}${clean(r.text)}`);
+      return sentences([s.label, s.headline, ...rows, s.coda]);
+    }
     default: // statement and anything new: every text field, in order
       return sentences([s.label, entry, s.headline, s.body, list, s.coda, s.callout]);
   }
@@ -138,6 +151,7 @@ export function toDeck(raw: RawDeck): Deck {
     pdfHref: `/social/${raw.slug}.pdf`,
     issued: raw.issued,
     eyebrow: raw.eyebrow,
+    theme: raw.theme,
     ratio: raw.frame.width / raw.frame.height,
     width: PREVIEW_WIDTH,
     height: Math.round((PREVIEW_WIDTH * raw.frame.height) / raw.frame.width),
@@ -147,6 +161,16 @@ export function toDeck(raw: RawDeck): Deck {
       alt: slideAlt(s),
     })),
   };
+}
+
+/**
+ * True when every file the strip links to is on disk: each slide preview
+ * and the PDF. A deck whose slides.json merged before `build.py --ship`
+ * ran would otherwise render broken images and a dead Download PDF link.
+ * `exists` takes a site path ("/social/x.pdf"); the caller maps it to disk.
+ */
+export function isShipped(deck: Deck, exists: (sitePath: string) => boolean): boolean {
+  return exists(deck.pdfHref) && deck.slides.every((s) => exists(s.src));
 }
 
 /** Newest first by `issued`, then title — for the /social/ index. */

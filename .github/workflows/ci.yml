@@ -23,7 +23,7 @@ jobs:
       # repointed at arbitrary code after review; a SHA cannot.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -46,8 +46,59 @@ jobs:
       - name: Editorial Desk regression tests
         run: npm run test:editorial
 
+      # Generator and ops scripts under scripts/ have node:test suites that
+      # vitest's src/** discovery never sees. The cathedral's documented test
+      # command was broken for a day and nothing noticed (2026-12-04).
+      - name: Script tests (cathedral, link check, live check)
+        run: npm run test:ops
+
       - name: Type-check + build
         run: npm run check
+
+      # Every href/src/srcset in dist/ must reach a file or a _redirects rule.
+      # Pages move (the cathedral did); a dead internal link fails here, not live.
+      - name: Internal links resolve
+        run: npm run links:check
+
+      # Behavioural check of every on-site carousel against the build above.
+      # It existed and nothing ran it, and its full-load-only scenarios missed
+      # that strips reached by a second in-site link shipped inert (2026-11-25).
+      # Runs on every PR, not only carousel PRs: that bug came from the router,
+      # not from the strip. Playwright pinned to the version it was validated on.
+      - name: Carousel strip behaviour
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pw"   # system Python is PEP 668-managed
+          PY="$RUNNER_TEMP/pw/bin/python"
+          "$PY" -m pip install --quiet playwright==1.65.2
+          "$PY" -m playwright install --with-deps chromium
+          npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
+          for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          status=0
+          for deck in docs/social/*/slides.json; do
+            slug=$(basename "$(dirname "$deck")")
+            "$PY" scripts/carousel/strip_check.py "$slug" --out "$RUNNER_TEMP/strip/$slug" || status=1
+          done
+          exit $status
+
+      # A missed ClientRouter wiring once let /login/ submit natively as a GET,
+      # putting the admin password in the URL. Reuses the venv above.
+      - name: Login never sends the password in a URL
+        run: |
+          curl -sf -o /dev/null http://127.0.0.1:4321/ || {
+            npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
+            for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          }
+          "$RUNNER_TEMP/pw/bin/python" scripts/ops/login_check.py http://127.0.0.1:4321
+
+      # The same missed wiring left /admin/'s Sign out dead after a second
+      # in-tab visit. Clicks it on every way of arriving (logout is stubbed).
+      - name: Admin Sign out works on every arrival
+        run: |
+          curl -sf -o /dev/null http://127.0.0.1:4321/ || {
+            npx astro preview --port 4321 --host 127.0.0.1 > /dev/null 2>&1 &
+            for _ in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4321/ && break; sleep 1; done
+          }
+          "$RUNNER_TEMP/pw/bin/python" scripts/ops/logout_check.py http://127.0.0.1:4321
 
       - name: Security audit
         run: npm audit --audit-level=high

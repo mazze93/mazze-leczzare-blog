@@ -1,0 +1,86 @@
+---
+// Schedule.astro — sheet S-401, drawings 2–4: releases, open work, the state of the estate, keystones.
+// Everything listed is read from the snapshot or the tracks map; nothing is typed in here.
+// Routine open PRs (dependency and CI bumps) are summarised per building so they
+// cannot bury the structural ones.
+import { BUILDINGS, formatDate, kindOf, nameOf } from "../../utils/cathedral/bricks";
+import type { Snapshot, Structure, TrackState } from "../../utils/cathedral/types";
+
+interface Props {
+  snap: Snapshot;
+  structure: Structure;
+  bricksByRepo: Record<string, number>;
+}
+
+const { snap, structure: S, bricksByRepo } = Astro.props;
+const releases = [...snap.keystones].sort((a, b) => b.date.localeCompare(a.date));
+const open = [...snap.wet].reverse();
+const routine = (k: string) => kindOf(k).tone === "f";
+const structuralOpen = open.filter((w) => !routine(w.kind));
+const bumps = BUILDINGS.map((b) => ({ ...b, n: open.filter((w) => w.repo === b.repo && routine(w.kind)).length })).filter((b) => b.n);
+const states = Object.entries(S.states) as [TrackState, { label: string; note: string }][];
+---
+
+<div class="cx-ledgers">
+  <section class="cx-col cx-glass" aria-labelledby="cx-rel-h">
+    <h3 id="cx-rel-h"><span>Releases</span><span class="cx-label">{releases.length}</span></h3>
+    <ul>
+      {releases.map((k) => (
+        <li>
+          <a href={`https://github.com/mazze93/${k.repo}/releases/tag/${k.tag}`} target="_blank" rel="noopener noreferrer"><b style={`color: var(--cx-${k.repo})`}>{nameOf(k.repo)}</b> {k.tag}</a>
+          <span>{formatDate(k.date)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="cx-col cx-glass" aria-labelledby="cx-open-h">
+    <h3 id="cx-open-h"><span>Still wet</span><span class="cx-label">{snap.wet.length} open</span></h3>
+    <ul>
+      {structuralOpen.map((w) => (
+        <li>
+          <a href={`https://github.com/mazze93/${w.repo}/pull/${w.ref}`} target="_blank" rel="noopener noreferrer">{w.title}</a>
+          <span>{`${nameOf(w.repo)} #${w.ref} · opened ${formatDate(w.date)}`}</span>
+        </li>
+      ))}
+      {bumps.map((b) => (
+        <li>
+          <a href={`https://github.com/mazze93/${b.repo}/pulls`} target="_blank" rel="noopener noreferrer">{`${b.n} dependency or CI ${b.n === 1 ? "bump" : "bumps"} in ${b.name}`}</a>
+          <span>routine; reviewed as they land</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>
+
+<h3 class="cx-subhead"><span class="cx-bubble-badge">2</span>The state of the estate, as the tracks map records it</h3>
+<div class="cx-states">
+  {states.map(([key, st]) => {
+    const items = S.nodes.filter((n) => n.state === key);
+    return (
+      <section class={`cx-col cx-glass cx-state s-${key}`}>
+        <h3><span class={`s-${key}`}>{st.label}</span><span class="cx-label">{items.length}</span></h3>
+        <p class="cx-note">{st.note}</p>
+        <ul>
+          {items.map((n) => (
+            <li>
+              <b style={n.repo ? `color: var(--cx-${n.repo})` : undefined}>{n.label}</b>
+              <span>{S.planes[n.plane]?.name}{n.repo ? ` · ${bricksByRepo[n.repo] ?? 0} bricks` : ""}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  })}
+</div>
+
+<h3 class="cx-subhead"><span class="cx-bubble-badge">3</span>Keystones: the bricks that unlock the most</h3>
+<ol class="cx-keystones">
+  {S.keystones.map((k, i) => (
+    <li class="cx-keystone cx-glass">
+      <span class="cx-keystone__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+      <b>{k.title}</b>
+      <p>{k.body}</p>
+      <span class="cx-label">{k.source}</span>
+    </li>
+  ))}
+</ol>

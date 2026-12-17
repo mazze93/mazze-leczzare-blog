@@ -40,6 +40,18 @@
       "examples": ["Record that a reader shared a quoted paragraph from a post."],
       "inputModes": ["application/json"],
       "outputModes": ["application/json"]
+    },
+    {
+      "id": "agelace",
+      "name": "agelace",
+      "description": "Orient on agelace: local-first story-world workshop — Markdown landing, install guide, sandbox, and source.",
+      "tags": ["agelace", "documentation", "local-first", "writing-tools"],
+      "examples": [
+        "What is agelace and where do I try it?",
+        "How do I install agelace without using the terminal?"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/markdown"]
     }
   ]
 }

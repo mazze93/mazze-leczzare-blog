@@ -14,6 +14,13 @@
       "description": "Record a quote-share telemetry event for a blog post paragraph (POST /api/share-event).",
       "url": "https://mazzeleczzare.com/.well-known/agent-skills/share-event/SKILL.md",
       "digest": "sha256:fcd7c680021d0756d277316249211c2caf677ae9b428d576cdfbe6bb208721ec"
+    },
+    {
+      "name": "agelace",
+      "type": "skill-md",
+      "description": "Orient on agelace \u2014 local-first story-world workshop: Markdown landing, install guide, sandbox, and source (read-only discovery).",
+      "url": "https://mazzeleczzare.com/.well-known/agent-skills/agelace/SKILL.md",
+      "digest": "sha256:b6d201f06208bee398c72b04cd265fc626de579fd035482026964a9d49f7d3da"
     }
   ]
 }

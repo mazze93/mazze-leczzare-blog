@@ -1,0 +1,225 @@
+---
+// EstatePlate.astro — sheet A-201: the estate, read off an astrolabe plate.
+//
+// Harvested from /constellation: the instrument chrome of AstrolabeChrome.astro
+// (limb, register marks, gold-gradient rule with a confidence-weighted blade)
+// and CompassNode.astro (each track drawn as the brand mark, its state mapped
+// onto the mark's own states). The geometry is src/utils/cathedral/plate.ts;
+// nothing here places a mark by eye.
+//
+// Track state → compass state, by the meaning each state already carries
+// (compass.css; the same mapping /constellation uses for zones):
+//   shipped   → signal     (engaged: sealed)
+//   progress  → experiment (focus: the beam is on it)
+//   seed      → undefined  (idle: at rest)
+//   reference → resolved   (complete: the dashed trail an archive leaves)
+//
+// Interaction (src/scripts/cathedral/plate.ts): a node is a button; selecting
+// it isolates its edges and shows its card from the panel. The edge register
+// below the plate is the full text equivalent and works without JavaScript.
+import CompassNode from "../constellation/CompassNode.astro";
+import { C, LIMB_IN, LIMB_OUT, PLATE, RINGS, arcPath, pointAt, readableArcPath, type Plate } from "../../utils/cathedral/plate";
+import type { Structure, TrackState } from "../../utils/cathedral/types";
+
+interface Props {
+  plate: Plate;
+  structure: Structure;
+  bricksByRepo: Record<string, number>;
+}
+
+const { plate, structure: S, bricksByRepo } = Astro.props;
+
+const ZONE: Record<TrackState, "signal" | "experiment" | "undefined" | "resolved"> = {
+  shipped: "signal",
+  progress: "experiment",
+  seed: "undefined",
+  reference: "resolved",
+};
+const nodeById = Object.fromEntries(plate.nodes.map((p) => [p.node.id, p.node]));
+const label = (id: string) => nodeById[id]?.label ?? id;
+const ruleTarget = plate.rule ? nodeById[plate.rule.target] : null;
+
+/**
+ * Radial label: runs along the node's own ray, so no two labels can collide
+ * (every track owns its angle). Inner rings read outward; the outer ring reads
+ * inward, so long names never run off the limb. Flipped on the left half so
+ * the text stays upright.
+ */
+function radial(x: number, y: number, angle: number, inward: boolean) {
+  const a = ((angle % 360) + 360) % 360;
+  const left = a > 90 && a < 270;
+  const out = inward ? -1 : 1;
+  const sign = (left ? -1 : 1) * out;
+  return {
+    transform: `translate(${x} ${y}) rotate(${left ? a - 180 : a})`,
+    x: 24 * sign,
+    anchor: sign > 0 ? "start" : "end",
+  };
+}
+
+const ringCaptions: { r: number; text: string }[] = [
+  { r: RINGS.shipped, text: "SHIPPED" },
+  { r: RINGS.progress, text: "IN PROGRESS" },
+  { r: RINGS.seed, text: "SEED · REFERENCE" },
+];
+const edgesOf = (id: string) => plate.edges.filter((e) => e.from === id || e.to === id);
+---
+
+<div class="cx-plate-wrap">
+  <div class="cx-plate-scroll">
+    <svg class="cx-plate" id="cx-plate" viewBox={`0 0 ${PLATE} ${PLATE}`} role="group" aria-labelledby="cx-plate-t cx-plate-d">
+      <title id="cx-plate-t">The estate as an astrolabe plate</title>
+      <desc id="cx-plate-d">
+        {`${S.nodes.length} tracks in ${plate.sectors.length + 1} planes, joined by ${S.edges.length} documented edges. ${label(plate.well.id)} sits at the centre with ${plate.well.degree} edges. Each track is a button; the edge register after the plate lists every edge as text.`}
+      </desc>
+      <defs>
+        <linearGradient id="cx-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="var(--gold-seam-deep)" />
+          <stop offset="0.5" stop-color="var(--gold-seam-bright)" />
+          <stop offset="1" stop-color="var(--gold-seam-deep)" />
+        </linearGradient>
+        <radialGradient id="cx-mater-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="var(--gold-seam-bright)" stop-opacity="0.42" />
+          <stop offset="60%" stop-color="var(--gold-seam)" stop-opacity="0.1" />
+          <stop offset="100%" stop-color="var(--gold-seam)" stop-opacity="0" />
+        </radialGradient>
+        <marker id="cx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 Z" class="cx-arrowhead" />
+        </marker>
+        {plate.sectors.map((s, i) => <path id={`cx-sector-${i}`} d={readableArcPath((LIMB_IN + LIMB_OUT) / 2 + 4, s.start, s.end)} fill="none" />)}
+        {ringCaptions.map((r, i) => <path id={`cx-ring-${i}`} d={arcPath(r.r + 9, -90 - 40, -90 + 40)} fill="none" />)}
+      </defs>
+
+      <!-- ── chrome: limb, register marks, rings (aria-hidden: apparatus, not data) ── -->
+      <g class="cx-chrome" aria-hidden="true">
+        <circle cx={C} cy={C} r={LIMB_OUT} class="cx-limb" />
+        <circle cx={C} cy={C} r={LIMB_IN} class="cx-limb cx-limb--inner" stroke="url(#cx-gold)" />
+        {[
+          `M14 44 V14 H44`,
+          `M${PLATE - 44} 14 H${PLATE - 14} V44`,
+          `M${PLATE - 14} ${PLATE - 44} V${PLATE - 14} H${PLATE - 44}`,
+          `M44 ${PLATE - 14} H14 V${PLATE - 44}`,
+        ].map((d) => <path d={d} class="cx-regmark" />)}
+        {plate.ticks.map((t) => {
+          const a = pointAt(t.major ? LIMB_IN - 10 : LIMB_IN, t.angle);
+          const b = pointAt(LIMB_OUT, t.angle);
+          return <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={t.major ? "cx-tick cx-tick--major" : "cx-tick"} />;
+        })}
+        {plate.sectors.map((s, i) => (
+          <text class="cx-sector-name">
+            <textPath href={`#cx-sector-${i}`} startOffset="50%" text-anchor="middle">{`${s.name.toUpperCase()} · ${s.count}`}</textPath>
+          </text>
+        ))}
+        {ringCaptions.map((r, i) => (
+          <>
+            <circle cx={C} cy={C} r={r.r} class="cx-ring" />
+            <text class="cx-ring-cap">
+              <textPath href={`#cx-ring-${i}`} startOffset="50%" text-anchor="middle">{r.text}</textPath>
+            </text>
+          </>
+        ))}
+        <circle cx={C} cy={C} r="120" fill="url(#cx-mater-glow)" />
+      </g>
+
+      <!-- ── edges ── -->
+      <g class="cx-edges">
+        {plate.edges.map((e) => (
+          <g class={`cx-edge ${e.style}`} data-a={e.from} data-b={e.to}>
+            <path d={e.path} marker-end="url(#cx-arrow)" />
+            <text x={e.lx} y={e.ly} text-anchor="middle" class="cx-edge-id">{e.id}</text>
+            <title>{`${e.id} ${label(e.from)} → ${label(e.to)}: ${e.what} (${e.status})`}</title>
+          </g>
+        ))}
+      </g>
+
+      <!-- ── the rule (alhidade): a reading, aimed and weighted by plate.ts ── -->
+      {plate.rule && (
+        <g class="cx-rule" aria-hidden="true" style={`opacity:${(0.6 + plate.rule.confidence * 0.4).toFixed(2)}`}>
+          <path d={plate.rule.blade} fill="url(#cx-gold)" />
+        </g>
+      )}
+
+      <!-- ── tracks ── -->
+      <g class="cx-nodes">
+        {plate.nodes.map((p) => {
+          const n = p.node;
+          const lab = radial(p.x, p.y, p.angle, n.state === "seed" || n.state === "reference");
+          return (
+            <g
+              class:list={["cx-node", `s-${n.state}`, { "is-centre": p.centre, "is-tracked": !!n.repo, "is-target": plate.rule?.target === n.id }]}
+              data-id={n.id}
+              style={n.repo ? `--c: var(--cx-${n.repo})` : undefined}
+              tabindex="0"
+              role="button"
+              aria-pressed="false"
+              aria-label={`${n.label}: ${S.states[n.state].label}, ${p.degree} edges`}
+            >
+              <circle cx={p.x} cy={p.y} r={p.centre ? 34 : 22} class="cx-node-hit" />
+              <CompassNode cx={p.x} cy={p.y} r={p.centre ? 26 : 14} zone={ZONE[n.state]} gold={p.centre} />
+              {p.centre ? (
+                <>
+                  <text x={p.x} y={p.y + 54} text-anchor="middle" class="cx-node-label cx-node-label--centre">{n.label}</text>
+                  <text x={p.x} y={p.y + 72} text-anchor="middle" class="cx-svg-small">{`THE MATER · ${p.degree} EDGES`}</text>
+                </>
+              ) : (
+                <text transform={lab.transform} x={lab.x} dy="0.35em" text-anchor={lab.anchor} class="cx-node-label">{n.label}</text>
+              )}
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  </div>
+
+  <!-- ── panel: one card per track, shown by the plate script ── -->
+  <aside class="cx-panel cx-glass" id="cx-plate-panel" aria-live="polite">
+    <div class="cx-panel__intro" data-card="">
+      <p class="cx-label">Reading the plate</p>
+      <p class="cx-panel__ttl">Select a track</p>
+      <p>
+        {label(plate.well.id)} sits at the mater because it carries {plate.well.degree} of the documented edges; the next track carries {plate.well.runnerUp}.
+        {ruleTarget && plate.rule && (
+          <>
+            {" "}The gold rule points at the unfinished track the most edges run through: <b>{ruleTarget.label}</b>, with {plate.rule.degree} against {plate.rule.runnerUp}. Its width is that margin. It is where the estate leans on mortar that has not set.
+          </>
+        )}
+      </p>
+    </div>
+    {plate.nodes.map((p) => {
+      const n = p.node;
+      const rel = edgesOf(n.id);
+      return (
+        <article class="cx-track" data-card={n.id} hidden>
+          <p class="cx-label">{S.planes[n.plane]?.name}</p>
+          <h3 class="cx-panel__ttl" style={n.repo ? `color: var(--cx-${n.repo})` : undefined}>{n.label}</h3>
+          <p><span class={`cx-pill s-${n.state}`}>{S.states[n.state].label}</span></p>
+          <p>{n.purpose}</p>
+          {n.repo && <p class="cx-mono">{`${bricksByRepo[n.repo] ?? 0} bricks on A-101`}</p>}
+          {n.href && <p><a href={n.href} target={n.href.startsWith("http") && !n.href.includes("mazzeleczzare.com") ? "_blank" : undefined} rel="noopener noreferrer">Open {n.label} →</a></p>}
+          <p class="cx-label">{`${rel.length} ${rel.length === 1 ? "edge" : "edges"}`}</p>
+          <ul class="cx-edge-list">
+            {rel.map((e) => (
+              <li><b>{e.id}</b><span>{e.from === n.id ? `→ ${label(e.to)}` : `${label(e.from)} →`}: {e.what} ({e.status})</span></li>
+            ))}
+          </ul>
+        </article>
+      );
+    })}
+  </aside>
+</div>
+
+<div class="cx-key">
+  <span class="cx-key__item"><svg viewBox="0 0 40 8" aria-hidden="true"><path d="M1 4 H39" class="cx-key-line built" /></svg>Built</span>
+  <span class="cx-key__item"><svg viewBox="0 0 40 8" aria-hidden="true"><path d="M1 4 H39" class="cx-key-line proposed" /></svg>Proposed, deferred or target</span>
+  <span class="cx-key__item"><svg viewBox="0 0 40 8" aria-hidden="true"><path d="M1 4 H39" class="cx-key-line inferred" /></svg>Inferred, not documented</span>
+  <span class="cx-key__item"><svg viewBox="0 0 40 8" aria-hidden="true"><path d="M1 4 H39" class="cx-key-line out" /></svg>Ruled out</span>
+</div>
+
+<details class="cx-register cx-glass">
+  <summary>Edge register, as text ({S.edges.length})</summary>
+  <ul class="cx-edge-list">
+    {plate.edges.map((e) => (
+      <li><b>{e.id}</b><span>{label(e.from)} → {label(e.to)}: {e.what} ({e.status})</span></li>
+    ))}
+  </ul>
+</details>

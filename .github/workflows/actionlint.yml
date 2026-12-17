@@ -1,0 +1,34 @@
+name: Workflow lint
+
+# actionlint over every workflow, on any push or PR that touches one. Three
+# workflows here push to main (witness, evidence, cathedral refresh), so a
+# typo in an expression or a shell bug is a production problem, not a style one.
+#
+# Installed with `go install` at a pinned version: the Go module proxy and
+# checksum database verify the source, so no downloaded binary or install
+# script has to be trusted. shellcheck (preinstalled on ubuntu-latest) is
+# picked up automatically and lints every `run:` block.
+
+on:
+  push:
+    paths: [".github/workflows/**"]
+  pull_request:
+    paths: [".github/workflows/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to a full commit SHA, as in ci.yml: a tag can be repointed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+
+      - name: Lint workflows
+        run: '"$(go env GOPATH)/bin/actionlint" -color'
