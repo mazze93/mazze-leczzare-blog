@@ -1,0 +1,103 @@
+{
+  "slug": "the-lock-icon-is-not-security",
+  "title": "The Lock Icon Is Not Security",
+  "url": "mazzeleczzare.com/blog/the-lock-icon-is-not-security",
+  "eyebrow": "Dispatch · Interface and trust",
+  "byline": "Mazze LeCzzare",
+  "issued": "2026-12-14",
+  "theme": "handshake",
+  "frame": {
+    "width": 1080,
+    "height": 1350
+  },
+  "slides": [
+    {
+      "kind": "cover",
+      "headword": "secure",
+      "pos": "adj.",
+      "title": "The Lock Icon Is Not Security",
+      "body": "On the gap between what interfaces promise and what protocols guarantee.",
+      "exec": "lock.visible: feel_safe()",
+      "exec_caption": "The icon becomes a feeling: if the lock shows, feel safe.",
+      "source": "title = post title (verbatim). body = frontmatter description, second sentence (verbatim). exec = a rendering of the post's argument (§What the Lock Actually Means: 'The lock reflects transport state. You felt systemic safety.'), labelled as a rendering, not code from the post. Subtitle not used: it ends in a pivot ('and what it doesn't') and an em-dash."
+    },
+    {
+      "kind": "statement",
+      "label": "The moment",
+      "headline": "The icon registered. The body approved. You are typing.",
+      "body": "What you did not witness: your browser negotiated Transport Layer Security (TLS) with a server.",
+      "source": "post intro, para 1 (headline verbatim) and para 2 (body verbatim, bold markup dropped, trailing clause 'A handshake, invisible, completed in under a second' cut for length).",
+      "guide": "handshake"
+    },
+    {
+      "kind": "statement",
+      "label": "What the lock actually means",
+      "headline": "TLS protects data between your device and the server.",
+      "body": "It says nothing about what happens once the data arrives: what is stored, who can access it, how it ages inside systems you will never see.",
+      "coda": "The lock reflects transport state. You felt systemic safety. That is the gap.",
+      "source": "post §What the Lock Actually Means, paras 1-2. Headline and body verbatim except the em-dash, set as a colon. The three-item list is the post's own. Coda verbatim.",
+      "guide": "scope"
+    },
+    {
+      "kind": "senses",
+      "label": "The state machine beneath the symbol",
+      "headword": "lock",
+      "pos": "n.",
+      "list": [
+        "No connection",
+        "TCP handshake",
+        "Certificate validation",
+        "Key exchange",
+        "Encrypted session"
+      ],
+      "body": "If certificate validation fails, the lock disappears. If the company later leaks your database, the lock remains.",
+      "source": "post §The State Machine Beneath the Symbol: the post's five-step list at full length (verbatim) and the paragraph after it (verbatim). The post's lead-in sentence ('Underneath the icon is not safety. It is a sequence…') was cut: it is a negation pivot."
+    },
+    {
+      "kind": "statement",
+      "label": "The compression problem",
+      "headline": "The protocol guarantees encryption in transit. The icon implies safety in total.",
+      "body": "One of them lands in the body, and the other lives only in the documentation.",
+      "source": "post §The Compression Problem, para 3. Headline verbatim. Body compressed from 'Those are not equivalent claims — but one of them lands in the body, and the other lives only in the documentation.' The pivot clause before the dash was cut; the rest is verbatim.",
+      "guide": "compression"
+    },
+    {
+      "kind": "statement",
+      "label": "Security is scoped",
+      "headline": "Encryption in transit does not protect against:",
+      "list": [
+        "compromised endpoints",
+        "insider access",
+        "misconfigured storage",
+        "legal data requests",
+        "social engineering"
+      ],
+      "coda": "Precision matters, especially when building systems that claim to protect people.",
+      "source": "post §Security Is Scoped, Not Absolute: headline and list from para 1 (verbatim, the post's five items at full length). Coda from para 2, verbatim except the em-dash, set as a comma. The post's 'No protocol eliminates risk. It constrains…' was cut: pivot shape.",
+      "guide": "scope"
+    },
+    {
+      "kind": "statement",
+      "label": "The discipline of honest abstraction",
+      "headline": "Represent system state faithfully without overwhelming cognition.",
+      "list": [
+        "Match symbols to their actual guarantees.",
+        "Clarify scope at every interface boundary.",
+        "Avoid absolute language when the system offers conditional protection.",
+        "Design failure states with the same intentionality you bring to success states.",
+        "Reduce ambiguity under error."
+      ],
+      "coda": "Trust is preserved by accuracy.",
+      "source": "post §The Discipline of Honest Abstraction: headline from para 1 ('to represent system state faithfully without overwhelming cognition', set as an imperative). The post's five disciplines at full length; items 1-4 verbatim (item 4's 'because…' clause cut for length), item 5 cut at the dash ('— not just under normal operation' is a pivot). Coda compressed from 'Trust is preserved not by perfection, but by accuracy.' with the pivot half cut.",
+      "guide": "discipline"
+    },
+    {
+      "kind": "close",
+      "label": "Design lives in that gap",
+      "callout": "Ensure your abstractions never promise more than your systems can defend.",
+      "cta": "Read the full dispatch",
+      "source": "label = post §The Core Thesis, para 2 ('Design lives in that gap.', verbatim). Callout compressed from the same paragraph's last clause: 'by ensuring your abstractions never promise more than your systems can defend' (the 'not by overwhelming users with machinery' pivot before it was cut).",
+      "guide": "thesis"
+    }
+  ]
+}
