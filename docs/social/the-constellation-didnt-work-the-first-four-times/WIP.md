@@ -1,5 +1,5 @@
 ---
-version: 0.1.0
+version: 0.1.1
 created: 2026-12-21
 by: Signal Plate — Carousel (scheduled run)
 status: wip
@@ -21,11 +21,15 @@ This run could clone the repo, run `npm ci` (with npm 11), `copy_probe.py`, `npm
 3. **The Shareable line**, added to `src/content/blog/the-constellation-didnt-work-the-first-four-times.md` at the end of the prose only once the PDF exists:
 
    ```markdown
-   > **Shareable version:** [a 9-slide carousel (PDF)](/social/the-constellation-didnt-work-the-first-four-times.pdf) distilling the five passes, the two real bugs and the discipline that fixed them — built for LinkedIn, sized for anywhere else.
+   > **Shareable version:** [a 9-slide carousel (PDF)](/social/the-constellation-didnt-work-the-first-four-times.pdf) distilling the five passes and the discipline that fixed them — built for LinkedIn, sized for anywhere else.
    ```
 4. `npm run check`, `npm run docs:check`, `strip_check.py`, and the `dist/` link check.
 
 CI on this PR fails until steps 1 and 2 land, because `collectDecks` picks up `slides.json` and expects previews.
+
+## Changes
+
+- 0.1.1 (2026-12-21): Shareable line was "distilling the five passes, the two real bugs and the discipline that fixed them". That is a three-item list the skill warns against, so "the two real bugs" was cut.
 
 ## One paste on the Mac
 
