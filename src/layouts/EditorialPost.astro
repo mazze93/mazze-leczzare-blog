@@ -577,7 +577,10 @@ const articleSchema = {
       .ep-body--plain {
         grid-template-columns: minmax(0, 48rem);
       }
+      /* Stretched to the essay's height: the sticky list inside needs a tall
+         parent to travel in, or it scrolls away with the first screen. */
       .ep-rail {
+        align-self: stretch;
         padding-top: 2.5em;
       }
     }

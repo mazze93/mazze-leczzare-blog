@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SITE_URL } from '../consts';
 import choicesFile from '../../docs/design/editorial-v2/hero-placement.json';
 import {
   citedBy,
@@ -16,7 +17,7 @@ const d = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const essays: EssayRef[] = [
   { id: 'a', title: 'A', pubDate: d('2026-01-01'), contentType: 'field-note', project: 'p' },
   { id: 'b', title: 'B', pubDate: d('2026-03-01'), contentType: 'field-note', project: 'p', body: 'See [A](/blog/a/).' },
-  { id: 'c', title: 'C', pubDate: d('2026-02-01'), contentType: 'dispatch', project: 'p', body: '<a href="https://mazzeleczzare.com/blog/a/#x">A</a>' },
+  { id: 'c', title: 'C', pubDate: d('2026-02-01'), contentType: 'dispatch', project: 'p', body: `<a href="${SITE_URL}/blog/a/#x">A</a>` },
   { id: 'd', title: 'D', pubDate: d('2026-04-01'), contentType: 'field-note', project: 'p', draft: true, body: '[A](/blog/a/)' },
   { id: 'e', title: 'E', pubDate: d('2026-05-01'), contentType: 'field-note', body: '[not it](/blog/ab/)' },
 ];
