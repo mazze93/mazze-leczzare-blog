@@ -332,6 +332,8 @@ class PhoneReading(unittest.TestCase):
         self.assertIn('display: grid', ol)
         self.assertNotIn('overflow-x', ol)
         self.assertRegex(CSS, r'\.plates-head \{[^}]*flex-wrap: wrap')
+        # The <img> carries width="216"; max-width alone would leave it at 216px.
+        self.assertRegex(CSS, r'(?m)^\.plates li img \{[^}]*width: 100%')
 
     def test_every_plate_opens_full_size(self):
         for slug in rm.MOCK_ESSAYS:

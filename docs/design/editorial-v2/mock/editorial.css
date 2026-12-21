@@ -116,7 +116,7 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
   .plates ol { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.6rem; }
   .plates li { flex: 0 0 15rem; scroll-snap-align: start; }
 }
-.plates li img { border: 1px solid var(--rule); margin-bottom: 0.35rem; aspect-ratio: 4 / 5; object-fit: cover; }
+.plates li img { width: 100%; border: 1px solid var(--rule); margin-bottom: 0.35rem; aspect-ratio: 4 / 5; object-fit: cover; }
 .plates li a:hover img { border-color: var(--gold); }
 .plates li:target img { outline: 2px solid var(--gold-hi); }
 
