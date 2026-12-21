@@ -32,7 +32,7 @@ BLOG = ROOT / 'src/content/blog'
 SOCIAL = ROOT / 'docs/social'
 TPL = ROOT / 'docs/design/editorial-v2/templates'
 OUT = ROOT / 'docs/design/editorial-v2/mock'
-VERSION = '0.2.2'
+VERSION = '0.2.3'
 PLACEMENT = ROOT / 'docs/design/editorial-v2/hero-placement.json'
 
 # The essays rendered in full. Chosen to cover every case the redesign changes,

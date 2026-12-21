@@ -334,6 +334,11 @@ class PhoneReading(unittest.TestCase):
         self.assertRegex(CSS, r'\.plates-head \{[^}]*flex-wrap: wrap')
         # The <img> carries width="216"; max-width alone would leave it at 216px.
         self.assertRegex(CSS, r'(?m)^\.plates li img \{[^}]*width: 100%')
+        # height: auto comes from the base img rule, so the 270 attribute never crops it.
+        self.assertRegex(CSS, r'(?m)^img \{[^}]*height: auto')
+
+    def test_phone_contents_links_meet_tap_floor(self):
+        self.assertRegex(CSS, r'(?m)^\.rail-mobile li a \{[^}]*min-height: 44px')
 
     def test_every_plate_opens_full_size(self):
         for slug in rm.MOCK_ESSAYS:

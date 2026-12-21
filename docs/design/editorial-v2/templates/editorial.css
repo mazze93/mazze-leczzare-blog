@@ -131,6 +131,8 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
 .rail ol, .rail-mobile ol { list-style: none; margin: 0; padding: 0; font: 0.95rem/1.35 var(--display); }
 .rail li, .rail-mobile li { padding: 0.28rem 0; border-top: 1px solid var(--rule); }
 .rail li a, .rail-mobile li a { color: var(--text); text-decoration: none; display: block; }
+/* Phone contents links meet the 44px tap floor; the wide rail is pointer-driven. */
+.rail-mobile li a { display: flex; align-items: center; min-height: 44px; }
 .rail li a:hover, .rail-mobile li a:hover { color: var(--gold-hi); }
 .rail li small, .rail-mobile li small { font: 0.7rem var(--mono); color: var(--faint); margin-right: 0.35rem; }
 

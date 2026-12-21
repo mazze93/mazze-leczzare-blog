@@ -1,14 +1,14 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "pillow": true,
   "text_sha256": {
     "a-fortress-that-forgets.html": "be03caa3f13c15b05dcd13474bd2f55e179d4e6c422f25bb3d53be0ef92058f6",
     "content-strategy-community-practice.html": "cac90fa3c19507fd7979c56066a3498c56f1109f5e75b68679462fa93523b414",
-    "editorial.css": "ad14724e26fed9ac88987c849a4ca5a0b824c27352d9ecb25d3b4d3d194c655b",
+    "editorial.css": "946e0d17c18b8f08c6cd454b3d17d7fdd137a87ac492ba4bf5a13ed2baec032a",
     "front.html": "652cdbb17782e8a4620eb40e7869755f4090eefe9c5db9cb4de182ddd8d26b44",
-    "inventory.json": "cabb4a10821094e75f3081f59c0fe3dca46a612a8c0a309289afe6cc89ed1e76",
-    "migration-plan.json": "6cd2374007b768393d12d707c2aa215b1894d891083793f7b523945b2afd6b81",
-    "reach.json": "cca41da02c9c90bc80f8eb9e0f5db5ff5e3c7d7ad21341d7cf57c01ef58b2320",
+    "inventory.json": "65d75334ca04ad78eefd31c59b80d492921298c2086213185084483c276f51d2",
+    "migration-plan.json": "1f237957b9852450dc33254042ad77d7bf28473240e1705746fb8feef52f07c8",
+    "reach.json": "373bbc3ea13ca74af17eb62f328438d5af3ba452df877a32e78ca2d687d655eb",
     "the-break-is-the-record.html": "ced6ce03675b692a9eeff681207f775dae7598d1ca2dc0c3da89c835f3778463"
   },
   "assets": {
