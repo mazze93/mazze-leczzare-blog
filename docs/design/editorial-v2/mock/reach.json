@@ -1,5 +1,5 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "note": "path \u2192 published essays whose end matter links to it (lib.reach)",
   "reach": {
     "/blog/a-fortress-that-forgets/": 3,

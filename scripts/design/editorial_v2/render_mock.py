@@ -32,7 +32,7 @@ BLOG = ROOT / 'src/content/blog'
 SOCIAL = ROOT / 'docs/social'
 TPL = ROOT / 'docs/design/editorial-v2/templates'
 OUT = ROOT / 'docs/design/editorial-v2/mock'
-VERSION = '0.2.1'
+VERSION = '0.2.2'
 PLACEMENT = ROOT / 'docs/design/editorial-v2/hero-placement.json'
 
 # The essays rendered in full. Chosen to cover every case the redesign changes,
@@ -136,7 +136,8 @@ def plates_block(deck: dict | None, plates: list[dict]) -> str:
         return ''
     items = ''.join(
         f'<li id="plate-{p["index"]}"><a href="#{p["anchor"]}"><img src="{p["src"]}" alt="{esc(p["alt"])}" loading="lazy" width="216" height="270">'
-        f'{p["index"]} · {esc(p["label"])}</a></li>' for p in plates)
+        f'{p["index"]} · {esc(p["label"])}</a>'
+        f'<a class="plate-full" href="{p["src"]}">Plate {p["index"]} full size</a></li>' for p in plates)
     return (f'<section class="plates" aria-label="The argument in {len(plates)} plates"><div class="plates-head">'
             f'<h2>The argument in {len(plates)} plates</h2><span class="meta">Each plate returns to the section it distils · '
             f'<a href="{lib.SITE_URL}/social/{deck["slug"]}.pdf">PDF</a></span></div><ol>{items}</ol></section>')
