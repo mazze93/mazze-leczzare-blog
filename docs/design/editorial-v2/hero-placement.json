@@ -1,0 +1,4 @@
+{
+  "about": "Mazze's hero placement choices for editorial-v2. Hand-edited; render_mock.py only reads it, so a rebuild never erases a choice. Add a line per post: \"slug\": \"figure\" | \"cover\" | \"card\" | \"none\". A post listed here counts as confirmed in mock/migration-plan.json; the live build refuses posts that are not.",
+  "choices": {}
+}

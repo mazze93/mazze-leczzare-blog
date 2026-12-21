@@ -1,0 +1,28 @@
+{
+  "version": "0.2.1",
+  "note": "path \u2192 published essays whose end matter links to it (lib.reach)",
+  "reach": {
+    "/blog/a-fortress-that-forgets/": 3,
+    "/blog/artifacts/": 7,
+    "/blog/cognitive-topology/": 1,
+    "/blog/concept-is-not-the-state/": 1,
+    "/blog/dispatches/": 6,
+    "/blog/environment-started-thinking/": 3,
+    "/blog/field-notes/": 11,
+    "/blog/secure-pride-origin/": 2,
+    "/blog/static-first-is-a-discipline/": 1,
+    "/blog/the-attack-surface-of-security-language/": 2,
+    "/blog/the-lighthouse-earns-its-floor/": 3,
+    "/blog/the-lock-icon-is-not-security/": 2,
+    "/blog/the-page-said-verified/": 3,
+    "/blog/welcome-to-the-studio/": 1,
+    "/project/cognitive-topology/": 2,
+    "/project/context-synapse/": 1,
+    "/project/decision-telemetry/": 1,
+    "/project/intentional-fragility/": 4,
+    "/project/maestro/": 1,
+    "/project/secure-pride/": 3,
+    "/project/static-first/": 2,
+    "/project/stele/": 1
+  }
+}
