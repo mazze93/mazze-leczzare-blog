@@ -76,9 +76,17 @@ class Plan(unittest.TestCase):
             self.assertIn(r['decision'], ('figure', 'cover', 'card', 'none'), r['slug'])
             self.assertIn(r['confidence'], ('settled', 'check'), r['slug'])
 
-    def test_nothing_is_confirmed_by_the_script(self):
-        # Only the author fills author_confirmed; the live build reads it.
-        self.assertTrue(all(r['author_confirmed'] is None for r in self.ROWS))
+    def test_only_the_author_confirms(self):
+        # A row is confirmed exactly when the author's hero-placement.json names it,
+        # and then shows the author's choice; the script never confirms on its own.
+        choices = rm.load_placements()
+        for r in self.ROWS:
+            if r['slug'] in choices:
+                self.assertIs(r['author_confirmed'], True, r['slug'])
+                self.assertEqual(r['decision'], choices[r['slug']], r['slug'])
+            else:
+                self.assertIsNone(r['author_confirmed'], r['slug'])
+                self.assertEqual(r['decision'], r['proposed_by_rule'], r['slug'])
 
     def test_the_case_that_started_this_is_inline(self):
         # His words: "it is a diagram and should be included inline".
@@ -86,13 +94,13 @@ class Plan(unittest.TestCase):
         # no hero at all; the diagram must be an inline image, not a banner.
         row = next(r for r in self.ROWS if r['slug'] == 'environment-started-thinking')
         self.assertIsNone(row['hero'])
-        self.assertEqual(row['decision'], 'none')
+        self.assertEqual(row['proposed_by_rule'], 'none')
         self.assertRegex(POSTS['environment-started-thinking']['body'], r'!\[[^\]]*\]\(|<img ')
 
     def test_pictures_that_only_contain_a_diagram_stay_covers(self):
         for slug in ('the-tree-we-didnt-mean-to-build', 'we-all-float-on'):
             row = next(r for r in self.ROWS if r['slug'] == slug)
-            self.assertEqual((row['decision'], row['confidence']), ('cover', 'check'), slug)
+            self.assertEqual((row['proposed_by_rule'], row['confidence']), ('cover', 'check'), slug)
 
     def test_classifier_rules(self):
         c = lib.classify_hero
