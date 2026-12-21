@@ -217,7 +217,7 @@ class CrossReferences(unittest.TestCase):
             end = page[page.index('id="xref"'):]
             for t in lib.end_matter_targets(slug, pub):
                 local = t.removeprefix('/blog/').rstrip('/') + '.html'
-                self.assertTrue(f'href="https://mazzeleczzare.com{t}"' in end or f'href="{local}"' in end, f'{slug}: {t}')
+                self.assertTrue(f'href="{lib.SITE_URL}{t}"' in end or f'href="{local}"' in end, f'{slug}: {t}')
 
     def test_no_empty_sections_are_rendered(self):
         for name, page in PAGES.items():
@@ -252,6 +252,67 @@ class Review(unittest.TestCase):
         cols = re.search(r'\.essay \{[^}]*grid-template-columns:\s*([^;]+);', wide).group(1)
         self.assertEqual(len(re.findall(r'var\(--rail\)|minmax\(', cols)), 2, cols)
         self.assertNotIn('--margin', CSS)
+
+
+class CodeReview(unittest.TestCase):
+    """Guards for the five review findings on PR 275 (2026-12-21)."""
+
+    def test_site_identity_comes_from_consts(self):
+        consts = (rm.ROOT / 'src/consts.ts').read_text(encoding='utf-8')
+        self.assertIn(f'export const SITE_URL = "{lib.SITE_URL}"', consts)
+        sources = [HERE / 'lib.py', HERE / 'render_mock.py', rm.TPL / 'essay.html', rm.TPL / 'front.html']
+        for f in sources:
+            self.assertNotIn(lib.SITE_URL, f.read_text(encoding='utf-8'), f.name)
+
+    def test_root_relative_links_point_at_the_live_site(self):
+        out = lib.inline('[a](/social/x.pdf) [b](#part-2) [c](//cdn.example/z) [d](https://example.org/)')
+        self.assertIn(f'href="{lib.SITE_URL}/social/x.pdf"', out)
+        self.assertIn('href="#part-2"', out)
+        self.assertIn('href="//cdn.example/z"', out)
+        self.assertIn('href="https://example.org/"', out)
+        for page in PAGES.values():
+            self.assertEqual(re.findall(r'href="/(?!/)', page), [], 'a site-root link survives in the mock')
+
+    def test_statement_is_not_overridden_by_the_ordinary_quote(self):
+        self.assertIn('.prose blockquote:not(.statement) {', CSS)
+        self.assertNotRegex(CSS, r'\.prose blockquote\s*\{')
+
+    def test_author_choice_survives_a_rebuild(self):
+        posts = rm.load_posts()
+        slug = 'the-break-is-the-record'
+        rule = posts[slug]['decision']
+        choice = 'cover' if rule != 'cover' else 'figure'
+        rm.apply_placements(posts, {slug: choice})
+        row = next(r for r in rm.migration_plan(posts, DECKS, {slug: choice}) if r['slug'] == slug)
+        self.assertEqual((row['decision'], row['proposed_by_rule'], row['author_confirmed']), (choice, rule, True))
+        other = next(r for r in rm.migration_plan(posts, DECKS, {slug: choice}) if r['slug'] != slug)
+        self.assertIsNone(other['author_confirmed'])
+
+    def test_bad_placement_file_is_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'hero-placement.json'
+            f.write_text('{"choices": {"x": "banner"}}', encoding='utf-8')
+            with self.assertRaises(ValueError):
+                rm.load_placements(f)
+        with self.assertRaises(ValueError):
+            rm.apply_placements(rm.load_posts(), {'no-such-post': 'cover'})
+
+    def test_check_sees_edited_and_missing_images(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / 'x.svg'
+            src.write_text('<svg/>', encoding='utf-8')
+            a = rm.Assets(dry=True)
+            a.image(src, 'x', 0)
+            before = dict(a.sources)
+            src.write_text('<svg><g/></svg>', encoding='utf-8')
+            a.image(src, 'x', 0)
+            self.assertNotEqual(before, a.sources, 'an image edited in place goes unseen')
+            self.assertEqual(rm.missing_assets(FILES, Path(d)), list(json.loads(FILES['manifest.json'])['assets']))
+        self.assertEqual(rm.missing_assets(FILES), [], 'run render_mock.py: an image is missing from mock/assets')
+        for sha in json.loads(FILES['manifest.json'])['assets'].values():
+            self.assertRegex(sha, r'^[0-9a-f]{64}$')
 
 
 class Accessibility(unittest.TestCase):

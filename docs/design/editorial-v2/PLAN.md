@@ -1,6 +1,6 @@
 ---
 title: Editorial v2 — essay page redesign plan
-version: 0.2.0
+version: 0.2.1
 date: 2026-12-17
 status: proposal — waiting on the author's yes before step 4
 supersedes: archive/PLAN-0.1.0.md (kept unchanged)
@@ -64,10 +64,10 @@ Mobile stays one column. At 1100px and up the essay has two tracks: a sticky con
 ### 2. Templates and the test mock (done)
 - **Templates:** `templates/{essay.html, front.html, editorial.css}`. No script tags. `front.html` is parked.
 - **Mock:** *The Break Is the Record* (diagram, interactive figure, deck), *A Fortress That Forgets* (photo hero, statements, section breaks, code, project with 3 siblings), *Content Strategy as Community Practice* (plain).
-- **Check:** `python3 -I scripts/design/editorial_v2/test_mock.py`, 31 tests. Besides 0.1.0's checks (determinism, no JavaScript, drafts never rendered, alt text, anchors, figure order, no dimmed hero, plates pinned, WCAG AA in both themes, reduced motion, no z-index), new ones hold the review's findings: the mock includes a plain essay; nothing between title and first paragraph but the contents; plates after the prose; two tracks and no margin column; every essay links its listing and project; no empty end-matter section; the case that started this stays inline. Three faults were planted to prove the new tests fail (plates back on top, a margin column back, the plain essay removed); each was caught, then reverted.
+- **Check:** `python3 -I scripts/design/editorial_v2/test_mock.py`, 37 tests (6 added in 0.2.1 for the PR 275 review: site URL read from `src/consts.ts`, site-root links resolved, statement quotes not overridden, author choices kept, `--check` sees edited or missing images). Besides 0.1.0's checks (determinism, no JavaScript, drafts never rendered, alt text, anchors, figure order, no dimmed hero, plates pinned, WCAG AA in both themes, reduced motion, no z-index), new ones hold the review's findings: the mock includes a plain essay; nothing between title and first paragraph but the contents; plates after the prose; two tracks and no margin column; every essay links its listing and project; no empty end-matter section; the case that started this stays inline. Three faults were planted to prove the new tests fail (plates back on top, a margin column back, the plain essay removed); each was caught, then reverted.
 
 ### 3. Hero placement table (needs him)
-`mock/migration-plan.json` has one row per post: `decision` (figure, cover, card, none), `confidence`, `why`, `author_confirmed: null`. The alt-text rule pre-fills it: 9 settled (7 no hero, 2 SVG diagrams), 16 to check (15 cover, 1 card). He confirms or changes each row; the build in step 5 refuses any row still `null`.
+`mock/migration-plan.json` has one row per post: `decision` (figure, cover, card, none), `proposed_by_rule`, `confidence`, `why`, `author_confirmed`. The alt-text rule pre-fills it: 9 settled (7 no hero, 2 SVG diagrams), 16 to check (15 cover, 1 card). He records each choice in `docs/design/editorial-v2/hero-placement.json`, which the generator only reads, so a rebuild never erases it (0.2.1, after review on PR 275); the build in step 5 refuses any row not confirmed there.
 
 ### 4. Apply to the Astro site (waits for his yes)
 On a branch, never on main. The old layout stays a working file.

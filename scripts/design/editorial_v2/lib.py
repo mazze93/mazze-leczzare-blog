@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import html
 import re
+from pathlib import Path
 
 # ── 1. Frontmatter ──────────────────────────────────────────────────────────
 
@@ -244,6 +245,20 @@ def reach(posts: dict[str, dict]) -> dict[str, int]:
 # the essays already contain (<p class="byline">, &nbsp;, <em>) passes through,
 # as it does in Astro. Code is always escaped.
 
+# Site identity comes from src/consts.ts, the repo's single source (CLAUDE.md:
+# "never hardcode these inline"). Read, not copied, so a domain change reaches the mock.
+_CONSTS = Path(__file__).resolve().parents[3] / 'src/consts.ts'
+SITE_URL = re.search(r'export const SITE_URL = "([^"]+)"', _CONSTS.read_text(encoding='utf-8')).group(1).rstrip('/')
+SITE_HOST = SITE_URL.split('://', 1)[1]
+
+
+def site_href(href: str) -> str:
+    """A site-root path ('/social/x.pdf') points at the live site, because the mock
+    is opened from disk or a preview where '/' is not the blog. '#anchors', full URLs
+    and protocol-relative '//' links are left as they are."""
+    return SITE_URL + href if href.startswith('/') and not href.startswith('//') else href
+
+
 def inline(s: str) -> str:
     codes: list[str] = []
 
@@ -253,7 +268,7 @@ def inline(s: str) -> str:
 
     s = re.sub(r'`([^`]+)`', keep, s)
     s = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', r'<img alt="\1" src="\2">', s)
-    s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', r'<a href="\2">\1</a>', s)
+    s = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', lambda m: f'<a href="{site_href(m.group(2))}">{m.group(1)}</a>', s)
     s = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
     s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?!\w)', r'<em>\1</em>', s)
     s = re.sub(r'(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)', r'<em>\1</em>', s)
@@ -303,7 +318,7 @@ def md_to_html(body: str, ctx: dict) -> tuple[str, list[dict]]:
                 still = f'<img src="{html.escape(poster["src"])}" alt="{html.escape(poster["alt"])}" loading="lazy">'
                 poster = None
             return (f'<figure class="fig fig--wide fig--interactive" id="fig-{n}">{still}<a class="fig-live" href="{html.escape(link)}">'
-                    f'<span>Interactive figure</span><strong>{html.escape(alt)}</strong><em>Opens live on mazzeleczzare.com</em></a>{cap}</figure>')
+                    f'<span>Interactive figure</span><strong>{html.escape(alt)}</strong><em>Opens live on {SITE_HOST}</em></a>{cap}</figure>')
         return (f'<figure class="fig fig--wide" id="fig-{n}"><img src="{html.escape(src)}" alt="{html.escape(alt)}" loading="lazy">{cap}</figure>')
 
     def flush():
@@ -371,7 +386,7 @@ def md_to_html(body: str, ctx: dict) -> tuple[str, list[dict]]:
                 j += 1
             a = _attrs(' '.join(lines[i:j + 1]))
             out.append(fig('interactive', '', a.get('title', ''), a.get('caption', ''),
-                           'https://mazzeleczzare.com' + a.get('fullscreenHref', a.get('src', ''))))
+                           site_href(a.get('fullscreenHref', a.get('src', '')))))
             i = j + 1
             continue
         if re.match(r'^<[A-Z]', line):

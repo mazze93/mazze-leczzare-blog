@@ -136,7 +136,7 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
 .prose h3 { font: 600 1.25rem var(--display); color: var(--ink); margin: 2rem 0 0.6rem; }
 .prose strong { color: var(--ink); }
 .prose del { color: var(--faint); }
-.prose blockquote { margin: 1.5rem 0; padding-left: 1rem; border-left: 1px solid var(--gold); color: var(--muted); font-style: italic; }
+.prose blockquote:not(.statement) { margin: 1.5rem 0; padding-left: 1rem; border-left: 1px solid var(--gold); color: var(--muted); font-style: italic; }
 .prose .byline { font: 0.8rem var(--mono); color: var(--faint); }
 hr.seam { border: 0; height: 1px; margin: 2.5rem auto; width: 40%; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
 
