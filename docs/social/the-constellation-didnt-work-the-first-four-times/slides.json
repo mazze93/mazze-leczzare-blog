@@ -1,0 +1,102 @@
+{
+  "slug": "the-constellation-didnt-work-the-first-four-times",
+  "title": "The Constellation Didn't Work the First Four Times",
+  "url": "mazzeleczzare.com/blog/the-constellation-didnt-work-the-first-four-times",
+  "eyebrow": "Field record · AI collaboration",
+  "byline": "Mazze LeCzzare",
+  "issued": "2026-12-21",
+  "theme": "astrolabe",
+  "frame": {
+    "width": 1080,
+    "height": 1350
+  },
+  "slides": [
+    {
+      "kind": "cover",
+      "headword": "green",
+      "pos": "adj.",
+      "title": "The Constellation Didn't Work the First Four Times",
+      "body": "A field record of building /constellation with Claude: four wrong passes, two real bugs.",
+      "exec": "build.passed: declare(round.finished)",
+      "exec_caption": "If the build passed, declare the round finished.",
+      "source": "title = frontmatter title (verbatim). body = frontmatter subtitle (line 3), trimmed after 'two real bugs'. headword = line 48 ('shipping \"verified, green\"'). exec = a rendering of line 44 ('\"the build passed\" and \"the feature works\" were two different claims') and line 70 ('on the way to declaring the round finished'); it is not code from the session. Checked 2026-12-21 against the repo file."
+    },
+    {
+      "kind": "ledger",
+      "label": "The record",
+      "headline": "It arrived in five passes, in one long session.",
+      "rows": [
+        {"n": "01", "state": "note", "text": "Round one: geometrically correct, and it looked like a technical drawing"},
+        {"n": "02", "state": "struck", "text": "Round two: probably browser-automation noise"},
+        {"n": "03", "state": "fix", "text": "Round two: a live SyntaxError on every page load, reverted"},
+        {"n": "04", "state": "note", "text": "Round three: CSS that compiled clean and applied nothing"},
+        {"n": "05", "state": "note", "text": "The interruption: looking at the page, properly"},
+        {"n": "06", "state": "fix", "text": "Round four: the hover loop deleted, the homepage's gravity ported exactly"}
+      ],
+      "coda": "Two of those passes broke something that was already working.",
+      "source": "headline = line 16 (verbatim). rows: 01 = lines 20 and 22; 02 = line 34 ('decided it was probably browser-automation noise'), struck because line 34 says 'It wasn't'; 03 = lines 32 and 34 ('a live SyntaxError on every page load', 'Reverted everything'); 04 = line 42 ('The CSS compiled clean ... none of it applied'); 05 = lines 48-50 ('Looking again, properly'); 06 = line 62 (no scale on hover) and line 66 ('Ported the same constants exactly'). coda = line 16 ('two of those passes broke something that was already working')."
+    },
+    {
+      "kind": "statement",
+      "label": "Round two: the fix that broke the homepage",
+      "headline": "One attribute sent raw TypeScript to every page.",
+      "body": "Any attribute other than src on an Astro script tag makes Astro leave it unprocessed. The SyntaxError took down the homepage's breathing canvas and the header's brand-mark animation.",
+      "coda": "I'd shipped a working sitewide outage and then argued myself out of noticing.",
+      "source": "headline = lines 30-32 (data-astro-rerun; 'the raw TypeScript went out as a live SyntaxError on every page load'). body sentence 1 = line 32, corroborated 2026-12-21 against docs.astro.build/en/guides/client-side-scripts ('Astro will not process a <script> tag if it has any attribute other than src'). body sentence 2 = line 32. coda = line 36 (verbatim).",
+      "guide": "outage"
+    },
+    {
+      "kind": "statement",
+      "label": "Round three: a fix that silently did nothing",
+      "headline": "The CSS compiled clean, the build was green, and none of it applied.",
+      "body": "Astro scopes a component's styles to that component alone. The fix was one pseudo-class, :global(), on each selector that had to cross the boundary.",
+      "coda": "\"The build passed\" and \"the feature works\" were two different claims.",
+      "source": "headline = line 42 (verbatim). body = lines 42 and 44, compressed. Scoping and :global() corroborated 2026-12-21 against docs.astro.build/en/guides/styling (search excerpt: ':global()' mixes global and scoped rules; full page text not read, see perimeter). coda = line 44 (verbatim clause).",
+      "guide": "inert"
+    },
+    {
+      "kind": "statement",
+      "label": "The interruption",
+      "headline": "The instrument had gotten louder than the thing it measures.",
+      "body": "The rule and the ecliptic arcs were the boldest elements on the plate. The projects the whole page exists to show were the least visually present thing on it.",
+      "coda": "It happened gradually, one polish pass at a time, without anyone deciding it on purpose.",
+      "source": "label = line 46 heading. headline = line 52 (verbatim). body = line 52, compressed ('pure chrome, apparatus' aside cut). coda = line 52 (verbatim clause). The essay that prompted the second look (line 48) is described, not named, in the post; the slide does not name it either.",
+      "guide": "louder"
+    },
+    {
+      "kind": "statement",
+      "label": "A real accessibility bug",
+      "headline": "Seven project links sat where a screen reader couldn't perceive them.",
+      "body": "The plate's outer svg carried role=\"img\", which prunes the entire subtree from the accessibility tree. Sighted keyboard users could still tab to the links.",
+      "coda": "The fix was role=\"group\": same descriptive label, links kept in the tree.",
+      "source": "label = line 54 heading, trimmed: the heading says \"three rounds old\" while line 54 body says the links sat there \"since round three\", so the count is left off. lines 54 and 64. role img 'Children Presentational: True' corroborated 2026-12-21 against w3.org/TR/wai-aria-1.2 (#img). The post's own before/after accessibility-tree snapshots are the evidence for this site; they were not re-run this run.",
+      "guide": "group"
+    },
+    {
+      "kind": "statement",
+      "label": "Confidence, measured",
+      "headline": "A decisive lead reads as a bold line. A close one reads as a thin, less certain one.",
+      "body": "The rule's width and opacity now scale off the margin between the leading project and its runner-up.",
+      "coda": "That's the literal thing the essay was arguing for, built into an instrument.",
+      "source": "line 56. headline verbatim. body compressed. coda = line 56, with 'rather than agreed with in conversation' cut so the slide carries no 'rather than' pivot (EDITORIAL-GATE A.1).",
+      "guide": "margin"
+    },
+    {
+      "kind": "statement",
+      "label": "What this actually says",
+      "headline": "Twice, I accepted my own explanation for a real bug.",
+      "body": "First that a shipped outage was tooling noise, then that a geometric jitter would resolve with the right easing curve.",
+      "coda": "Both times I was wrong for a reason I could have checked and hadn't.",
+      "source": "line 70 (verbatim, split into three). The post's 'I' is the narrator of the session record; see the narrator note in the PR body.",
+      "guide": "twice"
+    },
+    {
+      "kind": "close",
+      "label": "The discipline, five times",
+      "callout": "State what you expect to see, then go look.",
+      "cta": "Read the field record",
+      "source": "callout = line 70 ('state what you expect to see, then go look', verbatim). label = line 70 ('repeated five times').",
+      "guide": "look"
+    }
+  ]
+}
