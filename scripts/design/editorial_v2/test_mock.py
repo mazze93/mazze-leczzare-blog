@@ -323,6 +323,32 @@ class CodeReview(unittest.TestCase):
             self.assertRegex(sha, r'^[0-9a-f]{64}$')
 
 
+class PhoneReading(unittest.TestCase):
+    """Guards for Mazze's phone screenshot (2026-12-21): plates were thumbnails."""
+
+    def test_plates_stack_full_width_on_phones(self):
+        # The unindented rule is the base (phone) one; the strip lives in a media query.
+        ol = re.search(r'^\.plates ol \{([^}]*)\}', CSS, re.M).group(1)
+        self.assertIn('display: grid', ol)
+        self.assertNotIn('overflow-x', ol)
+        self.assertRegex(CSS, r'\.plates-head \{[^}]*flex-wrap: wrap')
+        # The <img> carries width="216"; max-width alone would leave it at 216px.
+        self.assertRegex(CSS, r'(?m)^\.plates li img \{[^}]*width: 100%')
+        # height: auto comes from the base img rule, so the 270 attribute never crops it.
+        self.assertRegex(CSS, r'(?m)^img \{[^}]*height: auto')
+
+    def test_phone_contents_links_meet_tap_floor(self):
+        self.assertRegex(CSS, r'(?m)^\.rail-mobile li a \{[^}]*min-height: 44px')
+
+    def test_every_plate_opens_full_size(self):
+        for slug in rm.MOCK_ESSAYS:
+            page = PAGES[f'{slug}.html']
+            n = page.count('<li id="plate-')
+            self.assertEqual(page.count('class="plate-full"'), n, slug)
+            for src in re.findall(r'class="plate-full" href="([^"]+)"', page):
+                self.assertTrue((rm.OUT / src).exists(), src)
+
+
 class Accessibility(unittest.TestCase):
     TEXT = ('ink', 'text', 'muted', 'faint', 'gold', 'gold-hi', 'teal', 'coral')
 

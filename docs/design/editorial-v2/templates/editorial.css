@@ -99,15 +99,24 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
 
 /* ── 5. Plates strip (the whole deck, after the essay) ─────────────────── */
 .plates { margin: 0 0 1.5rem; }
-.plates-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
+/* Phones (0.2.2, after Mazze's phone screenshot): one plate per row at the
+   column's full width, because a plate's body text is unreadable as a
+   thumbnail. The head wraps so its note never runs under the edge. From
+   760px the deck becomes a strip of plates large enough to read. */
+.plates-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; margin-bottom: 0.75rem; }
 .plates-head h2 { font: 500 1.05rem var(--display); color: var(--ink); margin: 0; }
 .plates ol {
-  list-style: none; margin: 0; padding: 0 0 0.6rem;
-  display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 1.5rem;
 }
-.plates li { flex: 0 0 min(42vw, 8.5rem); scroll-snap-align: start; }
-.plates li a { display: block; color: var(--muted); text-decoration: none; font: 0.72rem/1.3 var(--mono); }
-.plates li img { border: 1px solid var(--rule); margin-bottom: 0.35rem; aspect-ratio: 4 / 5; object-fit: cover; }
+.plates li { max-width: 28rem; }
+.plates li a { display: block; color: var(--muted); text-decoration: none; font: 0.8rem/1.35 var(--mono); }
+.plates .plate-full { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.15rem; color: var(--gold); font: 0.75rem var(--mono); text-decoration: underline; }
+@media (min-width: 760px) {
+  .plates ol { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.6rem; }
+  .plates li { flex: 0 0 15rem; scroll-snap-align: start; }
+}
+.plates li img { width: 100%; border: 1px solid var(--rule); margin-bottom: 0.35rem; aspect-ratio: 4 / 5; object-fit: cover; }
 .plates li a:hover img { border-color: var(--gold); }
 .plates li:target img { outline: 2px solid var(--gold-hi); }
 
@@ -122,6 +131,8 @@ th, td { border-bottom: 1px solid var(--rule); padding: 0.45rem 0.6rem; text-ali
 .rail ol, .rail-mobile ol { list-style: none; margin: 0; padding: 0; font: 0.95rem/1.35 var(--display); }
 .rail li, .rail-mobile li { padding: 0.28rem 0; border-top: 1px solid var(--rule); }
 .rail li a, .rail-mobile li a { color: var(--text); text-decoration: none; display: block; }
+/* Phone contents links meet the 44px tap floor; the wide rail is pointer-driven. */
+.rail-mobile li a { display: flex; align-items: center; min-height: 44px; }
 .rail li a:hover, .rail-mobile li a:hover { color: var(--gold-hi); }
 .rail li small, .rail-mobile li small { font: 0.7rem var(--mono); color: var(--faint); margin-right: 0.35rem; }
 
@@ -211,7 +222,6 @@ hr.seam { border: 0; height: 1px; margin: 2.5rem auto; width: 40%; background: l
   .rail { display: block; grid-column: 1; grid-row: 2 / span 3; align-self: start; position: sticky; top: 1rem; margin-top: 1.5rem; border: 0; background: none; max-height: calc(100vh - 2rem); overflow-y: auto; }
   .rail .inner { padding: 0; }
   .prose, .plates, .xref { grid-column: 2; }
-  .plates li { flex-basis: 9.5rem; }
   .xref { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
   .front { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap); }
   .lead-story { grid-column: 1; grid-row: 1 / span 2; }
