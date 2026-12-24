@@ -410,6 +410,39 @@ em {
 }
 
 /* ─────────────────────────────────────────
+   CORRECTION — same treatment as /intentional-fragility/
+───────────────────────────────────────── */
+.correction {
+  max-width: 64ch;
+  margin: 0 auto clamp(3rem, 6vh, 5rem);
+  padding: 1rem 1.2rem;
+  border: 1px solid rgba(240, 113, 120, 0.3);
+  border-left: 2px solid var(--coral);
+  border-radius: 0 10px 10px 0;
+  background: rgba(240, 113, 120, 0.04);
+  scroll-margin-top: 2rem;
+}
+.correction .tag {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--mono-font);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--coral);
+}
+.correction p { font-size: 0.92rem; line-height: 1.65; color: var(--vellum-dim); }
+.correction p + p { margin-top: 0.8rem; }
+.correction b { font-weight: 400; color: var(--vellum); }
+.correction-ref { margin-top: 0.75rem; font-size: 0.85rem; }
+.correction-ref a {
+  color: var(--teal);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(92, 207, 207, 0.3);
+}
+.correction-ref a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+/* ─────────────────────────────────────────
    FOOTER
 ───────────────────────────────────────── */
 footer {
@@ -587,6 +620,7 @@ footer {
     <div class="pull">
       <p>What I can tell you is that it keeps feeling true. Each time. In different conversations, different wardrobe changes, different walls. The same face of it surfaces again and again — and this is the more honest signal.</p>
     </div>
+    <p class="correction-ref"><a href="#correction">Corrected 24 December 2026: see the note at the end</a></p>
   </section>
 
   <!-- ── BREAK ── -->
@@ -672,6 +706,13 @@ footer {
 
     <p class="closing-title" style="margin-top: 3rem;">The Architecture of Forgetting</p>
   </div>
+
+  <!-- ── CORRECTION ── the passage it refers to is left exactly as published -->
+  <aside class="correction" id="correction" aria-label="Correction">
+    <span class="tag">Corrected · 24 December 2026</span>
+    <p>One passage above speaks in the model’s voice and says the same face surfaces <b>“in different conversations.”</b> The model could not have known that. It had one conversation in front of it. The comparison was mine: I had made it across many of them, and I told the model so while we were writing.</p>
+    <p>Read that passage as my claim handed back to me, not as the model’s testimony. It does not count as evidence from a second witness. The original wording stays here rather than being edited away.</p>
+  </aside>
 
 </main>
 
