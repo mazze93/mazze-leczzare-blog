@@ -9,6 +9,7 @@ const at = (url: string, init?: RequestInit) => canonicalRedirect(new Request(ur
 describe("canonicalRedirect", () => {
   it("agrees with the site constant and with the live check", () => {
     expect(CANONICAL_ORIGIN).toBe(SITE_URL);
+    expect(new URL(SITE_URL).host).not.toBe(ALIAS_HOST);
     expect(PAGES_ALIAS).toBe(`https://${ALIAS_HOST}`);
     expect(LIVE_CHECK_HEADER).toBe(ALIAS_BYPASS_HEADER);
   });

@@ -1,3 +1,5 @@
+import { SITE_URL } from "../../src/consts";
+
 /**
  * One public address for the site.
  *
@@ -14,7 +16,7 @@
  *     challenges the CI runner, and says so with ALIAS_BYPASS_HEADER. The header
  *     grants nothing: it only shows the page the alias has always served.
  */
-export const CANONICAL_ORIGIN = "https://mazzeleczzare.com";
+export const CANONICAL_ORIGIN = SITE_URL;
 export const ALIAS_HOST = "mazzeleczzare.pages.dev";
 export const ALIAS_BYPASS_HEADER = "x-live-check";
 

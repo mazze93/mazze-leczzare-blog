@@ -1,3 +1,4 @@
+import { SITE_AUTHOR } from "../consts";
 import type { NodeRecord } from "./nodes";
 
 const MAX = 300;
@@ -10,7 +11,7 @@ const MAX = 300;
 export function projectDescription(node: Pick<NodeRecord, "title" | "pieces">, thesis?: string): string {
   if (thesis) return clip(thesis);
   const titles = node.pieces.map((p) => p.title).join("; ");
-  return clip(`${node.title}, a project by Mazze LeCzzare. Pieces: ${titles}.`);
+  return clip(`${node.title}, a project by ${SITE_AUTHOR}. Pieces: ${titles}.`);
 }
 
 /** Cut at a sentence end if one fits, else at a word, never mid-word. */
