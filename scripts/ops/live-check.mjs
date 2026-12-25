@@ -9,7 +9,7 @@
 // requests only, no credentials. Exits 1 and prints every problem when any
 // check fails, so one red run shows the whole picture.
 
-import { PAGES, PAGES_ALIAS, SITE, fontUrls, isChallenge, pageProblems, routeProblems, stylesheetUrls } from "./live-check-lib.mjs";
+import { ALIAS_BYPASS_HEADER, PAGES, PAGES_ALIAS, SITE, fontUrls, isChallenge, pageProblems, routeProblems, stylesheetUrls } from "./live-check-lib.mjs";
 
 // Mutable on purpose: target() switches all three when the run falls back to
 // the Pages alias (see main()).
@@ -22,7 +22,10 @@ function target(url) {
   pages = base === SITE ? PAGES : PAGES.filter((p) => p.expect !== "access");
 }
 target(process.argv[2] ?? SITE);
-const HEADERS = { "User-Agent": "mazzeleczzare-live-check (+https://github.com/mazze93/mazze-leczzare-blog)" };
+const HEADERS = {
+  "User-Agent": "mazzeleczzare-live-check (+https://github.com/mazze93/mazze-leczzare-blog)",
+  [ALIAS_BYPASS_HEADER]: "1",
+};
 
 /** fetch with three tries and exponential backoff; a deploy can take a moment to reach every edge. */
 async function get(url, init = {}, attempt = 0) {
