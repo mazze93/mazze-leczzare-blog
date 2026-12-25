@@ -5,6 +5,7 @@ import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import { collectAllNodes } from "../../utils/collectNodes";
 import { PROJECT_PIECES, PROJECT_THESES } from "../../data/projectPieces";
+import { projectDescription } from "../../utils/projectDescription";
 import { computeZone, decayStatus } from "../../utils/decay";
 import { gravityPull } from "../../transitions/gravityPull";
 import "../../styles/constellation-pages.css";
@@ -19,13 +20,14 @@ const state = computeZone(new Date(node.lastTouched).getTime(), node.committed, 
 const status = decayStatus(state, node.committed);
 const thesis = PROJECT_THESES[node.slug];
 const external = PROJECT_PIECES[node.slug] ?? [];
+const description = projectDescription(node, thesis);
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <BaseHead
       title={`${node.title} — Project`}
-      description={`Pieces in the ${node.title} project.`}
+      description={description}
     />
   </head>
   <body>
