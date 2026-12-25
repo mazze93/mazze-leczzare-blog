@@ -11,7 +11,7 @@
   ],
   "evidence": [
     {
-      "label": "Package",
+      "label": "Image",
       "title": "ghcr.io/mazze93/github-mcp-gateway-toolchain",
       "href": "https://github.com/mazze93/github-mcp-gateway/pkgs/container/github-mcp-gateway-toolchain",
       "external": true
@@ -23,7 +23,7 @@
       "external": true
     },
     {
-      "label": "Release",
+      "label": "Tag",
       "title": "v1.2.0 — 16 December 2026",
       "href": "https://github.com/mazze93/github-mcp-gateway/releases/tag/v1.2.0",
       "external": true
