@@ -17,7 +17,7 @@ Security engineering, technical writing, and essays at the intersection of infra
 | Styles | Hand-authored CSS custom properties only — see Styles section. No Tailwind (retired 2026-08-03) |
 | Fonts | Mostly `@fontsource` `@import`s in `global.css`/`homepage.css`: Cormorant Garamond, Cormorant SC, DM Mono, DM Sans, Literata (blog prose body — `--font-prose`), Playfair Display; Space Grotesk Variable + Crimson Pro on `/cipher-gothic/` only. Inter is the exception — declared with explicit `@font-face` rules pointing at the already-deployed `/fonts/inter-*.woff2` (see Fonts note below). `BaseHead.astro` preloads exactly one file — Cormorant Garamond latin-400 — imported through Vite with `?url`, never a hardcoded path. |
 | RSS | `@astrojs/rss` — feed at `/rss.xml`, auto-generated from blog content collection (summaries). `/feed.json` is the full-text scholarly feed (JSON Feed 1.1) that Rogue Scholar harvests for DOIs |
-| Sitemap | `@astrojs/sitemap` (auto-generated) |
+| Sitemap | `@astrojs/sitemap` (auto-generated). `/admin/*` and `/login/` are filtered out; standalone `.html` pages are listed without the extension, the URL Pages answers 200 on. Use that form in their canonical tags too |
 | Email | `mimetext` + Cloudflare Email binding (`cloudflare:email`) |
 | Type checking | TypeScript 7 strict mode + `tsc` via `npm run check` |
 | Deploy CLI | Wrangler 4 (`wrangler.toml` manages Pages/Functions config) |
@@ -89,6 +89,7 @@ src/
     carousel.ts       #   pure — slides.json → Deck (alt text per slide, preview paths, links)
     collectDecks.ts   #   import.meta.glob wrapper — discovers docs/social/*/slides.json
     turnstileTrustedTypes.ts # Trusted Types policy for ContactForm's Turnstile loader (one exact URL)
+    projectDescription.ts # pure — /project/[slug] meta description: thesis, else the piece titles
     workProvenance.ts #   pure — /work tier rules: structural (offline, tested) + attestation (reads work-attestation.json)
   layouts/            # BlogPost.astro, HomepageLayout.astro
   pages/              # File-based routes
@@ -109,6 +110,7 @@ functions/
     ingest.ts         # Cloudflare Pages Function — authenticated content ingest (commits to main)
   utils/
     csp.ts             # The site CSP — single source for the middleware (enforced) and astro dev (report-only)
+    canonicalHost.ts   # pages.dev alias → mazzeleczzare.com redirect rule (tested in src/utils/canonicalHost.test.ts)
     csp-hashes.generated.ts # Script lock allowlist: SHA-256 of every inline <script> outside /artifacts/ (npm run csp:hashes; committed, checked by npm run check)
     webBotAuth.ts      # RFC 9421 Ed25519 request signing (Web Bot Auth) for this site's outbound requests
 
@@ -400,7 +402,13 @@ by the custom properties in `global.css`. Don't reintroduce utility classes.
 
 ### `functions/_middleware.ts` — Global middleware
 
-Runs on every request before any function. Three responsibilities:
+Runs on every request before any function. One gate, then three responsibilities:
+
+**0. One public address**
+- `GET`/`HEAD` on `mazzeleczzare.pages.dev` (production's Pages alias) 301s to the
+  same path on `mazzeleczzare.com`, so search engines and AI answers do not index a
+  second copy. Rule and reasons: `functions/utils/canonicalHost.ts`.
+- Preview hosts, non-GET requests and `live-check.mjs` (sends `x-live-check`) are not redirected.
 
 **1. Admin auth (JWT guard)**
 - Protects all `/admin/*` routes.
