@@ -15,6 +15,15 @@ Running systems with their own surfaces.
 - [Stratum](https://stratum.mazzeleczzare.com/): Epistemic decision ledger (external live app).
 - [Stele](https://stele.mazzeleczzare.com/): Directive compiler and session integrity (external live app).
 
+## Sites on their own subdomains
+
+- [Research](https://research.mazzeleczzare.com/): Experiments on what models say, how behavior changes, and what the record supports.
+- [Store](https://store.mazzeleczzare.com/): Claude Code plugins and skills for verification, fleet operations and continuity.
+- [ContextSynapse](https://contextsynapse.mazzeleczzare.com/): Local-first Bayesian prompt orchestration engine.
+- [Rust field guide](https://rust.mazzeleczzare.com/): Source-linked Rust primer; every example is compiled at build time.
+- [Rustpress](https://press.mazzeleczzare.com/): Small archive of deliberate editions, checked and sealed as exact bytes.
+- [Field Notes](https://fieldnotes.mazzeleczzare.com/): Cabinet of interactive artifacts, demos and lore objects, each with its provenance.
+
 ## Writing and work
 
 - [Writing catalogue](writing/): Every published form — essays, papers, standalones, artifacts, instruments.
