@@ -1,0 +1,33 @@
+{
+  "section": "instruments",
+  "order": 10,
+  "idx": "11 · v1.2.0",
+  "tier": "published",
+  "title": "github-mcp-gateway-toolchain",
+  "subtitle": "signed build-and-deploy image for an MCP gateway",
+  "body": [
+    "The pinned toolchain that builds and deploys github-mcp-gateway, a Cloudflare Worker that gives any MCP client authenticated GitHub access over OAuth 2.1, limited to the repositories ticked on GitHub's own installation screen. CI and a workstation run the same wrangler, from the same lockfile, on the same Node major.",
+    "Built in stages onto a distroless base, so the final image has neither shell nor package manager and runs as a non-root user; dependencies install with lifecycle scripts disabled. Each tagged release is multi-arch, signed keyless with cosign, and published with an SBOM and SLSA provenance."
+  ],
+  "evidence": [
+    {
+      "label": "Package",
+      "title": "ghcr.io/mazze93/github-mcp-gateway-toolchain",
+      "href": "https://github.com/mazze93/github-mcp-gateway/pkgs/container/github-mcp-gateway-toolchain",
+      "external": true
+    },
+    {
+      "label": "Source",
+      "title": "github.com/mazze93/github-mcp-gateway",
+      "href": "https://github.com/mazze93/github-mcp-gateway",
+      "external": true
+    },
+    {
+      "label": "Release",
+      "title": "v1.2.0 — 16 December 2026",
+      "href": "https://github.com/mazze93/github-mcp-gateway/releases/tag/v1.2.0",
+      "external": true
+    }
+  ],
+  "note": "Docker · distroless · wrangler · Apache-2.0. The image builds and deploys the Worker, which runs on Cloudflare. Each user deploys their own Worker against their own GitHub App; there is no shared instance."
+}
