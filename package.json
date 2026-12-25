@@ -17,7 +17,9 @@
   },
   "overrides": {
     "esbuild": ">=0.28.1",
-    "ws": "^8.23.1"
+    "ws": "^8.23.1",
+    "css-select": "^7.0.0",
+    "semver": "^7.8.6"
   },
   "scripts": {
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",

@@ -1,0 +1,27 @@
+{
+  "section": "instruments",
+  "order": 9,
+  "idx": "10 · GHCR",
+  "tier": "published",
+  "title": "secure-container-template",
+  "subtitle": "a hardened Python container baseline",
+  "body": [
+    "A minimal Python container template with a hardened default posture: a non-root runtime served by gunicorn, a container HEALTHCHECK against /health, every GitHub Action pinned to a full commit SHA, and Dependabot watching Python, the base image and Actions. CI fails the build if the Dockerfile or the built image would run as root.",
+    "Each push to main publishes an image to the GitHub Container Registry with SBOM and provenance attestations attached, so its contents and build can be inspected with <em>docker buildx imagetools</em> before anyone runs it."
+  ],
+  "evidence": [
+    {
+      "label": "Image",
+      "title": "ghcr.io/mazze93/secure-container-template",
+      "href": "https://github.com/mazze93/secure-container-template/pkgs/container/secure-container-template",
+      "external": true
+    },
+    {
+      "label": "Source",
+      "title": "github.com/mazze93/secure-container-template",
+      "href": "https://github.com/mazze93/secure-container-template",
+      "external": true
+    }
+  ],
+  "note": "Python · gunicorn · Docker · GitHub Actions · Apache-2.0. A template to start from: the published image is rebuilt from main on every push and tagged latest and by commit."
+}
