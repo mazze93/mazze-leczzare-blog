@@ -1,0 +1,47 @@
+diff --git a/scripts/carousel/render.py b/scripts/carousel/render.py
+index 0638d58..cfc015c 100644
+--- a/scripts/carousel/render.py
++++ b/scripts/carousel/render.py
+@@ -33,6 +33,10 @@ FONT_FILES = [
+     ("Crimson Pro", 400, "normal", "crimson-pro/files/crimson-pro-latin-400-normal.woff2"),
+     ("Crimson Pro", 400, "italic", "crimson-pro/files/crimson-pro-latin-400-italic.woff2"),
+     ("Crimson Pro", 600, "normal", "crimson-pro/files/crimson-pro-latin-600-normal.woff2"),
++    ("DM Sans", 400, "normal", "dm-sans/files/dm-sans-latin-400-normal.woff2"),
++    ("DM Sans", 400, "italic", "dm-sans/files/dm-sans-latin-400-italic.woff2"),
++    ("DM Sans", 500, "normal", "dm-sans/files/dm-sans-latin-500-normal.woff2"),
++    ("DM Sans", 700, "normal", "dm-sans/files/dm-sans-latin-700-normal.woff2"),
+ ]
+ 
+ 
+diff --git a/src/content/blog/the-lighthouse-earns-its-floor.md b/src/content/blog/the-lighthouse-earns-its-floor.md
+index ab3171b..53039ad 100644
+--- a/src/content/blog/the-lighthouse-earns-its-floor.md
++++ b/src/content/blog/the-lighthouse-earns-its-floor.md
+@@ -62,3 +62,5 @@ I have come to think forgetting is not the opposite of keeping faith with the pa
+ We hold strong beliefs weakly. The lighthouse keeps the light on, but it earns the floor it stands on.
+ 
+ > **Formal companion:** [Intentional Fragility: Accountable Forgetting in Local-First AI](/papers/intentional-fragility.pdf) — the full argument, with the decay model, drift gradient, and earned-floor mechanics made precise.
++
++> **Shareable version:** [a 9-slide carousel (PDF)](/social/the-lighthouse-earns-its-floor.pdf) distilling the case for intentional fragility and the earned floor — built for LinkedIn, sized for anywhere else.
+diff --git a/src/styles/global.css b/src/styles/global.css
+index c140408..447d362 100644
+--- a/src/styles/global.css
++++ b/src/styles/global.css
+@@ -94,6 +94,8 @@
+   --deck-lexicon-deep: #a32a1c; /* lexicon.css --red */
+   --deck-ledger:       #f3d28c; /* ledger.css --gold-hi */
+   --deck-ledger-deep:  #b08a42;
++  --deck-beacon:       #6fd3cb; /* beacon.css --beam */
++  --deck-beacon-deep:  #2f8f88;
+ 
+   /* Kintsugi ground + paper. --ink-* are the obsidian raises the seam sits on;
+      --paper-* are the warm off-whites it reads against in light mode. */
+@@ -523,6 +525,8 @@ body[data-layout="homepage"] {
+   --deck-lexicon-deep: #7d1f14;
+   --deck-ledger:       #7a5c2e;
+   --deck-ledger-deep:  #5c4420;
++  --deck-beacon:       #1d6b65;
++  --deck-beacon-deep:  #134a46;
+   --paper:            var(--hv-high);
+   --paper-soft:       var(--hv-mid);
+   --muted-warm:       var(--ink-3);

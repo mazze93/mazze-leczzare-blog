@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Beacon — carousel theme
+   For posts whose argument is about what gets kept and what has to earn its
+   keep. Night-sea ground, a teal beam sweeping from the upper right, and the
+   floor drawn as eroded strata under every slide, its top edge one amber
+   seam. The beam is the light the lighthouse keeps on; the strata are the
+   floor it has to earn. (Register taken from the post's own hero:
+   obsidian shoreline, teal beam, eroded strata, one seam of amber.)
+
+   Distinct from Lexicon (paper, Playfair, redline dictionary) and Ledger
+   (lacquer, Cormorant + Crimson Pro, gold crack across every edge): Beacon
+   is the only sans deck, DM Sans throughout, with teal leading and amber
+   held back for the floor and the closing box.
+
+   Fonts: injected by render.py, only the families named here.
+   "DM Sans" 400/500/700 (+400 italic), "DM Mono" 400/500.
+
+   Contrast (WCAG, measured by contrast.py 2026-11-30 — rerun after any
+   token change):
+     foam on night .......... 16.3:1   foam on night-2 ......... 15.5:1
+     foam-2 on night ........  9.0:1   foam-2 on night-2 .......  8.6:1
+     beam on night .......... 10.7:1   beam on night-2 ......... 10.2:1
+     amber on night ......... 10.1:1   amber on night-2 ........  9.7:1
+   Pairs checked:
+   @contrast-pairs: foam/night foam-2/night beam/night amber/night foam/night-2 foam-2/night-2 beam/night-2 amber/night-2
+
+   Tracking: DM Mono letter-spacing stays <= .08em (PDF text-layer rule).
+   Z-index: .grain z 0 (decorative: beam + strata); content z 1.
+   ========================================================================== */
+
+:root {
+  --night:   #091116;  /* night sea, blue-green black */
+  --night-2: #0D171D;
+  --foam:    #E7EFED;
+  --foam-2:  #A3B6B3;
+  --beam:    #6FD3CB;  /* the light */
+  --amber:   #E9B467;  /* the floor's seam */
+  --rule-n:  #1F2E35;
+
+  --display: "DM Sans", system-ui, sans-serif;
+  --text:    "DM Sans", system-ui, sans-serif;
+  --mono:    "DM Mono", ui-monospace, monospace;
+
+  --frame-w: 1080px;
+  --frame-h: 1350px;
+  --pad-x: 104px;
+}
+
+@page { size: 1080px 1350px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--night); }
+body { font-family: var(--text); -webkit-font-smoothing: antialiased; }
+
+.slide {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 72px var(--pad-x) 60px;
+  break-after: page;
+  background: var(--night-2);
+  color: var(--foam);
+}
+.slide:last-child { break-after: auto; }
+.slide.ink { background: var(--night); }
+
+/* The beam (a soft teal wedge from the upper right) and the floor (eroded
+   strata just above the footer, the top stratum edged in amber). */
+.grain {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 0 1150px, rgba(233,180,103,.55) 1150px 1152px,
+      rgba(233,180,103,.07) 1152px 1176px, transparent 1176px 1180px,
+      rgba(163,182,179,.06) 1180px 1198px, transparent 1198px 1203px,
+      rgba(163,182,179,.045) 1203px 1218px, transparent 1218px),
+    conic-gradient(from 222deg at 1130px -60px, transparent 0deg, rgba(111,211,203,.10) 6deg,
+      rgba(111,211,203,.035) 15deg, transparent 22deg, transparent 360deg);
+}
+
+/* ── Chrome ──────────────────────────────────────────────────────────── */
+.head, .foot {
+  position: relative; z-index: 1;
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-family: var(--mono); font-size: 25px; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--foam-2);
+}
+.head { padding-bottom: 22px; border-bottom: 1px solid var(--rule-n); }
+.head .guide { color: var(--beam); }
+.foot { padding-top: 18px; }
+.foot .by b { font-weight: 500; color: var(--foam); }
+
+/* ── Content block (ends above the strata) ───────────────────────────── */
+.body {
+  position: relative; z-index: 1; flex: 1;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 40px; padding: 40px 0 150px;
+}
+
+/* ── Type ────────────────────────────────────────────────────────────── */
+.label { font-family: var(--mono); font-size: 27px; letter-spacing: .06em; text-transform: uppercase; color: var(--beam); }
+.headline { font-family: var(--display); font-weight: 700; font-size: 74px; line-height: 1.06; letter-spacing: -.02em; }
+.lede { font-size: 41px; line-height: 1.34; color: var(--foam); }
+.text { font-size: 40px; line-height: 1.36; color: var(--foam-2); }
+.coda { font-style: italic; font-size: 42px; line-height: 1.3; color: var(--foam-2);
+  padding-left: 32px; border-left: 4px solid var(--beam); }
+
+/* Entry: a lowercase headword lit by the beam */
+.entry { display: flex; align-items: baseline; gap: 22px; }
+.headword { font-family: var(--display); font-weight: 700; font-size: 128px; line-height: .95;
+  letter-spacing: -.03em; color: var(--foam); }
+.pos { font-family: var(--mono); font-size: 30px; color: var(--beam); }
+
+/* Lists: sounded like a depth line, numbered in mono */
+.list { list-style: none; display: flex; flex-direction: column; counter-reset: s; }
+.list li { font-size: 40px; line-height: 1.3; padding: 24px 0 24px 88px; position: relative;
+  border-top: 1px solid var(--rule-n); }
+.list li:last-child { border-bottom: 1px solid var(--rule-n); }
+.list li::before { counter-increment: s; content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 30px;
+  font-family: var(--mono); font-size: 29px; color: var(--beam); }
+
+/* Cover: the anchor as a mono tag, the title set large */
+.cover .entry { gap: 18px; }
+.cover .headword { font-family: var(--mono); font-weight: 500; font-size: 34px; line-height: 1; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--beam); border: 3px solid var(--beam); padding: 14px 20px; }
+.cover .pos { color: var(--foam-2); }
+.exec { font-family: var(--mono); font-size: 29px; line-height: 1.4; color: var(--foam-2); }
+.exec .k { color: var(--amber); }
+.cover .title { font-family: var(--display); font-weight: 700; font-size: 124px; line-height: .98; letter-spacing: -.035em; }
+.cover .lede { color: var(--foam-2); font-style: italic; }
+
+/* Close: the box is amber, the colour of the floor */
+.callout { border: 3px solid var(--amber); padding: 58px 54px; }
+.callout p { font-family: var(--display); font-weight: 700; font-size: 66px; line-height: 1.1; letter-spacing: -.02em; }
+.cta { font-family: var(--mono); font-size: 28px; line-height: 1.5; color: var(--foam-2); }
+.cta b { display: block; font-weight: 500; color: var(--foam); font-size: 32px; }
+.cta .slug { display: block; white-space: nowrap; }
