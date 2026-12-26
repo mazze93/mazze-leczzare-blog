@@ -1,0 +1,215 @@
+---
+/**
+ * /hire/untrusted-input/ — the second paid offer (added 2026-12-26).
+ * Terms come from UNTRUSTED_INPUT_REVIEW in src/data/services.ts; the page
+ * never restates price, deposit or turnaround by hand.
+ * Visual language: teal "measurement" accent, distinct from the gold fold
+ * card on /hire/, so the two offers read as siblings rather than copies.
+ */
+import BaseHead from '../../../components/BaseHead.astro';
+import Header from '../../../components/Header.astro';
+import Footer from '../../../components/Footer.astro';
+import { SITE_AUTHOR, SITE_TITLE, SITE_URL } from '../../../consts';
+import { HARDENING_SPRINT, UNTRUSTED_INPUT_REVIEW as offer, formatUsd } from '../../../data/services';
+
+const description = `Find the input that stops your service. A review of one service or library and up to three entry points that parse untrusted input, with measured tests and reviewable fixes, for ${formatUsd(offer.priceUsd)}.`;
+const canonical = new URL(offer.path, Astro.site ?? SITE_URL).href;
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  '@id': `${canonical}#service`,
+  name: offer.name,
+  serviceType: 'Untrusted input and parser resource-exhaustion review',
+  description,
+  url: canonical,
+  provider: { '@type': 'Person', name: SITE_AUTHOR, url: SITE_URL },
+  offers: { '@type': 'Offer', url: canonical, price: offer.priceUsd, priceCurrency: 'USD' },
+};
+
+const balanceUsd = offer.priceUsd - offer.depositUsd;
+
+const deliverables = [
+  ['01', 'A map of where input enters', 'Each entry point that accepts data you do not control, the parser and version that reads it, and the limits already in place: size, depth, aliases, merge keys and timeouts.'],
+  ['02', 'Measured, reproducible tests', 'For each finding, a minimal input and a test that measures time or memory against your own build at several input sizes, so the growth you see comes from recorded numbers. Anything that does not reproduce stays labeled as not reproduced.'],
+  ['03', 'Fixes you can review', 'Pull requests or patches that upgrade or pin the parser, set explicit limits, or bound the work before parsing begins. Each fix comes with a regression test that fails before the change and passes after it.'],
+  ['04', 'Upstream reporting and handoff', 'When the fault sits in a third-party library, I report it privately under that project’s disclosure policy, on a timeline agreed with you. You also receive a findings report, a 45-minute walkthrough and seven calendar days of follow-up for defects in the agreed changes.'],
+];
+
+const proof = [
+  {
+    href: 'https://github.com/advisories/GHSA-52cp-r559-cp3m',
+    title: 'CVE-2026-59869',
+    text: 'High 7.5. Quadratic CPU from chained merge keys in js-yaml 3.x and 4.x. GitHub credits me as finder.',
+  },
+  {
+    href: 'https://github.com/advisories/GHSA-g796-fgmg-93mv',
+    title: 'CVE-2026-59868',
+    text: 'Moderate 5.3. The same chain class in js-yaml 5.x. GitHub credits me as finder.',
+  },
+  {
+    href: 'https://security.snyk.io/vuln/SNYK-JS-JSYAML-17900092',
+    title: 'Snyk’s record of CVE-2026-59868',
+    text: 'An independent database entry that credits Mazze LeCzzare Frazer.',
+  },
+  {
+    href: '/work/',
+    title: 'The broader engineering record',
+    text: 'Published work and running tools, each graded by the evidence behind it.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={`Untrusted Input Review | ${SITE_TITLE}`} description={description} />
+    <script type="application/ld+json" set:html={JSON.stringify(serviceSchema).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <Header />
+    <main class="review" id="main-content">
+      <section class="opening" aria-labelledby="offer-title">
+        <div class="opening-copy">
+          <p class="eyebrow">Work with {SITE_TITLE} / Security research</p>
+          <h1 id="offer-title">Find the input<br />that stops your service.</h1>
+          <p class="offer-summary">One service or library · Up to three entry points · {formatUsd(offer.priceUsd)}</p>
+          <p class="intro">Parsers trust their input more than they should. I trace where untrusted data enters one service or library, measure how each parser behaves as that input grows, and fix the limits that let a small file cost a large amount of CPU or memory.</p>
+          <a class="primary" href={offer.requestPath}>Discuss your service <span aria-hidden="true">↗</span></a>
+          <p class="quiet">A scope request comes first. Payment follows an agreed proposal.</p>
+        </div>
+
+        <aside class="ledger" aria-labelledby="scope-title">
+          <figure class="curve">
+            <svg viewBox="0 0 240 120" role="presentation" aria-hidden="true" focusable="false">
+              <line class="axis" x1="20" y1="104" x2="228" y2="104" />
+              <line class="axis" x1="20" y1="104" x2="20" y2="10" />
+              <path class="linear" d="M20 104 L224 64" />
+              <path class="quadratic" d="M20 104 Q150 104 210 12" />
+              <circle class="probe" cx="70" cy="101" r="3" />
+              <circle class="probe" cx="120" cy="92" r="3" />
+              <circle class="probe" cx="170" cy="62" r="3" />
+            </svg>
+            <figcaption>Input size against cost, drawn as an illustration. It is not a measurement.</figcaption>
+          </figure>
+          <p class="eyebrow">One bounded review</p>
+          <h2 id="scope-title">{offer.name}</h2>
+          <p class="price">{formatUsd(offer.priceUsd)}</p>
+          <dl>
+            <div><dt>Scope</dt><dd>{offer.scope}</dd></div>
+            <div><dt>Delivery</dt><dd>{offer.turnaround}</dd></div>
+            <div><dt>Payment</dt><dd>{formatUsd(offer.depositUsd)} to schedule and {formatUsd(balanceUsd)} after the agreed handoff. PayPal Business invoices follow written scope acceptance.</dd></div>
+          </dl>
+          <p class="quiet">Client review, access or agreed test-window delays pause the schedule. We confirm a revised handoff date in writing.</p>
+          <a class="text-link" href="#fit">Check whether it fits <span aria-hidden="true">↓</span></a>
+        </aside>
+      </section>
+
+      <section class="section" aria-labelledby="deliverables-title">
+        <div class="section-heading"><p class="eyebrow">The work</p><h2 id="deliverables-title">Costs you can measure.<br />Limits you can keep.</h2></div>
+        <ol class="deliverables">
+          {deliverables.map(([number, title, text]) => <li><span class="number" aria-hidden="true">{number}</span><div><h3>{title}</h3><p>{text}</p></div></li>)}
+        </ol>
+        <a class="text-link" href="/downloads/untrusted-input-sample.md" download>Download an illustrative findings report <span aria-hidden="true">↗</span></a>
+        <p class="quiet">The sample is fictional and shows the report format. It is not a customer result.</p>
+      </section>
+
+      <section class="section split" id="fit" aria-labelledby="fit-title">
+        <div><p class="eyebrow">Fit before commitment</p><h2 id="fit-title">For software that reads<br />what strangers send.</h2><p>You run a service, API, CLI or library that accepts files, payloads or configuration from people you do not control, and you want to know what the worst of that input costs.</p></div>
+        <div class="fit-details">
+          <h3>What needs to be in place</h3>
+          <ul>
+            <li>Read access to the source of one service or library, with up to three entry points in scope.</li>
+            <li>A way to build and run it outside production: locally, in CI or in an agreed staging environment.</li>
+            <li>A named owner who can approve fixes and agree a disclosure timeline for any third-party library bug.</li>
+          </ul>
+          <h3>What stays outside this scope</h3>
+          <p>Load or volumetric testing, any testing against production, application penetration testing, systems you do not own and regulatory certification. I report upstream bugs; their maintainers decide the fix. New requirements receive a separate proposal.</p>
+          <p>Every test runs against a build you control. I do not need your password or a token sent through the contact form.</p>
+        </div>
+      </section>
+
+      <section class="section split" aria-labelledby="proof-title">
+        <div><p class="eyebrow">Inspect the underlying work</p><h2 id="proof-title">The findings are public.</h2><p>I found and reported the merge-key bugs behind two js-yaml advisories, and the maintainer shipped fixes in later releases. You can read both records before discussing an engagement.</p></div>
+        <ul class="proof-links">
+          {proof.map((item) => <li><a href={item.href}>{item.title} <span aria-hidden="true">↗</span></a><p>{item.text}</p></li>)}
+        </ul>
+      </section>
+
+      <section class="section closing" aria-labelledby="start-title">
+        <p class="eyebrow">Start with the entry point</p><h2 id="start-title">Tell me what you parse.</h2>
+        <p>Send a link or a brief description, the formats you accept and where they come from. I will confirm fit, availability and the written scope before asking for a deposit.</p>
+        <a class="primary" href={offer.requestPath}>Request this review <span aria-hidden="true">↗</span></a>
+        <p class="quiet">{formatUsd(offer.priceUsd)} · {offer.scope} · No payment through this form</p>
+      </section>
+
+      <aside class="sibling" aria-labelledby="sibling-title">
+        <p class="eyebrow">Also offered</p>
+        <h2 id="sibling-title"><a href={HARDENING_SPRINT.path}>{HARDENING_SPRINT.name} <span aria-hidden="true">→</span></a></h2>
+        <p class="quiet">{formatUsd(HARDENING_SPRINT.priceUsd)} · {HARDENING_SPRINT.scope}</p>
+      </aside>
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* Accent: --teal (dark #5CCFCF / light #186058) against --bg and --surface; both modes pass WCAG AA for text. */
+  .review { --accent: var(--teal); max-width: 1120px; width: 100%; margin: auto; padding: 4.5rem 2rem 0; }
+  .opening { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; padding-bottom: 5rem; position: relative; }
+  /* z-index -1: decorative wash sits behind the opening copy only; pointer-events off. */
+  .opening::before { content: ''; position: absolute; inset: -3rem -1rem 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 88% 18%, color-mix(in srgb, var(--teal) 10%, transparent), transparent 62%); }
+  .eyebrow { font: .7rem/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin: 0 0 1.5rem; }
+  h1 { font: 500 clamp(3.4rem, 6.2vw, 5.4rem)/.96 var(--font-display); letter-spacing: -.035em; margin: 0 0 1.75rem; color: var(--text); }
+  .intro { font: 400 1.24rem/1.7 var(--font-prose); margin: 0 0 2rem; max-width: 37rem; }
+  .offer-summary { font: .75rem/1.8 var(--font-mono); margin: 0 0 1.5rem; color: var(--text); }
+  .primary { display: inline-flex; justify-content: space-between; align-items: center; gap: 1.75rem; min-height: 48px; padding: .8rem 1.2rem; color: var(--bg); background: var(--accent); font: 500 .85rem/1.5 var(--font-mono); text-decoration: none; border: 1px solid var(--accent); }
+  .primary:hover { color: var(--text); background: var(--surface); }
+  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+  .quiet { font: .75rem/1.7 var(--font-mono); color: var(--text-dim); max-width: 42rem; margin-top: 1rem; }
+
+  .ledger { border: 1px solid var(--rule); border-left: 3px solid var(--accent); background: var(--surface); padding: clamp(1.25rem, 3vw, 1.8rem); }
+  .ledger .eyebrow { margin-bottom: .8rem; }
+  .ledger h2 { font: 500 1.8rem/1.08 var(--font-display); margin: 0; }
+  .price { font: 500 2.2rem/1.3 var(--font-display); color: var(--accent); margin: .8rem 0 1rem; }
+  .ledger dl { margin: 0; }
+  .ledger dl > div { padding: .8rem 0; border-top: 1px dashed var(--rule); }
+  dt { font: .7rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--text-dim); margin-bottom: .3rem; }
+  dd { margin: 0; font: 1rem/1.6 var(--font-prose); }
+  .curve { margin: 0 0 1.4rem; }
+  .curve svg { display: block; width: 100%; height: auto; }
+  .curve .axis { stroke: var(--rule); stroke-width: 1.5; }
+  .curve .linear { stroke: var(--text-dim); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+  .curve .quadratic { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .curve .probe { fill: var(--accent); }
+  figcaption { font: .68rem/1.6 var(--font-mono); color: var(--text-dim); margin-top: .4rem; }
+
+  .section { border-top: 1px solid var(--rule); padding: 3.5rem 0; scroll-margin-top: 10rem; }
+  h2 { font: 500 clamp(2.3rem, 4vw, 3.4rem)/1.05 var(--font-display); letter-spacing: -.02em; margin: 0 0 1.5rem; }
+  h3 { font: 600 1.4rem/1.3 var(--font-display); margin: 0 0 .65rem; }
+  .section p:not(.eyebrow):not(.quiet) { font: 1rem/1.8 var(--font-prose); }
+  .deliverables { list-style: none; padding: 0; margin: 2rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 3rem; counter-reset: none; }
+  .deliverables li { display: grid; grid-template-columns: 2rem 1fr; gap: 1rem; padding-top: 1rem; border-top: 1px dashed var(--rule); }
+  .number { font: .75rem/1.6 var(--font-mono); color: var(--accent); padding-top: .2rem; }
+  .deliverables p { margin: 0; }
+  .text-link { color: var(--text); display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font: .8rem/1.6 var(--font-mono); text-underline-offset: .3em; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(2rem, 7vw, 7rem); }
+  .fit-details ul { padding-left: 1.1rem; margin: .5rem 0 2rem; font: 1rem/1.8 var(--font-prose); }
+  .fit-details li + li { margin-top: .65rem; }
+  .proof-links { list-style: none; padding: 0; margin: 0; }
+  .proof-links li + li { border-top: 1px solid var(--rule); padding-top: 1.3rem; margin-top: 1.3rem; }
+  .proof-links a { min-height: 44px; display: inline-flex; align-items: center; gap: .75rem; font: 600 1.25rem/1.3 var(--font-display); color: var(--text); }
+  .proof-links p { margin: .4rem 0 0; color: var(--text-dim); }
+  .closing { padding-bottom: 3.5rem; } .closing > p { max-width: 42rem; }
+  .sibling { border-top: 1px solid var(--rule); padding: 2.5rem 0 5rem; }
+  .sibling h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: .5rem; }
+  .sibling h2 a { color: var(--text); text-underline-offset: .2em; display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .opening-copy, .ledger { animation: review-rise 300ms cubic-bezier(.2, .7, .2, 1) both; }
+    .ledger { animation-delay: 75ms; }
+    .curve .quadratic { stroke-dasharray: 260; stroke-dashoffset: 260; animation: review-draw 900ms ease-out 200ms forwards; }
+  }
+  @keyframes review-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes review-draw { to { stroke-dashoffset: 0; } }
+  @media (max-width: 760px) { .review { padding: 2.5rem 1.25rem 0; } .opening, .split { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .opening { padding-bottom: 3rem; } .deliverables { grid-template-columns: 1fr; gap: 1.8rem; } .section { padding: 2.5rem 0; } h1 { font-size: clamp(3rem, 12vw, 4.6rem); } .primary { font-size: .74rem; } }
+</style>
