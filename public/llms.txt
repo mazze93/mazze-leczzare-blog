@@ -27,7 +27,13 @@ Running systems with their own surfaces.
 
 - [Intentional Fragility](intentional-fragility/): Standing design argument — systems that signal their own decay.
 - [About](about/): Researcher page, methods, publications.
-- [Hire](hire/): Fixed-scope repository hardening offer.
+
+## Services
+
+Fixed-scope security work by Mazze LeCzzare. A scope request comes first through the contact form. Payment follows a written proposal and is never taken through the form.
+
+- [GitHub Repository Hardening Sprint](hire/): One GitHub repository and up to three existing GitHub Actions workflows. Reviewed branch rules, CI permissions and a documented handoff. $1,250 USD.
+- [Untrusted Input Review](hire/untrusted-input/): One service or library and up to three entry points that parse untrusted input. Measured tests, reviewable fixes and private upstream reports. $1,750 USD.
 
 ## Agent discovery
 

@@ -12,7 +12,7 @@ import Footer from '../../../components/Footer.astro';
 import { SITE_AUTHOR, SITE_TITLE, SITE_URL } from '../../../consts';
 import { HARDENING_SPRINT, UNTRUSTED_INPUT_REVIEW as offer, formatUsd } from '../../../data/services';
 
-const description = `Find the input that stops your service. A review of one service or library and up to three entry points that parse untrusted input, with measured tests and reviewable fixes, for ${formatUsd(offer.priceUsd)}.`;
+const description = `Find the input that stops your service: a measured review of up to three entry points that parse untrusted input, with reviewable fixes. ${formatUsd(offer.priceUsd)}.`;
 const canonical = new URL(offer.path, Astro.site ?? SITE_URL).href;
 const serviceSchema = {
   '@context': 'https://schema.org',
