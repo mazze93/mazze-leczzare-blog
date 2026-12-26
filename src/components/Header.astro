@@ -81,7 +81,7 @@ const studioActive = sectionCurrent('studio') !== undefined;
       </div>
     )}
     <div class="nav-util">
-      <a href={HARDENING_SPRINT.path} class="util-link offer-link" aria-current={Astro.url.pathname === HARDENING_SPRINT.path ? 'page' : undefined}>Hire</a>
+      <a href={HARDENING_SPRINT.path} class="util-link offer-link" aria-current={Astro.url.pathname.startsWith(HARDENING_SPRINT.path) ? 'page' : undefined}>Hire</a>
       <a href="https://github.com/mazze93" target="_blank" rel="noopener noreferrer" class="util-link">GitHub</a>
       <ThemeToggle client:load />
     </div>

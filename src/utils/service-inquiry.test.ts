@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onRequestPost } from '../../functions/api/contact';
-import { HARDENING_SPRINT, serviceFromSearch } from '../data/services';
+import { HARDENING_SPRINT, SERVICE_OFFERS, UNTRUSTED_INPUT_REVIEW, getServiceOffer, serviceFromSearch } from '../data/services';
 
 const env = {
   CONTACT_WEBHOOK_URL: 'https://receiver.invalid/contact',
@@ -100,8 +100,26 @@ describe('service-specific contact delivery', () => {
 });
 
 describe('offer selection', () => {
+  it('delivers the untrusted input review with server-side price and version', async () => {
+    const response = await onRequestPost({ request: request(payload({ service: UNTRUSTED_INPUT_REVIEW.id, quotedPrice: '$1', offerVersion: 'forged' })), env });
+    expect(response.status).toBe(200);
+    const delivered = JSON.parse(outbound.mock.calls[1][1].body as string);
+    expect(delivered).toMatchObject({ service: 'untrusted-input-review', offerVersion: UNTRUSTED_INPUT_REVIEW.version, quotedPrice: '$1,750 USD' });
+  });
+
+  it('keeps every offer id unique, deposits below price and paths under /hire/', () => {
+    expect(new Set(SERVICE_OFFERS.map((offer) => offer.id)).size).toBe(SERVICE_OFFERS.length);
+    for (const offer of SERVICE_OFFERS) {
+      expect(offer.depositUsd).toBeLessThan(offer.priceUsd);
+      expect(offer.path.startsWith('/hire/')).toBe(true);
+      expect(offer.requestPath).toBe(`/contact/?service=${offer.id}`);
+      expect(getServiceOffer(offer.id)).toBe(offer);
+    }
+  });
+
   it('selects only a known service without taking page copy from the URL', () => {
     expect(serviceFromSearch('?service=github-hardening&price=1')).toBe(HARDENING_SPRINT);
+    expect(serviceFromSearch('?service=untrusted-input-review')).toBe(UNTRUSTED_INPUT_REVIEW);
     expect(serviceFromSearch('?service=other')).toBeUndefined();
     expect(serviceFromSearch('')).toBeUndefined();
   });
