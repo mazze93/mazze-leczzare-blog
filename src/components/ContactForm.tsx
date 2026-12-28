@@ -182,7 +182,7 @@ export default function ContactForm() {
       {service && (
         <div className="service-inquiry" role="note">
           <h2>{service.name}</h2>
-          <p>{formatUsd(service.priceUsd)} · One repository · Scope confirmed before payment.</p>
+          <p>{formatUsd(service.priceUsd)} · {service.formSummary} · Scope confirmed before payment.</p>
           <p>Please send a description rather than private code or credentials. <a href={service.path}>Review the scope</a>.</p>
           <input type="hidden" name="service" value={service.id} />
         </div>

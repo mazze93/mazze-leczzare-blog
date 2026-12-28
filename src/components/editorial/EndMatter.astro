@@ -1,0 +1,113 @@
+---
+/**
+ * EndMatter — where an essay sends its reader next. Data from
+ * utils/editorial.ts endMatter() (pure, tested): the essay's project and its
+ * sibling essays, essays that cite it, and more of its type. A section with
+ * nothing in it is not rendered; "More <type>" always is, so every essay has
+ * a way out. When the apex project registry lands, it replaces endMatter(),
+ * not this component.
+ */
+import type { EndMatter } from '../../utils/editorial';
+import FormattedDate from '../FormattedDate.astro';
+
+export interface Props {
+  data: EndMatter;
+}
+
+const { data } = Astro.props;
+---
+<section class="em" aria-label="Where to read next">
+  {data.project && (
+    <div class="em__block">
+      <h2>Part of <a href={data.project.href}>{data.project.label}</a></h2>
+      {data.project.siblings.length > 0 ? (
+        <ul>
+          {data.project.siblings.map((e) => (
+            <li><a href={e.href}>{e.title}</a><span><FormattedDate date={e.pubDate} /></span></li>
+          ))}
+        </ul>
+      ) : (
+        <p class="em__note">The only essay in this project so far. The project page gathers the rest of its work.</p>
+      )}
+    </div>
+  )}
+  {data.citedBy.length > 0 && (
+    <div class="em__block">
+      <h2>Cited by</h2>
+      <ul>
+        {data.citedBy.map((e) => (
+          <li><a href={e.href}>{e.title}</a><span><FormattedDate date={e.pubDate} /></span></li>
+        ))}
+      </ul>
+    </div>
+  )}
+  <div class="em__block">
+    <h2>More <a href={data.more.href}>{data.more.label.toLowerCase()}</a></h2>
+    {data.more.essays.length > 0 && (
+      <ul>
+        {data.more.essays.map((e) => (
+          <li><a href={e.href}>{e.title}</a><span><FormattedDate date={e.pubDate} /></span></li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .em {
+    display: grid;
+    gap: 1.75rem;
+    margin: 3rem 0 0;
+    padding: 1.5rem 0 0;
+    border-top: 2px solid var(--gold);
+  }
+  .em h2 {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: var(--prose-heading);
+  }
+  .em h2 a {
+    color: var(--teal);
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.25);
+  }
+  .em ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .em li {
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--rule);
+  }
+  .em li a {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    line-height: 1.25;
+    color: var(--prose-heading);
+  }
+  .em li a:hover,
+  .em li a:focus-visible,
+  .em h2 a:hover {
+    color: var(--prose-gold);
+  }
+  .em li span {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+  .em__note {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--prose-subtitle);
+  }
+  @media (min-width: 760px) {
+    .em {
+      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    }
+  }
+</style>
