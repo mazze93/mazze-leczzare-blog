@@ -1,7 +1,7 @@
 {
   "section": "record",
   "order": 0,
-  "idx": "09 · Paper",
+  "idx": "12 · Paper",
   "tier": "published",
   "title": "Intentional Fragility",
   "subtitle": "Bayesian context decay & semantic rot in local-first LLM orchestration",
