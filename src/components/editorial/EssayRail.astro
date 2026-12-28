@@ -1,0 +1,120 @@
+---
+/**
+ * EssayRail — the essay's contents: its § sections, Fig. 1 and the plates.
+ * Entries come from utils/editorial.ts railEntries() (pure, tested).
+ *
+ * The layout mounts it twice, one variant each, and CSS shows exactly one:
+ *   - narrow: phones and tablets, a <details> "Contents" under the masthead,
+ *     closed, one tap to open (native: keyboard and screen readers for free)
+ *   - wide: ≥1100px, a sticky column beside the text
+ * display:none takes the hidden one out of the accessibility tree, so a
+ * screen reader meets one contents list, not two.
+ * No JavaScript, no z-index: sticky positioning stays in normal flow.
+ */
+import type { RailEntry } from '../../utils/editorial';
+
+export interface Props {
+  entries: RailEntry[];
+  variant: 'narrow' | 'wide';
+}
+
+const { entries, variant } = Astro.props;
+---
+{entries.length > 0 && variant === 'narrow' && (
+    <details class="er er--narrow">
+      <summary>Contents <span class="er__count">{entries.length}</span></summary>
+      <ol class="er__list">
+        {entries.map((e) => <li><a href={e.href}><small>{e.mark}</small>{e.label}</a></li>)}
+      </ol>
+    </details>
+)}
+{entries.length > 0 && variant === 'wide' && (
+    <nav class="er er--wide" aria-label="Contents">
+      <p class="er__title">Contents</p>
+      <ol class="er__list">
+        {entries.map((e) => <li><a href={e.href}><small>{e.mark}</small>{e.label}</a></li>)}
+      </ol>
+    </nav>
+)}
+
+<style>
+  .er {
+    font-family: var(--font-display);
+  }
+  .er--narrow {
+    margin: 1rem 0 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+  }
+  .er--narrow summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 1rem;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--prose-heading);
+  }
+  .er__count {
+    color: var(--text-faint);
+  }
+  .er--narrow .er__list {
+    padding: 0 1rem 0.75rem;
+  }
+  .er--wide {
+    display: none;
+  }
+  .er__title {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--prose-mark);
+  }
+  .er__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .er__list li {
+    border-top: 1px solid var(--rule);
+  }
+  .er__list a {
+    display: block;
+    padding: 0.45rem 0;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--prose-text);
+    text-decoration: none;
+    border-bottom: 0;
+  }
+  .er__list a:hover,
+  .er__list a:focus-visible {
+    color: var(--prose-gold);
+  }
+  .er__list small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--prose-mark);
+  }
+
+  @media (min-width: 1100px) {
+    .er--narrow {
+      display: none;
+    }
+    .er--wide {
+      display: block;
+      position: sticky;
+      top: 6rem;
+      max-height: calc(100vh - 7rem);
+      overflow-y: auto;
+    }
+  }
+</style>

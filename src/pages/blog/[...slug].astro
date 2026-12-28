@@ -1,21 +1,33 @@
 ---
 import { type CollectionEntry, getCollection } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+// Editorial v2. To go back to the old layout, import BlogPost from
+// '../../layouts/BlogPost.astro' here instead; nothing else changes.
+import EditorialPost from '../../layouts/EditorialPost.astro';
 import { render } from 'astro:content';
+import { endMatter, type EssayRef } from '../../utils/editorial';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	const essays: EssayRef[] = posts.map((p) => ({
+		id: p.id,
+		title: p.data.title,
+		pubDate: p.data.pubDate,
+		contentType: p.data.contentType,
+		project: p.data.project,
+		draft: p.data.draft,
+		body: p.body,
+	}));
 	return posts.map((post) => ({
 		params: { slug: post.id },
-		props: post,
+		props: { post, endMatter: endMatter(post.id, essays) },
 	}));
 }
-type Props = CollectionEntry<'blog'>;
+type Props = { post: CollectionEntry<'blog'>; endMatter: ReturnType<typeof endMatter> };
 
-const post = Astro.props;
-const { Content } = await render(post);
+const { post, endMatter: links } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data} postId={post.id}>
+<EditorialPost {...post.data} postId={post.id} headings={headings} endMatter={links}>
 	<Content />
-</BlogPost>
+</EditorialPost>

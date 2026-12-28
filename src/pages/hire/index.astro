@@ -3,7 +3,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { SITE_AUTHOR, SITE_TITLE, SITE_GITHUB_URL, SITE_URL } from '../../consts';
-import { HARDENING_SPRINT as offer, formatUsd } from '../../data/services';
+import { HARDENING_SPRINT as offer, UNTRUSTED_INPUT_REVIEW, formatUsd } from '../../data/services';
 
 const description = `Harden one GitHub repository and up to three GitHub Actions workflows for ${formatUsd(offer.priceUsd)}. Get reviewed branch rules, CI permissions, and a documented handoff.`;
 const canonical = new URL(offer.path, Astro.site ?? SITE_URL).href;
@@ -113,6 +113,13 @@ const deliverables = [
         <a class="primary" href={offer.requestPath}>Request this sprint <span aria-hidden="true">↗</span></a>
         <p class="quiet">{formatUsd(offer.priceUsd)} · {offer.scope} · No payment through this form</p>
       </section>
+
+      <aside class="section sibling" aria-labelledby="sibling-title">
+        <p class="eyebrow">Also offered</p>
+        <h2 id="sibling-title"><a href={UNTRUSTED_INPUT_REVIEW.path}>{UNTRUSTED_INPUT_REVIEW.name} <span aria-hidden="true">→</span></a></h2>
+        <p>Find the input that stops your service. A measured review of where untrusted data enters one service or library, with reviewable fixes.</p>
+        <p class="quiet">{formatUsd(UNTRUSTED_INPUT_REVIEW.priceUsd)} · {UNTRUSTED_INPUT_REVIEW.scope}</p>
+      </aside>
     </main>
     <Footer />
   </body>
@@ -261,6 +268,7 @@ const deliverables = [
   .proof-links li + li { border-top: 1px solid var(--rule); padding-top: 1.3rem; margin-top: 1.3rem; }
   .proof-links a { min-height: 44px; display: inline-flex; align-items: center; gap: .75rem; font: 600 1.25rem/1.3 var(--font-display); color: var(--text); }
   .proof-links p { margin: .4rem 0 0; color: var(--text-dim); }
-  .closing { padding-bottom: 5rem; } .closing > p { max-width: 42rem; }
+  .closing { padding-bottom: 3.5rem; } .closing > p { max-width: 42rem; }
+  .sibling { padding-bottom: 5rem; } .sibling h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: .5rem; } .sibling h2 a { color: var(--text); text-underline-offset: .2em; display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; } .sibling > p:not(.eyebrow):not(.quiet) { max-width: 42rem; margin: 0; }
   @media (max-width: 760px) { .sprint { padding: 2.5rem 1.25rem 0; } .opening, .split { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .opening { padding-bottom: 3rem; } .deliverables { grid-template-columns: 1fr; gap: 1.8rem; } .section { padding: 2.5rem 0; } h1 { font-size: clamp(3.25rem, 13vw, 5rem); } .primary { font-size: .74rem; } }
 </style>

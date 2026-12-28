@@ -25,6 +25,13 @@ const blog = defineCollection({
     // 0.55 for legibility of what follows; a title card that carries its own
     // text and colour should opt out.
     heroDim: z.boolean().default(true),
+    // ── editorial v2 (EditorialPost.astro) ──
+    // What the essay layout does with heroImage. Unset: the author's table in
+    // docs/design/editorial-v2/hero-placement.json, then the rule in
+    // src/utils/editorial.ts. figure = numbered Fig. 1 at full brightness;
+    // cover = a plate beside the title; card = share image only.
+    heroPlacement: z.enum(['figure', 'cover', 'card']).optional(),
+    heroCaption: z.string().optional(),   // Fig. 1's caption, after its number
     featured: z.boolean().optional(),
     slug: z.string().optional(),
     draft: z.boolean().optional(),

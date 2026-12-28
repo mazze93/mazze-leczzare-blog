@@ -50,6 +50,7 @@ npm run live:check # Smoke-check production (or pass a preview URL)
 | `/blog`            | `src/pages/blog/index.astro`        |
 | `/blog/[slug]/`    | `src/pages/blog/[...slug].astro`    |
 | `/hire/` | `src/pages/hire/index.astro` |
+| `/hire/untrusted-input/` | `src/pages/hire/untrusted-input/index.astro` |
 | `/contact`         | `src/pages/contact.astro`           |
 | `/about`           | `src/pages/about.astro`               |
 | `/work`            | `src/pages/work.astro`              |
