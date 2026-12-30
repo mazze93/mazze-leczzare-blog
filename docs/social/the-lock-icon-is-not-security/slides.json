@@ -40,18 +40,18 @@
     },
     {
       "kind": "senses",
-      "label": "The state machine beneath the symbol",
+      "label": "One full TLS 1.3 handshake over TCP",
       "headword": "lock",
       "pos": "n.",
       "list": [
-        "No connection",
-        "TCP handshake",
-        "Certificate validation",
-        "Key exchange",
-        "Encrypted session"
+        "TCP connection established",
+        "Client and server exchange key shares",
+        "Handshake traffic is encrypted",
+        "Browser verifies the server’s identity",
+        "Handshake completes"
       ],
-      "body": "If certificate validation fails, the lock disappears. If the company later leaks your database, the lock remains.",
-      "source": "post §The State Machine Beneath the Symbol: the post's five-step list at full length (verbatim) and the paragraph after it (verbatim). The post's lead-in sentence ('Underneath the icon is not safety. It is a sequence…') was cut: it is a negation pivot."
+      "body": "A bad certificate can stop the connection. A database leak next week won’t change what the browser verified today.",
+      "source": "Post §The State Machine Beneath the Symbol. Certificate-based example from RFC 8446 §2."
     },
     {
       "kind": "statement",
