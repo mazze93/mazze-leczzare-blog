@@ -13,6 +13,7 @@
   "slides": [
     {
       "kind": "cover",
+      "exec_after_title": true,
       "headword": "anchor",
       "pos": "n.",
       "title": "The Lighthouse Earns Its Floor",
