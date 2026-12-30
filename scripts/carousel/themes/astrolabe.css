@@ -1,8 +1,11 @@
-/* Measured contrast on ground: ink 16.8:1, accent 12.7:1, soft 11.5:1. */
-/* @contrast-pairs: ink/ground accent/ground soft/ground */
+/* @contrast-pairs: ink/ground accent/ground soft/ground violet/vellum plum/vellum
+*/
 :root {
-  --ground: #101731;
-  --accent: #ffd581;
+  --vellum: #e7e2fa;
+  --violet: #49357e;
+  --plum: #191434;
+  --ground: #131333;
+  --accent: #ffcf88;
   --ink: #fff9eb;
   --soft: #c4d2df;
   --mono: "DM Mono", monospace;
@@ -46,3 +49,16 @@
 .tag { grid-column: 2; }
 .title { font-size: 95px; }
 .callout { border: 2px solid var(--accent); padding: 42px; }
+
+/* Celestial instrument and alternating field-record plates. */
+:is(.cover,.slide:last-child) .grain { background: url("../plate.svg") center bottom 110px/100% auto no-repeat; }
+:is(.cover,.slide:last-child) .body { justify-content: start; gap: 20px; padding-top: 20px; }
+.cover .title { font: 700 80px/1.02 "Cormorant Garamond", serif; }
+.cover .exec { order: 4; font-size: 26px; }
+.cover .lede { font-size: 39px; }
+.slide:last-child .callout { font-size: 66px; padding: 30px; }
+:is(#s02,#s05,#s08) { background: var(--vellum); color: var(--plum); --accent: var(--violet); --soft: var(--violet); }
+:is(#s02,#s05,#s08) .grain { background: none; }
+#s07 .label::after { height: 34px; }
+#s05 .headline { font-size: 95px; font-style: italic; }
+#s08 .headline { font-size: 88px; }
