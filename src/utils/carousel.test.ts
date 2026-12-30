@@ -9,6 +9,12 @@ const SLUG = "the-attack-surface-of-security-language";
 const raw = JSON.parse(readFileSync(join("docs/social", SLUG, "slides.json"), "utf8")) as RawDeck;
 
 describe("slideAlt", () => {
+  it("keeps the cover example in the same reading order as the PDF", () => {
+    const cover = { kind: "cover", title: "Title", body: "Lede", exec_caption: "Example" };
+    expect(slideAlt(cover)).toBe("Example. Title. Lede.");
+    expect(slideAlt({ ...cover, exec_after_title: true })).toBe("Title. Lede. Example.");
+  });
+
   it("speaks diff marks explicitly on definition slides", () => {
     const alt = slideAlt(raw.slides[2]);
     expect(alt).toContain("anomalous, adj.");

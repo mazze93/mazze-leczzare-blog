@@ -72,12 +72,10 @@ def para(cls: str, text: str | None) -> str:
 
 # ── Slide kinds: each returns the inner .body HTML ──────────────────────
 def k_cover(s: dict) -> str:
-    return (
-        entry(s["headword"], s["pos"])
-        + f'<p class="exec" aria-label="{e(s["exec_caption"])}"><span class="k">if</span> {e(s["exec"])}</p>'
-        + f'<h1 class="title">{e(s["title"])}</h1>'
-        + para("lede", s["body"])
-    )
+    term = entry(s["headword"], s["pos"])
+    example = f'<p class="exec" aria-label="{e(s["exec_caption"])}"><span class="k">if</span> {e(s["exec"])}</p>'
+    title = f'<h1 class="title">{e(s["title"])}</h1>' + para("lede", s["body"])
+    return term + (title + example if s.get("exec_after_title") else example + title)
 
 
 def k_statement(s: dict) -> str:
