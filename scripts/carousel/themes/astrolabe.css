@@ -1,3 +1,4 @@
+/* Measured contrast on ground: ink 16.8:1, accent 12.7:1, soft 11.5:1. */
 /* @contrast-pairs: ink/ground accent/ground soft/ground */
 :root {
   --ground: #101731;
@@ -19,7 +20,7 @@
 .grain { position: absolute; inset: 0; z-index: -1; }
 .head, .foot, .entry { display: flex; align-items: center; justify-content: space-between; }
 .head, .foot, .label, .entry { font: 25px/1.3 var(--mono); text-transform: uppercase; color: var(--accent); }
-.foot { color: var(--soft); border-top: 1px solid currentColor; font-size: 22px; }
+.foot { color: var(--soft); border-top: 1px solid currentColor; font-size: 25px; }
 .body { display: flex; flex-direction: column; justify-content: center; gap: 34px; }
 .body > * { flex: none; }
 .entry { justify-content: start; gap: 16px; }
@@ -44,3 +45,4 @@
 .ln, .tag { font: 26px/1.5 var(--mono); color: var(--accent); }
 .tag { grid-column: 2; }
 .title { font-size: 95px; }
+.callout { border: 2px solid var(--accent); padding: 42px; }

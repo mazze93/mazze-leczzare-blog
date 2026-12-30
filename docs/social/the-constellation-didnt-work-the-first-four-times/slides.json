@@ -24,6 +24,7 @@
     {
       "kind": "ledger",
       "label": "The record",
+      "guide": "passes",
       "headline": "It arrived in five passes, in one long session.",
       "rows": [
         {"n": "01", "state": "note", "text": "Round one: geometrically correct, and it looked like a technical drawing"},
