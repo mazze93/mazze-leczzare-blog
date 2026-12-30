@@ -45,3 +45,10 @@
 .numbered li { font: 36px/1.4 var(--mono); }
 .numbered li:last-child { color: var(--accent); }
 .callout { border: 2px solid var(--accent); padding: 42px; }
+.numbered { counter-reset: step; margin-left: 24px; }
+.numbered li { counter-increment: step; padding-left: 50px; }
+.numbered li::before {
+  content: counter(step, decimal-leading-zero);
+  width: 48px; height: 42px; left: -25px; top: 12px;
+  color: var(--ground); font: 500 26px/42px var(--mono); text-align: center;
+}
