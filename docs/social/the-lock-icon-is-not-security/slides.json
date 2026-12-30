@@ -13,6 +13,7 @@
   "slides": [
     {
       "kind": "cover",
+      "exec_after_title": true,
       "headword": "secure",
       "pos": "adj.",
       "title": "The Lock Icon Is Not Security",

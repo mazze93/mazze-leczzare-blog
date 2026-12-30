@@ -67,7 +67,6 @@
 .cover .headword { font-size: 30px; }
 .cover .title { font-size: 79px; letter-spacing: -.03em; }
 .cover .lede { font-size: 44px; }
-.cover .exec { order: 3; }
 .slide:last-child .callout { font-size: 48px; padding: 32px; }
 #s02 .headline { font-size: 76px; }
 #s05 .headline { padding: 46px 0; border-block: 4px dashed var(--accent); }
