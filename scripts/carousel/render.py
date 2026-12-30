@@ -33,10 +33,6 @@ FONT_FILES = [
     ("Crimson Pro", 400, "normal", "crimson-pro/files/crimson-pro-latin-400-normal.woff2"),
     ("Crimson Pro", 400, "italic", "crimson-pro/files/crimson-pro-latin-400-italic.woff2"),
     ("Crimson Pro", 600, "normal", "crimson-pro/files/crimson-pro-latin-600-normal.woff2"),
-    ("DM Sans", 400, "normal", "dm-sans/files/dm-sans-latin-400-normal.woff2"),
-    ("DM Sans", 400, "italic", "dm-sans/files/dm-sans-latin-400-italic.woff2"),
-    ("DM Sans", 500, "normal", "dm-sans/files/dm-sans-latin-500-normal.woff2"),
-    ("DM Sans", 700, "normal", "dm-sans/files/dm-sans-latin-700-normal.woff2"),
 ]
 
 
