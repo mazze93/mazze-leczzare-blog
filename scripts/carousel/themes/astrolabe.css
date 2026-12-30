@@ -54,7 +54,7 @@
 :is(.cover,.slide:last-child) .grain { background: url("../plate.svg") center bottom 110px/100% auto no-repeat; }
 :is(.cover,.slide:last-child) .body { justify-content: start; gap: 20px; padding-top: 20px; }
 .cover .title { font: 700 80px/1.02 "Cormorant Garamond", serif; }
-.cover .exec { order: 4; font-size: 26px; }
+.cover .exec { font-size: 26px; }
 .cover .lede { font-size: 39px; }
 .slide:last-child .callout { font-size: 66px; padding: 30px; }
 :is(#s02,#s05,#s08) { background: var(--vellum); color: var(--plum); --accent: var(--violet); --soft: var(--violet); }
