@@ -62,3 +62,5 @@ I have come to think forgetting is not the opposite of keeping faith with the pa
 We hold strong beliefs weakly. The lighthouse keeps the light on, but it earns the floor it stands on.
 
 > **Formal companion:** [Intentional Fragility: Accountable Forgetting in Local-First AI](/papers/intentional-fragility.pdf) — the full argument, with the decay model, drift gradient, and earned-floor mechanics made precise.
+
+> **Shareable version:** [a 9-slide carousel (PDF)](/social/the-lighthouse-earns-its-floor.pdf) distilling the case for intentional fragility and the earned floor — built for LinkedIn, sized for anywhere else.
