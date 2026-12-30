@@ -51,7 +51,7 @@
         "Handshake completes"
       ],
       "body": "A bad certificate can stop the connection. A database leak next week won’t change what the browser verified today.",
-      "source": "Post §The State Machine Beneath the Symbol. Certificate-based example from RFC 8446 §2."
+      "source": "Post §The State Machine Beneath the Symbol. Checked 2026-12-30 against RFC 8446 §2, Figure 1: key shares precede encrypted certificate authentication in this full handshake. RFC 9114 §3 identifies QUIC as the HTTP/3 transport."
     },
     {
       "kind": "statement",

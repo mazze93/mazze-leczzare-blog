@@ -67,9 +67,9 @@ NEGATION_PIVOT = [
 # "a, b, and c" AND the asyndetic "a, b, c" — the first draft of this probe
 # only caught the conjoined form and missed "repeated challenges, lost time,
 # tools abandoned" (2026-10-30). Probing the probe is the point.
-# Items run up to 8 words: the 4-word cap missed "I corrected it, logged the
+# Items run up to 12 words: the 4-word cap missed "I corrected it, logged the
 # correction, and left the original wrong version visible." (2026-11-10).
-TRICOLON_ITEM = r"[\w'-]+(?:\s+[\w'-]+){0,7}"
+TRICOLON_ITEM = r"[\w'-]+(?:\s+[\w'-]+){0,11}"
 TRICOLON = re.compile(rf"\b{TRICOLON_ITEM},\s+{TRICOLON_ITEM},\s+(?:(?:and|or)\s+)?{TRICOLON_ITEM}[.:;]", re.I)
 EM_DASH = re.compile(r"—")
 FILLER = re.compile(r"\b(?:truly|crucially|in today's|it's worth noting|delve|landscape|game-?changer|unlock|seamless)\b", re.I)
@@ -142,6 +142,7 @@ NEGATION_CASES = [
     "Not supply, demand.",                              # opening, -ly noun is not an adverb (2026-11-24)
 ]
 TRICOLON_CASES = [
+    "What is stored, who can access it, how it ages inside systems you will never see.",
     "It costs time, trust, and money.",
     "It costs repeated challenges, lost time, tools abandoned.",
     "I corrected it, logged the correction, and left the original wrong version visible.",  # long items
