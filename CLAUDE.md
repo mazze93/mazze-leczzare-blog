@@ -17,7 +17,7 @@ Security engineering, technical writing, and essays at the intersection of infra
 | Styles | Hand-authored CSS custom properties only — see Styles section. No Tailwind (retired 2026-08-03) |
 | Fonts | Mostly `@fontsource` `@import`s in `global.css`/`homepage.css`: Cormorant Garamond, Cormorant SC, DM Mono, DM Sans, Literata (blog prose body — `--font-prose`), Playfair Display; Space Grotesk Variable + Crimson Pro on `/cipher-gothic/` only. Inter is the exception — declared with explicit `@font-face` rules pointing at the already-deployed `/fonts/inter-*.woff2` (see Fonts note below). `BaseHead.astro` preloads exactly one file — Cormorant Garamond latin-400 — imported through Vite with `?url`, never a hardcoded path. |
 | RSS | `@astrojs/rss` — feed at `/rss.xml`, auto-generated from blog content collection (summaries). `/feed.json` is the full-text scholarly feed (JSON Feed 1.1) that Rogue Scholar harvests for DOIs |
-| Sitemap | `@astrojs/sitemap` (auto-generated) |
+| Sitemap | `@astrojs/sitemap` (auto-generated). `/admin/*` and `/login/` are filtered out; standalone `.html` pages are listed without the extension, the URL Pages answers 200 on. Use that form in their canonical tags too |
 | Email | `mimetext` + Cloudflare Email binding (`cloudflare:email`) |
 | Type checking | TypeScript 7 strict mode + `tsc` via `npm run check` |
 | Deploy CLI | Wrangler 4 (`wrangler.toml` manages Pages/Functions config) |
@@ -89,6 +89,7 @@ src/
     carousel.ts       #   pure — slides.json → Deck (alt text per slide, preview paths, links)
     collectDecks.ts   #   import.meta.glob wrapper — discovers docs/social/*/slides.json
     turnstileTrustedTypes.ts # Trusted Types policy for ContactForm's Turnstile loader (one exact URL)
+    projectDescription.ts # pure — /project/[slug] meta description: thesis, else the piece titles
     workProvenance.ts #   pure — /work tier rules: structural (offline, tested) + attestation (reads work-attestation.json)
   layouts/            # BlogPost.astro, HomepageLayout.astro
   pages/              # File-based routes
@@ -109,6 +110,7 @@ functions/
     ingest.ts         # Cloudflare Pages Function — authenticated content ingest (commits to main)
   utils/
     csp.ts             # The site CSP — single source for the middleware (enforced) and astro dev (report-only)
+    canonicalHost.ts   # pages.dev alias → mazzeleczzare.com redirect rule (tested in src/utils/canonicalHost.test.ts)
     csp-hashes.generated.ts # Script lock allowlist: SHA-256 of every inline <script> outside /artifacts/ (npm run csp:hashes; committed, checked by npm run check)
     webBotAuth.ts      # RFC 9421 Ed25519 request signing (Web Bot Auth) for this site's outbound requests
 
@@ -156,7 +158,8 @@ files/                # HTML prototypes and design notes (not deployed; gitignor
 | `/blog/field-notes` | `src/pages/blog/field-notes.astro`| Blog filtered to `contentType: 'field-note'` (essays) |
 | `/blog/dispatches` | `src/pages/blog/dispatches.astro`  | Blog filtered to `contentType: 'dispatch'` (position pieces/critiques) |
 | `/blog/artifacts` | `src/pages/blog/artifacts.astro`    | Blog filtered to `contentType: 'artifact'` (posts shipping repos/transcripts/skills) |
-| `/hire/` | `src/pages/hire/index.astro` | Fixed-scope repository hardening offer; service record in `src/data/services.ts`; contact inquiry at `/contact/?service=github-hardening`. |
+| `/hire/` | `src/pages/hire/index.astro` | Fixed-scope repository hardening offer; service record in `src/data/services.ts`; contact inquiry at `/contact/?service=github-hardening`. Links the second offer under "Also offered". |
+| `/hire/untrusted-input/` | `src/pages/hire/untrusted-input/index.astro` | Second offer (Untrusted Input Review, added 2026-12-26): parser and untrusted-input resource-exhaustion review; record `UNTRUSTED_INPUT_REVIEW` in `src/data/services.ts`; inquiry at `/contact/?service=untrusted-input-review`; fictional sample at `/downloads/untrusted-input-sample.md`. |
 | `/contact`        | `src/pages/contact.astro`           | ContactForm island                       |
 | `/about`          | `src/pages/about.astro`             | Researcher page — label/content rows (Info, Research, Current Study, Methods, Publications, Background, Collaborate, Cite, Contact). Content in `src/data/about.ts`, which lists its sources; mounts `SeamCursor` |
 | `/cipher-gothic`  | `src/pages/cipher-gothic.astro`     | Design system documentation page        |
@@ -324,7 +327,7 @@ Read source for full detail — these are the non-obvious points:
 - **`Seam.astro`** — the one source for the Kintsugi gold-seam geometry (see Design Systems). Presentational, no client directive; `orientation="horizontal"|"vertical"`. Imported by `SectionBreak`, both `PullQuote`s and `AuthorCoda` — import it rather than re-authoring the path.
 
 **Carousels:**
-- **`CarouselStrip.astro`** — the on-site face of a LinkedIn carousel deck: a scroll-snap strip ("glide + focus" — centred slide forward, neighbours recede, gold-seam progress), prev/next + ←/→/Home/End, polite counter. **Mounted automatically** by `BlogPost.astro` after `.prose` for any post with `docs/social/<post id>/slides.json` (the route passes `postId`), and once per deck on `/social/`. Alt text is derived per slide from slides.json (`src/utils/carousel.ts`, pure + tested), never "Slide N"; decks without a slides.json (the two legacy image-only PDFs) never get a strip. Vanilla script, not a React island; without JS it is still a swipeable list. Images: `public/social/<slug>/NN.webp` from `build.py --ship`. Behaviour is checked by `scripts/carousel/strip_check.py` against `npm run preview`, for every deck, in CI. **Wired on `astro:page-load`, not at module top level:** the ClientRouter executes an inline script only the first time a page carrying it is swapped in, so top-level wiring left every carousel page after the first in a tab inert (plate 1 lit, controls hidden, keys dead — shipped, fixed 2026-11-25). Any new vanilla script that touches page DOM needs the same pattern. **Each deck has its own identity** (mazze, 2026-11-25: decks must not be interchangeable, and length follows the argument — fewer slides is fine). The deck's own theme (`scripts/carousel/themes/<theme>.css`, named in slides.json) sets its type, palette and slide kinds. The strip's frame takes that deck's accent from the `--deck-<theme>` / `--deck-<theme>-deep` tokens in `global.css`, with light overrides; an unknown theme falls back to the site gold. A new theme adds its two tokens in the same commit. Themes so far: `lexicon` (dictionary, redline) and `ledger` (lacquer, ledger rows, `"motif": "seam"`: one gold crack continuing across every slide edge). `render.py` inlines only the font families a theme names, so adding a family never changes an older deck's HTML.
+- **`CarouselStrip.astro`** — the on-site face of a LinkedIn carousel deck: a scroll-snap strip ("glide + focus" — centred slide forward, neighbours recede, gold-seam progress), prev/next + ←/→/Home/End, polite counter. **Mounted automatically** by `BlogPost.astro` after `.prose` for any post with `docs/social/<post id>/slides.json` (the route passes `postId`), and once per deck on `/social/`. Alt text is derived per slide from slides.json (`src/utils/carousel.ts`, pure + tested), never "Slide N"; decks without a slides.json (the two legacy image-only PDFs) never get a strip. Vanilla script, not a React island; without JS it is still a swipeable list. Images: `public/social/<slug>/NN.webp` from `build.py --ship`. Behaviour is checked by `scripts/carousel/strip_check.py` against `npm run preview`, for every deck, in CI. **Wired on `astro:page-load`, not at module top level:** the ClientRouter executes an inline script only the first time a page carrying it is swapped in, so top-level wiring left every carousel page after the first in a tab inert (plate 1 lit, controls hidden, keys dead — shipped, fixed 2026-11-25). Any new vanilla script that touches page DOM needs the same pattern. **Each deck has its own identity** (mazze, 2026-11-25: decks must not be interchangeable, and length follows the argument — fewer slides is fine). The deck's own theme (`scripts/carousel/themes/<theme>.css`, named in slides.json) sets its type, palette and slide kinds. The strip's frame takes that deck's accent from the `--deck-<theme>` / `--deck-<theme>-deep` tokens in `global.css`, with light overrides; an unknown theme falls back to the site gold. A new theme adds its two tokens in the same commit. The theme directory is the current inventory. Illustrated themes such as `beacon` (lighthouse), `handshake` (padlock) and `astrolabe` (star chart) reference `../plate.svg` in CSS. Keep the SVG beside `slides.json` so the builder embeds it in standalone HTML. Set `exec_after_title` on covers that introduce the example after the title and lede, keeping PDF reading order and site alt text aligned. `render.py` inlines only the font families a theme names, so adding a family never changes an older deck's HTML.
 
 **Also MDX-mountable:** `SectionBreak.astro` (decorative in-prose divider, `aria-hidden`), `blog/ArtifactEmbed.astro` (iframes a `public/artifacts/*.html` file with caption + fullscreen link).
 
@@ -400,7 +403,13 @@ by the custom properties in `global.css`. Don't reintroduce utility classes.
 
 ### `functions/_middleware.ts` — Global middleware
 
-Runs on every request before any function. Three responsibilities:
+Runs on every request before any function. One gate, then three responsibilities:
+
+**0. One public address**
+- `GET`/`HEAD` on `mazzeleczzare.pages.dev` (production's Pages alias) 301s to the
+  same path on `mazzeleczzare.com`, so search engines and AI answers do not index a
+  second copy. Rule and reasons: `functions/utils/canonicalHost.ts`.
+- Preview hosts, non-GET requests and `live-check.mjs` (sends `x-live-check`) are not redirected.
 
 **1. Admin auth (JWT guard)**
 - Protects all `/admin/*` routes.

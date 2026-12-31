@@ -15,6 +15,15 @@ Running systems with their own surfaces.
 - [Stratum](https://stratum.mazzeleczzare.com/): Epistemic decision ledger (external live app).
 - [Stele](https://stele.mazzeleczzare.com/): Directive compiler and session integrity (external live app).
 
+## Sites on their own subdomains
+
+- [Research](https://research.mazzeleczzare.com/): Experiments on what models say, how behavior changes, and what the record supports.
+- [Store](https://store.mazzeleczzare.com/): Claude Code plugins and skills for verification, fleet operations and continuity.
+- [ContextSynapse](https://contextsynapse.mazzeleczzare.com/): Local-first Bayesian prompt orchestration engine.
+- [Rust field guide](https://rust.mazzeleczzare.com/): Source-linked Rust primer; every example is compiled at build time.
+- [Rustpress](https://press.mazzeleczzare.com/): Small archive of deliberate editions, checked and sealed as exact bytes.
+- [Field Notes](https://fieldnotes.mazzeleczzare.com/): Cabinet of interactive artifacts, demos and lore objects, each with its provenance.
+
 ## Writing and work
 
 - [Writing catalogue](writing/): Every published form — essays, papers, standalones, artifacts, instruments.
@@ -27,7 +36,13 @@ Running systems with their own surfaces.
 
 - [Intentional Fragility](intentional-fragility/): Standing design argument — systems that signal their own decay.
 - [About](about/): Researcher page, methods, publications.
-- [Hire](hire/): Fixed-scope repository hardening offer.
+
+## Services
+
+Fixed-scope security work by Mazze LeCzzare. A scope request comes first through the contact form. Payment follows a written proposal and is never taken through the form.
+
+- [GitHub Repository Hardening Sprint](hire/): One GitHub repository and up to three existing GitHub Actions workflows. Reviewed branch rules, CI permissions and a documented handoff. $1,250 USD.
+- [Untrusted Input Review](hire/untrusted-input/): One service or library and up to three entry points that parse untrusted input. Measured tests, reviewable fixes and private upstream reports. $1,750 USD.
 
 ## Agent discovery
 

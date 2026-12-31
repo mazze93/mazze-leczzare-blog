@@ -34,6 +34,7 @@ export interface RawSlide {
   items?: [string, string][];
   exec?: string;
   exec_caption?: string;
+  exec_after_title?: boolean;
   /** `ledger` kind: numbered rows; a `struck` row stays visible on the slide. */
   rows?: { n: string; state: 'struck' | 'fix' | 'note'; text: string; tag?: string }[];
 }
@@ -105,7 +106,9 @@ export function slideAlt(s: RawSlide): string {
 
   switch (s.kind) {
     case 'cover':
-      return sentences([entry, s.exec_caption, s.title, s.body]);
+      return s.exec_after_title
+        ? sentences([entry, s.title, s.body, s.exec_caption])
+        : sentences([entry, s.exec_caption, s.title, s.body]);
     case 'definition':
       return sentences([
         s.label,

@@ -1,0 +1,48 @@
+/* Beacon · brass lantern, ink and uncoated paper.
+   @contrast-pairs: ink/ground accent/ground dark/paper rust/paper
+*/
+:root {
+  --ground: #061023;
+  --ink: #fff1d5;
+  --accent: #ffc366;
+  --paper: #f7f0df;
+  --dark: #151628;
+  --rust: #883817;
+  --mono: "DM Mono", monospace;
+}
+@page { size: 1080px 1350px; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.slide {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: 1080px; height: 1350px; padding: 0 80px; break-after: page;
+  background: var(--ground); color: var(--ink);
+  display: grid; grid-template-rows: 120px minmax(0,1fr) 94px;
+  font: 50px/1.17 "Crimson Pro", serif;
+}
+.slide:last-child { break-after: auto; }
+:is(#s02,#s03,#s06,#s08) { background: var(--paper); color: var(--dark); --accent: var(--rust); }
+.head,.foot { display: flex; justify-content: space-between; align-items: center; color: var(--accent); }
+.head,.label,.entry,.coda,.cover .lede { font-style: italic; color: var(--accent); }
+.head,.label,.entry { font-size: 38px; }
+.foot { font: 25px var(--mono); }
+.body { display: flex; flex-direction: column; justify-content: space-evenly; gap: 32px; }
+.headline,.title,.callout { font: 500 85px/1.02 "Cormorant Garamond", serif; }
+#s07 .headline { font-size: 71px; }
+#s08 .headline { font-size: 92px; }
+.coda { font-size: 54px; }
+.list { list-style: decimal-leading-zero; padding-left: 94px; }
+.list li { padding: 24px 0 24px 14px; }
+.list li::marker { color: var(--accent); font-size: 38px; }
+.entry { display: flex; gap: 12px; }
+#s03 .text { font-style: italic; color: var(--accent); }
+.title { font-size: 116px; }
+.callout { border: 2px solid var(--accent); padding: 43px; font-size: 73px; }
+.exec,.cta { font: 28px/1.35 var(--mono); color: var(--accent); }
+.cta b,.slug { display: block; }
+.grain { position: absolute; inset: 0; z-index: -1; }
+:is(.cover,.slide:last-child) .grain { background: url("../plate.svg") center bottom 95px/100% auto no-repeat; }
+:is(.cover,.slide:last-child) .body { justify-content: start; padding-top: 35px; }
+.cover .lede { max-width: 850px; }
+.exec,.cta { position: absolute; bottom: 345px; left: 80px; max-width: 590px; }
+.exec { max-width: 550px; }
+#s07 .lede { font-size: 62px; }

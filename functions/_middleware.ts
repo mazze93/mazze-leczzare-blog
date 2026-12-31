@@ -1,3 +1,4 @@
+import { canonicalRedirect } from "./utils/canonicalHost";
 import { makeNonce, securityHeadersFor } from "./utils/csp";
 
 interface KVNamespace {
@@ -224,6 +225,10 @@ export async function onRequest(context: {
 }): Promise<Response> {
   const { request, next, env } = context;
   const url = new URL(request.url);
+
+  // The pages.dev copy of production is not a second site (see canonicalHost.ts)
+  const canonical = canonicalRedirect(request);
+  if (canonical) return Response.redirect(canonical, 301);
 
   // Protect /admin routes (redirect — CSP not needed on redirects)
   if (url.pathname.startsWith("/admin")) {

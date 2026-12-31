@@ -23,6 +23,7 @@ Requires: `npm ci` (for @fontsource), Python `playwright` with Chromium
 """
 from __future__ import annotations
 
+import base64
 import json
 import re
 import shutil
@@ -92,7 +93,12 @@ def build(slug: str, ship: bool) -> Path:
     out = deck_dir / "build"
     out.mkdir(exist_ok=True)
     html_path = out / "carousel.html"
-    html_path.write_text(render(deck, theme.read_text(), load_fonts()))
+    css = theme.read_text()
+    # Proof HTML travels alone. Only read the deck's fixed artwork file.
+    if '../plate.svg' in css:
+        plate = base64.b64encode((deck_dir / "plate.svg").read_bytes()).decode("ascii")
+        css = css.replace("../plate.svg", "data:image/svg+xml;base64," + plate)
+    html_path.write_text(render(deck, css, load_fonts()))
 
     w, h = deck["frame"]["width"], deck["frame"]["height"]
     pdf_path = out / f"{slug}.pdf"

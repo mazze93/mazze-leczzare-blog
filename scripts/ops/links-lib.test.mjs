@@ -24,6 +24,8 @@ test("candidates follow how Cloudflare Pages serves a path", () => {
   assert.deepEqual(candidates("/work/"), ["work/index.html"]);
   assert.deepEqual(candidates("/rss.xml"), ["rss.xml"]);
   assert.deepEqual(candidates("/work"), ["work", "work.html", "work/index.html"]);
+  // a version number at the end of a page name is not a file extension
+  assert.deepEqual(candidates("/a/page-v1.2.2"), ["a/page-v1.2.2", "a/page-v1.2.2.html", "a/page-v1.2.2/index.html"]);
 });
 
 test("pages map to the URL they are served at", () => {

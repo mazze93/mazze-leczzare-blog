@@ -38,15 +38,15 @@ The protocol guarantees encryption in transit. The icon implies safety in total.
 
 ## The State Machine Beneath the Symbol
 
-Underneath the icon is not safety. It is a sequence of state transitions:
+Take one common path through [TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446#section-2), a full handshake over TCP with a server certificate. Here’s the short version.
 
-1. No connection
-2. TCP handshake
-3. Certificate validation
-4. Key exchange
-5. Encrypted session
+1. TCP connection established
+2. Client and server exchange key shares
+3. Handshake traffic is encrypted
+4. Browser verifies the server’s identity
+5. Handshake completes
 
-If certificate validation fails, the lock disappears. If the company later leaks your database, the lock remains.
+[HTTP/3](https://www.rfc-editor.org/rfc/rfc9114#section-3) uses QUIC instead of TCP. The same limit holds. A bad certificate can stop the connection. A database leak next week won’t change what the browser verified today.
 
 That mismatch is architectural. Not accidental, not malicious — structural. The interface was never designed to represent the whole system. It was designed to represent one transaction. We extended its meaning without authorization.
 
@@ -85,3 +85,5 @@ The lock icon is not malicious. It is a polite simplification of a narrow truth.
 If the abstraction implies total safety while the system guarantees partial protection, you have built an expectation gap. Design lives in that gap. And if you care about digital dignity, you close it carefully — not by overwhelming users with machinery, but by ensuring your abstractions never promise more than your systems can defend.
 
 That is the difference between aesthetic security and structural security.
+
+> **Shareable version:** [an 8-slide carousel (PDF)](/social/the-lock-icon-is-not-security.pdf) distilling the state machine under the padlock and the discipline of honest abstraction — built for LinkedIn, sized for anywhere else.
