@@ -98,6 +98,8 @@
   --deck-astrolabe-deep: #a795b4;
   --deck-ledger:       #f3d28c; /* ledger.css --gold-hi */
   --deck-ledger-deep:  #b08a42;
+  --deck-beacon:       #ffc366;
+  --deck-beacon-deep:  #ad632f;
 
   /* Kintsugi ground + paper. --ink-* are the obsidian raises the seam sits on;
      --paper-* are the warm off-whites it reads against in light mode. */
@@ -531,6 +533,8 @@ body[data-layout="homepage"] {
   --deck-astrolabe-deep: #191434;
   --deck-ledger:       #7a5c2e;
   --deck-ledger-deep:  #5c4420;
+  --deck-beacon:       #883817;
+  --deck-beacon-deep:  #61220c;
   --paper:            var(--hv-high);
   --paper-soft:       var(--hv-mid);
   --muted-warm:       var(--ink-3);
