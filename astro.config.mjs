@@ -48,7 +48,13 @@ export default defineConfig({
       // filter: /admin/ and /login/ were being submitted to search engines while
       // public/robots.txt explicitly Disallows them — the sitemap was arguing
       // with the robots file. Auth-gated pages should be in neither.
-      filter: (page) => !/\/(admin|login)\/?$/.test(page),
+      // Matches the whole subtree: anchored to the end, it let /admin/editorial/ in.
+      filter: (page) => !/\/(admin|login)(\/|$)/.test(page),
+
+      // Pages 308s /x.html to /x, so listing the .html form handed crawlers a
+      // redirect for every artifact. customPages keeps the file names (docs
+      // drift §11 matches them against public/); the sitemap gets the live URL.
+      serialize: (item) => ({ ...item, url: item.url.replace(/\.html$/, "") }),
 
       // customPages: the standalone HTML under public/ is real, linked, published
       // work — /writing/ links straight to the Breakthrough artifact — but it

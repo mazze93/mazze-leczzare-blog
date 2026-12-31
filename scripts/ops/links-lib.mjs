@@ -117,7 +117,8 @@ export function resolveRef(ref, pagePath) {
 export function candidates(path) {
   const p = path.replace(/^\/+/, "");
   if (p === "" || p.endsWith("/")) return [`${p}index.html`];
-  if (/\.[a-z0-9]+$/i.test(p.split("/").pop())) return [p];
+  // An extension starts with a letter: the ".2" in "publication-surface-v1.2.2" is not one.
+  if (/\.[a-z][a-z0-9]*$/i.test(p.split("/").pop())) return [p];
   return [p, `${p}.html`, `${p}/index.html`];
 }
 
